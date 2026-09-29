@@ -11,6 +11,7 @@ class Socmed extends Model
     protected $table = "socmeds";
     protected $fillable = [
         'uuid',
+        'group_uuid',
         'socmed_account',
         'image',
         'news',
@@ -32,8 +33,8 @@ class Socmed extends Model
         });
     }
 
-    public function socmed_instations(): HasMany
+    public function s_instations(): HasMany
     {
-        return $this->hasMany(SocmedInstation::class);
+        return $this->hasMany(SInstation::class);
     }
 }

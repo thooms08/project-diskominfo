@@ -22,8 +22,8 @@ class Issue extends Model
         return $this->belongsTo(Recomendation::class);
     }
 
-    public function recomendation_instations(): HasMany
+    public function r_instations(): HasMany
     {
-        return $this->hasMany(RecomendationInstation::class);
+        return $this->hasMany(RInstation::class);
     }
 }

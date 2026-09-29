@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('recomendation_comunications', function (Blueprint $table) {
+        Schema::create('s_instations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('recomendation_id')->constrained()->cascadeOnDelete();
-            $table->text('content')->nullable();
+            $table->foreignId('socmed_id')->constrained()->cascadeOnDelete();
+            $table->string('name')->nullable();
             $table->timestamps();
         });
     }
@@ -24,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('recomendation_comunication');
+        Schema::dropIfExists('socmed_instation');
     }
 };

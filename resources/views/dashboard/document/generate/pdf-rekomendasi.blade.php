@@ -422,8 +422,8 @@
                         <td>{{ number_format($issue->number_of_complaints) }}</td>
                         <td>{{ ucfirst($issue->source) }}</td>
                         <td class="col-instansi">
-                            @foreach($issue->recomendation_instations as $ecomendation_instation)
-                                <div class="agency-list-item">{{ $loop->iteration }}. {{ $ecomendation_instation->name }}</div>
+                            @foreach($issue->r_instations as $instation)
+                                <div class="agency-list-item">{{ $loop->iteration }}. {{ $instation->name }}</div>
                             @endforeach
                         </td>
                     </tr>

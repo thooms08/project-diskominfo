@@ -40,6 +40,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/social-media/{socmed}/download-pdf',   [DocumentController::class, 'downloadPdfMedsos'])->name('social-media.download-pdf');
         Route::delete('/social-media/{socmed}',             [DocumentController::class, 'destroyMedsos'])->name('social-media.destroy');
         Route::get('/newspaper',                 [DocumentController::class, 'koran'])->name('newspaper');
+        Route::post('/newspaper',                [DocumentController::class, 'storeKoran'])->name('newspaper.store');
+        Route::get('/newspaper/{newspaper}/edit',          [DocumentController::class, 'editKoran'])->name('newspaper.edit');
+        Route::put('/newspaper/{newspaper}',               [DocumentController::class, 'updateKoran'])->name('newspaper.update');
+        Route::get('/newspaper/{newspaper}/download-pdf',  [DocumentController::class, 'downloadPdfKoran'])->name('newspaper.download-pdf');
+        Route::delete('/newspaper/{newspaper}',            [DocumentController::class, 'destroyKoran'])->name('newspaper.destroy');
     });
 
     // Manajemen Akun Staff

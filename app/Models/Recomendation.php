@@ -51,6 +51,6 @@ class Recomendation extends Model
 
     public function comunications(): HasMany
     {
-        return $this->hasMany(RecomendationComunication::class);
+        return $this->hasMany(RComunication::class);
     }
 }

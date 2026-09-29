@@ -5,9 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class RecomendationComunication extends Model
+class RComunication extends Model
 {
-    protected $table = 'recomendation_comunications';
+    protected $table = 'r_comunications';
     protected $fillable = [
         'recomendation_id',
         'content',

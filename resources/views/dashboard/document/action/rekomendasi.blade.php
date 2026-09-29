@@ -526,8 +526,8 @@
                             'main_topic'           => $isu->main_topic,
                             'number_of_complaints' => $isu->number_of_complaints,
                             'source'               => $isu->source,
-                            'recomendation_instations'             => $isu->recomendation_instations->pluck('name')->toArray(),
-                          ])->toArray() : [['category'=>'','main_topic'=>'','number_of_complaints'=>1,'source'=>'instagram','recomendation_instations'=>['']]]);
+                            'r_instations'             => $isu->r_instations->pluck('name')->toArray(),
+                          ])->toArray() : [['category'=>'','main_topic'=>'','number_of_complaints'=>1,'source'=>'instagram','r_instations'=>['']]]);
                 @endphp
                 @foreach($isuList as $ii => $isu)
                 <div class="item-card isu-item">
@@ -578,11 +578,11 @@
                             </button>
                         </div>
                         <div class="instansi-container">
-                            @php $agencyList = $isu['recomendation_instations'] ?? ['']; @endphp
+                            @php $agencyList = $isu['r_instations'] ?? ['']; @endphp
                             @foreach($agencyList as $ai => $agencyName)
                             <div class="d-flex gap-2 mb-2 instansi-item">
                                 <input type="text" class="form-control instansi-input"
-                                       name="issues[{{ $ii }}][recomendation_instations][]"
+                                       name="issues[{{ $ii }}][r_instations][]"
                                        value="{{ $agencyName }}"
                                        placeholder="Nama instansi terkait">
                                 <button type="button"
@@ -837,32 +837,62 @@ function getPageOffsets() {
         var targetY = currentY + CONTENT_H;
         var breakY  = targetY;
 
-        for (var i = 0; i < breakableElements.length; i++) {
-            var el       = breakableElements[i];
-            var rect     = el.getBoundingClientRect();
-            var elTop    = rect.top - measureRect.top;
-            var elBottom = rect.bottom - measureRect.top;
+        // 1. CEK KHUSUS TABEL: Mencegah border atas / header tabel terpotong terpisah
+        var tables = measure.querySelectorAll('table');
+        var tableBreakFound = false;
 
-            if (elTop > currentY + 10 && elTop < targetY && elBottom > targetY) {
-                var targetEl = el;
+        for (var t = 0; t < tables.length; t++) {
+            var tbl = tables[t];
+            var tblRect = tbl.getBoundingClientRect();
+            var tblTop  = tblRect.top - measureRect.top;
 
-                if (el.tagName === 'TR') {
-                    var isFirstBodyRow = (el.parentElement && el.parentElement.tagName === 'TBODY' && !el.previousElementSibling);
-                    
-                    if (isFirstBodyRow) {
-                        var tableEl = el.closest('table');
-                        if (tableEl) {
-                            var tableTop = tableEl.getBoundingClientRect().top - measureRect.top;
-                            if (tableTop > currentY + 10) {
-                                targetEl = tableEl;
+            // Cari batas bawah baris pertama tbody (atau header)
+            var firstBodyRow = tbl.querySelector('tbody tr');
+            var headerCutoff = firstBodyRow 
+                ? (firstBodyRow.getBoundingClientRect().bottom - measureRect.top)
+                : (tblTop + 40);
+
+            // Jika targetY memotong area border/margin atas, thead, atau baris pertama tbody
+            if (targetY >= tblTop - 6 && targetY <= headerCutoff) {
+                if (tblTop > currentY + 10) {
+                    // Potong 3px SEBELUM tabel (di area margin kosong di atas tabel)
+                    breakY = Math.max(currentY + 10, tblTop - 3);
+                    tableBreakFound = true;
+                    break;
+                }
+            }
+        }
+
+        // 2. JIKA BUKAN KENA HEADER TABEL, gunakan pemotongan elemen standar
+        if (!tableBreakFound) {
+            for (var i = 0; i < breakableElements.length; i++) {
+                var el       = breakableElements[i];
+                var rect     = el.getBoundingClientRect();
+                var elTop    = rect.top - measureRect.top;
+                var elBottom = rect.bottom - measureRect.top;
+
+                if (elTop > currentY + 10 && elTop < targetY && elBottom > targetY) {
+                    var targetEl = el;
+
+                    if (el.tagName === 'TR') {
+                        var inThead = el.closest('thead') !== null;
+                        var isFirstBodyRow = (el.parentElement && el.parentElement.tagName === 'TBODY' && !el.previousElementSibling);
+                        
+                        if (inThead || isFirstBodyRow) {
+                            var tableEl = el.closest('table');
+                            if (tableEl) {
+                                var tableTop = tableEl.getBoundingClientRect().top - measureRect.top;
+                                if (tableTop > currentY + 10) {
+                                    targetEl = tableEl;
+                                }
                             }
                         }
                     }
-                }
 
-                var targetRect = targetEl.getBoundingClientRect();
-                breakY = targetRect.top - measureRect.top;
-                break;
+                    var targetRect = targetEl.getBoundingClientRect();
+                    breakY = targetRect.top - measureRect.top;
+                    break;
+                }
             }
         }
 
@@ -904,7 +934,7 @@ function renderPages() {
         viewport.className = 'preview-sheet-viewport';
 
         var pageHeight = (p < numPages - 1) ? (pageOffsets[p + 1] - pageOffsets[p]) : CONTENT_H;
-        var viewportHeight = (p < numPages - 1) ? (pageHeight + 2) : pageHeight;
+        var viewportHeight = pageHeight;
         viewport.style.height = viewportHeight + 'px';
 
         var inner       = measure.cloneNode(true);
@@ -1014,7 +1044,7 @@ function buildIsuItem(idx) {
             '</div>' +
             '<div class="instansi-container">' +
                 '<div class="d-flex gap-2 mb-2 instansi-item">' +
-                    '<input type="text" class="form-control instansi-input" name="issues[' + idx + '][recomendation_instations][]" placeholder="Nama instansi terkait">' +
+                    '<input type="text" class="form-control instansi-input" name="issues[' + idx + '][r_instations][]" placeholder="Nama instansi terkait">' +
                     '<button type="button" class="btn btn-outline-danger btn-remove-instansi d-none" style="flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>' +
                 '</div>' +
             '</div>' +
@@ -1029,7 +1059,7 @@ function renumberIsus() {
         card.querySelector('.isu-complaints').name = 'issues[' + i + '][number_of_complaints]';
         card.querySelector('.isu-source').name     = 'issues[' + i + '][source]';
         card.querySelectorAll('.instansi-input').forEach(function (inp) {
-            inp.name = 'issues[' + i + '][recomendation_instations][]';
+            inp.name = 'issues[' + i + '][r_instations][]';
         });
         card.querySelector('.btn-remove-isu').classList.toggle(
             'd-none', document.querySelectorAll('.isu-item').length <= 1

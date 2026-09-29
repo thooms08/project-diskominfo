@@ -5,16 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class SocmedInstation extends Model
+class RInstation extends Model
 {
-    protected $table = "socmed_instations";
+    protected $table = "r_instations";
     protected $fillable = [
-        'socmed_id',
+        'issue_id',
         'name',
     ];
 
-    public function socmed(): BelongsTo
+    public function issue(): BelongsTo
     {
-        return $this->belongsTo(Socmed::class);
+        return $this->belongsTo(Issue::class);
     }
 }

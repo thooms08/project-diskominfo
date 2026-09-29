@@ -153,22 +153,40 @@
     }
     .split-wrapper { padding-bottom: 80px; }
 
-    /* Image preview */
+        /* Image preview */
     .img-preview-wrap {
-        display: none;
+        display: none; /* Sembunyikan default */
         margin-top: 0.75rem;
         border-radius: 8px;
-        overflow: hidden;
-        border: 1px solid #e2e8f0;
-        max-height: 200px;
+        background-color: #f1f5f9; /* Background landscape */
+        border: 1px dashed #cbd5e1;
+        position: relative;
+        min-height: 150px;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
     }
+    .img-preview-wrap.show { display: flex; }
     .img-preview-wrap img {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-        display: block;
+        max-width: 100%;
+        max-height: 250px;
+        object-fit: contain; /* Menjaga proporsi asli tanpa terpotong */
+        border-radius: 4px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
-    .img-preview-wrap.show { display: block; }
+    .btn-remove-preview {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border-radius: 50%;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 </style>
 @endpush
 
@@ -231,7 +249,7 @@
                         $barisList = [[
                             'socmed_account' => $socmed->socmed_account,
                             'news'           => $socmed->news,
-                            'instations'     => $socmed->socmed_instations->pluck('name')->toArray(),
+                            'instations'     => $socmed->s_instations->pluck('name')->toArray(),
                         ]];
                     } else {
                         $barisList = [['socmed_account'=>'','news'=>'','instations'=>['']]];
@@ -263,13 +281,17 @@
                             Gambar <span class="text-danger">*</span>
                             <span class="text-secondary fw-normal">(maks. 2 MB, JPG/PNG/WEBP)</span>
                         </label>
-                        <input type="file" class="form-control baris-image"
-                               name="rows[{{ $bi }}][image]"
-                               accept="image/jpeg,image/png,image/webp">
+                        <div class="border rounded p-1 bg-light">
+                            <input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"
+                                name="rows[{{ $bi }}][image]"
+                                accept="image/jpeg,image/png,image/webp">
+                        </div>
                         @if($isEdit && $socmed->image)
                         <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $socmed->image }}">
                         @endif
+                        
                         <div class="img-preview-wrap {{ ($isEdit && $socmed->image) ? 'show' : '' }}">
+                            <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
                             @if($isEdit && $socmed->image)
                             <img src="{{ asset('storage/assets/socmed-images/' . $socmed->image) }}" alt="Preview">
                             @else
@@ -405,7 +427,7 @@ function updateMeasure() {
             : '<span class="ph">-</span>';
 
         var imgHtml = imgSrc
-            ? '<img src="' + imgSrc + '" style="width:80px;height:60px;object-fit:cover;border-radius:4px;">'
+            ? '<img src="' + imgSrc + '" style="width:100%; max-width:120px; height:auto; object-fit:contain; border-radius:4px; display:block; margin:0 auto;">'
             : '<span class="ph">-</span>';
 
         var tr = document.createElement('tr');
@@ -537,13 +559,18 @@ function bindBarisEvents(card) {
     });
 
     /* Image preview */
-    var imgInput   = card.querySelector('.baris-image');
+    var imgInput = card.querySelector('.baris-image');
     var previewWrap = card.querySelector('.img-preview-wrap');
-    var previewImg  = card.querySelector('.img-preview-wrap img');
+    var previewImg = card.querySelector('.img-preview-wrap img');
+    var btnRemovePreview = card.querySelector('.btn-remove-preview');
+
     if (imgInput) {
         imgInput.addEventListener('change', function () {
             var file = imgInput.files[0];
-            if (!file) return;
+            if (!file) {
+                previewWrap.classList.remove('show');
+                return;
+            }
             if (file.size > 2 * 1024 * 1024) {
                 Swal.fire({ icon:'warning', title:'File terlalu besar', text:'Ukuran gambar maksimal 2 MB.' });
                 imgInput.value = '';
@@ -557,6 +584,15 @@ function bindBarisEvents(card) {
                 scheduleRender();
             };
             reader.readAsDataURL(file);
+        });
+    }
+
+    if (btnRemovePreview) {
+        btnRemovePreview.addEventListener('click', function() {
+            imgInput.value = ''; 
+            previewImg.src = '';
+            previewWrap.classList.remove('show');
+            scheduleRender();
         });
     }
 
@@ -610,8 +646,13 @@ document.getElementById('btnTambahBaris').addEventListener('click', function () 
         '</div>' +
         '<div class="mb-3">' +
             '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Gambar <span class="text-danger">*</span> <span class="text-secondary fw-normal">(maks. 2 MB, JPG/PNG/WEBP)</span></label>' +
-            '<input type="file" class="form-control baris-image" name="rows[' + idx + '][image]" accept="image/jpeg,image/png,image/webp">' +
-            '<div class="img-preview-wrap"><img src="" alt="Preview"></div>' +
+            '<div class="border rounded p-1 bg-light">' +
+                '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent" name="rows[' + idx + '][image]" accept="image/jpeg,image/png,image/webp">' +
+            '</div>' +
+            '<div class="img-preview-wrap">' +
+                '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
+                '<img src="" alt="Preview">' +
+            '</div>' +
         '</div>' +
         '<div class="mb-3">' +
             '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Isi Berita <span class="text-danger">*</span></label>' +

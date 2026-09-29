@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\RecomendationInstation;
+use App\Models\RInstation;
 use App\Models\Dear;
 use App\Models\Issue;
 use App\Models\Recomendation;
-use App\Models\RecomendationComunication;
+use App\Models\RComunication;
 use App\Models\Socmed;
-use App\Models\SocmedInstation;
+use App\Models\SInstation;
+use App\Models\Newspaper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Mpdf\Mpdf;
 
 class DocumentController extends Controller
@@ -22,7 +24,41 @@ class DocumentController extends Controller
     {
         $recomendations = Recomendation::latest()->get();
 
-        return view('dashboard.document.index', compact('recomendations'));
+        // Medsos: ambil satu perwakilan per group_uuid
+        $allSocmeds  = Socmed::orderBy('id')->get();
+        $socmedHeads = $allSocmeds
+            ->groupBy(fn($s) => $s->group_uuid ?? $s->uuid)
+            ->map(fn($group) => $group->first())
+            ->sortByDesc(fn($s) => $s->created_at)
+            ->values();
+
+        // Koran: ambil satu perwakilan per group_uuid
+        $allNewspapers  = Newspaper::orderBy('id')->get();
+        $newspaperHeads = $allNewspapers
+            ->groupBy(fn($n) => $n->group_uuid ?? $n->uuid)
+            ->map(fn($group) => $group->first())
+            ->sortByDesc(fn($n) => $n->created_at)
+            ->values();
+
+        // Untuk stat card
+        $socmeds    = $socmedHeads;
+        $newspapers = $newspaperHeads;
+
+        // Gabungkan semua dokumen
+        $documents = collect();
+        foreach ($recomendations as $rec) {
+            $documents->push(['type' => 'rekomendasi', 'data' => $rec]);
+        }
+        foreach ($socmedHeads as $soc) {
+            $documents->push(['type' => 'medsos', 'data' => $soc]);
+        }
+        foreach ($newspaperHeads as $news) {
+            $documents->push(['type' => 'koran', 'data' => $news]);
+        }
+
+        $documents = $documents->sortByDesc(fn($d) => $d['data']->created_at)->values();
+
+        return view('dashboard.document.index', compact('recomendations', 'socmeds', 'newspapers', 'documents'));
     }
 
     /**
@@ -34,7 +70,7 @@ class DocumentController extends Controller
     }
 
     /**
-     * Simpan Surat Rekomendasi beserta relasi dears, issues, dan recomendation_instations.
+     * Simpan Surat Rekomendasi beserta relasi dears, issues, dan r_instations.
      */
     public function storeRekomendasi(Request $request)
     {
@@ -51,8 +87,8 @@ class DocumentController extends Controller
             'issues.*.main_topic'            => 'required|string',
             'issues.*.number_of_complaints'  => 'required|integer|min:1',
             'issues.*.source'                => 'required|in:instagram,facebook,tiktok,youtube,X,linkind,threads',
-            'issues.*.recomendation_instations'      => 'required|array|min:1',
-            'issues.*.recomendation_instations.*'    => 'required|string|max:255',
+            'issues.*.r_instations'      => 'required|array|min:1',
+            'issues.*.r_instations.*'    => 'required|string|max:255',
         ], [
             'reference_number.required'              => 'Nomor surat wajib diisi.',
             'domination.required'                    => 'Kolom dominasi wajib diisi.',
@@ -67,8 +103,8 @@ class DocumentController extends Controller
             'issues.*.number_of_complaints.required' => 'Jumlah aduan wajib diisi.',
             'issues.*.number_of_complaints.min'      => 'Jumlah aduan minimal 1.',
             'issues.*.source.required'               => 'Sumber wajib dipilih.',
-            'issues.*.recomendation_instations.required'             => 'Minimal satu instansi terkait wajib diisi.',
-            'issues.*.recomendation_instations.*.required'           => 'Nama instansi tidak boleh kosong.',
+            'issues.*.r_instations.required'             => 'Minimal satu instansi terkait wajib diisi.',
+            'issues.*.r_instations.*.required'           => 'Nama instansi tidak boleh kosong.',
         ]);
 
         // 1. Simpan data utama rekomendasi
@@ -88,7 +124,7 @@ class DocumentController extends Controller
 
         // 3. Simpan rekomendasi komunikasi (multiple)
         foreach ($request->comunications as $content) {
-            RecomendationComunication::create([
+            RComunication::create([
                 'recomendation_id' => $recomendation->id,
                 'content'          => $content,
             ]);
@@ -104,8 +140,8 @@ class DocumentController extends Controller
                 'source'               => $issueData['source'],
             ]);
 
-            foreach ($issueData['recomendation_instations'] as $agencyName) {
-                RecomendationInstation::create([
+            foreach ($issueData['r_instations'] as $agencyName) {
+                RInstation::create([
                     'issue_id' => $issue->id,
                     'name'     => $agencyName,
                 ]);
@@ -138,7 +174,7 @@ class DocumentController extends Controller
      */
     public function downloadPdfRekomendasi(Recomendation $recomendation)
     {
-        $recomendation->load(['dears', 'issues.recomendation_instations', 'comunications']);
+        $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
 
         $html = view('dashboard.document.generate.pdf-rekomendasi', compact('recomendation'))->render();
 
@@ -179,13 +215,13 @@ class DocumentController extends Controller
      */
     public function editRekomendasi(Recomendation $recomendation)
     {
-        $recomendation->load(['dears', 'issues.recomendation_instations', 'comunications']);
+        $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
 
         return view('dashboard.document.action.rekomendasi', compact('recomendation'));
     }
 
     /**
-     * Update Surat Rekomendasi beserta relasi dears, issues, dan recomendation_instations.
+     * Update Surat Rekomendasi beserta relasi dears, issues, dan r_instations.
      */
     public function updateRekomendasi(Request $request, Recomendation $recomendation)
     {
@@ -202,8 +238,8 @@ class DocumentController extends Controller
             'issues.*.main_topic'            => 'required|string',
             'issues.*.number_of_complaints'  => 'required|integer|min:1',
             'issues.*.source'                => 'required|in:instagram,facebook,tiktok,youtube,X,linkind,threads',
-            'issues.*.recomendation_instations'              => 'required|array|min:1',
-            'issues.*.recomendation_instations.*'            => 'required|string|max:255',
+            'issues.*.r_instations'              => 'required|array|min:1',
+            'issues.*.r_instations.*'            => 'required|string|max:255',
         ], [
             'reference_number.required'              => 'Nomor surat wajib diisi.',
             'domination.required'                    => 'Kolom dominasi wajib diisi.',
@@ -218,8 +254,8 @@ class DocumentController extends Controller
             'issues.*.number_of_complaints.required' => 'Jumlah aduan wajib diisi.',
             'issues.*.number_of_complaints.min'      => 'Jumlah aduan minimal 1.',
             'issues.*.source.required'               => 'Sumber wajib dipilih.',
-            'issues.*.recomendation_instations.required'             => 'Minimal satu instansi terkait wajib diisi.',
-            'issues.*.recomendation_instations.*.required'           => 'Nama instansi tidak boleh kosong.',
+            'issues.*.r_instations.required'             => 'Minimal satu instansi terkait wajib diisi.',
+            'issues.*.r_instations.*.required'           => 'Nama instansi tidak boleh kosong.',
         ]);
 
         // Update data utama
@@ -237,11 +273,11 @@ class DocumentController extends Controller
 
         $recomendation->comunications()->delete();
         foreach ($request->comunications as $content) {
-            RecomendationComunication::create(['recomendation_id' => $recomendation->id, 'content' => $content]);
+            RComunication::create(['recomendation_id' => $recomendation->id, 'content' => $content]);
         }
 
         foreach ($recomendation->issues as $issue) {
-            $issue->recomendation_instations()->delete();
+            $issue->r_instations()->delete();
         }
         $recomendation->issues()->delete();
         foreach ($request->issues as $issueData) {
@@ -252,8 +288,8 @@ class DocumentController extends Controller
                 'number_of_complaints' => $issueData['number_of_complaints'],
                 'source'               => $issueData['source'],
             ]);
-            foreach ($issueData['recomendation_instations'] as $agencyName) {
-                RecomendationInstation::create(['issue_id' => $issue->id, 'name' => $agencyName]);
+            foreach ($issueData['r_instations'] as $agencyName) {
+                RInstation::create(['issue_id' => $issue->id, 'name' => $agencyName]);
             }
         }
 
@@ -282,9 +318,9 @@ class DocumentController extends Controller
      */
     public function destroyRekomendasi(Recomendation $recomendation)
     {
-        // Hapus recomendation_instations via issues
+        // Hapus r_instations via issues
         foreach ($recomendation->issues as $issue) {
-            $issue->recomendation_instations()->delete();
+            $issue->r_instations()->delete();
         }
         $recomendation->issues()->delete();
         $recomendation->dears()->delete();
@@ -308,7 +344,7 @@ class DocumentController extends Controller
      * Simpan Lampiran Media Sosial beserta gambar dan instansi terkait.
      * Karena satu lampiran bisa berisi beberapa baris (rows), setiap baris
      * menjadi record Socmed tersendiri, lalu instansi tiap baris disimpan
-     * ke socmed_instations.
+     * ke s_instations.
      *
      * Catatan: untuk sederhananya, kita simpan semua rows dalam satu "sesi"
      * dengan mengambil record Socmed pertama sebagai parent untuk PDF.
@@ -337,6 +373,8 @@ class DocumentController extends Controller
         // Pastikan direktori penyimpanan tersedia
         Storage::makeDirectory('assets/socmed-images');
 
+        // Satu group_uuid untuk seluruh baris dalam sesi ini
+        $groupUuid   = (string) \Illuminate\Support\Str::uuid();
         $firstSocmed = null;
 
         foreach ($request->rows as $rowData) {
@@ -348,8 +386,9 @@ class DocumentController extends Controller
                 $imageFile->storeAs('assets/socmed-images', $imageName);
             }
 
-            // Simpan record Socmed
+            // Simpan record Socmed — semua baris share group_uuid yang sama
             $socmed = Socmed::create([
+                'group_uuid'     => $groupUuid,
                 'socmed_account' => $rowData['socmed_account'],
                 'image'          => $imageName,
                 'news'           => $rowData['news'],
@@ -357,7 +396,7 @@ class DocumentController extends Controller
 
             // Simpan instansi
             foreach ($rowData['instations'] as $instName) {
-                SocmedInstation::create([
+                SInstation::create([
                     'socmed_id' => $socmed->id,
                     'name'      => $instName,
                 ]);
@@ -394,21 +433,25 @@ class DocumentController extends Controller
      */
     public function downloadPdfMedsos(Socmed $socmed)
     {
-        $socmed->load('socmed_instations');
+        $socmed->load('s_instations');
 
-        // Kumpulkan semua Socmed yang dibuat dalam sesi yang sama
-        // (dalam rentang 10 detik dari record $socmed, atau hanya $socmed itu sendiri jika single)
-        $allRows = Socmed::where('created_at', '>=', $socmed->created_at->subSeconds(10))
-            ->where('created_at', '<=', $socmed->created_at->addSeconds(10))
-            ->orderBy('id')
-            ->with('socmed_instations')
-            ->get();
+        // Ambil semua baris dalam sesi yang sama berdasarkan group_uuid
+        // Fallback ke hanya record $socmed sendiri jika group_uuid null (data lama)
+        if ($socmed->group_uuid) {
+            $allRows = Socmed::where('group_uuid', $socmed->group_uuid)
+                ->orderBy('id')
+                ->with('s_instations')
+                ->get();
+        } else {
+            $allRows = collect([$socmed->load('s_instations')]);
+        }
 
         // Susun array rows untuk view
         $rows = $allRows->map(function ($row) {
             $imagePath = null;
             if ($row->image) {
-                $storagePath = storage_path('app/assets/socmed-images/' . $row->image);
+                // Laravel 11: disk 'local' menyimpan di storage/app/private/
+                $storagePath = storage_path('app/private/assets/socmed-images/' . $row->image);
                 if (file_exists($storagePath)) {
                     $imagePath = $storagePath;
                 }
@@ -417,7 +460,7 @@ class DocumentController extends Controller
                 'socmed_account' => $row->socmed_account,
                 'news'           => $row->news,
                 'image_path'     => $imagePath,
-                'instations'     => $row->socmed_instations->pluck('name')->toArray(),
+                'instations'     => $row->s_instations->pluck('name')->toArray(),
             ];
         })->toArray();
 
@@ -458,7 +501,7 @@ class DocumentController extends Controller
      */
     public function editMedsos(Socmed $socmed)
     {
-        $socmed->load('socmed_instations');
+        $socmed->load('s_instations');
         return view('dashboard.document.action.medsos', compact('socmed'));
     }
 
@@ -503,7 +546,6 @@ class DocumentController extends Controller
         } elseif (!empty($rowData['existing_image'])) {
             $imageName = $rowData['existing_image'];
         }
-
         $socmed->update([
             'socmed_account' => $rowData['socmed_account'],
             'image'          => $imageName,
@@ -511,9 +553,9 @@ class DocumentController extends Controller
         ]);
 
         // Hapus instansi lama, buat ulang
-        $socmed->socmed_instations()->delete();
+        $socmed->s_instations()->delete();
         foreach ($rowData['instations'] as $instName) {
-            SocmedInstation::create([
+            SInstation::create([
                 'socmed_id' => $socmed->id,
                 'name'      => $instName,
             ]);
@@ -543,13 +585,18 @@ class DocumentController extends Controller
      */
     public function destroyMedsos(Socmed $socmed)
     {
-        // Hapus gambar dari storage
-        if ($socmed->image) {
-            Storage::delete('assets/socmed-images/' . $socmed->image);
-        }
+        // Ambil semua baris dalam grup yang sama
+        $groupRows = $socmed->group_uuid
+            ? Socmed::where('group_uuid', $socmed->group_uuid)->get()
+            : collect([$socmed]);
 
-        $socmed->socmed_instations()->delete();
-        $socmed->delete();
+        foreach ($groupRows as $row) {
+            if ($row->image) {
+                Storage::delete('assets/socmed-images/' . $row->image);
+            }
+            $row->s_instations()->delete();
+            $row->delete();
+        }
 
         return redirect()
             ->route('documents.index')
@@ -562,5 +609,198 @@ class DocumentController extends Controller
     public function koran()
     {
         return view('dashboard.document.action.koran');
+    }
+
+    /**
+     * Simpan Lampiran Koran.
+     */
+    public function storeKoran(Request $request)
+    {
+        $request->validate([
+            'rows'                  => 'required|array|min:1',
+            'rows.*.media_name'     => 'required|string|max:255',
+            'rows.*.image'          => 'required|image|mimes:jpeg,png,webp|max:2048',
+            'rows.*.news'           => 'required|string',
+        ], [
+            'rows.required'                 => 'Minimal satu baris data wajib diisi.',
+            'rows.*.media_name.required'    => 'Nama media wajib diisi.',
+            'rows.*.image.required'         => 'Gambar wajib diunggah.',
+            'rows.*.image.image'            => 'File harus berupa gambar.',
+            'rows.*.image.mimes'            => 'Format gambar harus JPG, PNG, atau WEBP.',
+            'rows.*.image.max'              => 'Ukuran gambar maksimal 2 MB.',
+            'rows.*.news.required'          => 'Inti berita wajib diisi.',
+        ]);
+
+        Storage::makeDirectory('assets/newspaper-images');
+
+        $groupUuid     = (string) Str::uuid();
+        $firstNewspaper = null;
+
+        foreach ($request->rows as $rowData) {
+            $imageFile = $rowData['image'] ?? null;
+            $imageName = null;
+            if ($imageFile) {
+                $imageName = uniqid('koran_', true) . '.' . $imageFile->getClientOriginalExtension();
+                $imageFile->storeAs('assets/newspaper-images', $imageName);
+            }
+
+            $newspaper = Newspaper::create([
+                'group_uuid' => $groupUuid,
+                'media_name' => $rowData['media_name'],
+                'image'      => $imageName,
+                'news'       => $rowData['news'],
+            ]);
+
+            if (!$firstNewspaper) $firstNewspaper = $newspaper;
+        }
+
+        if ($request->ajax() || $request->wantsJson()) {
+            $response = [
+                'success' => true,
+                'message' => 'Lampiran Koran berhasil disimpan.',
+                'uuid'    => $firstNewspaper->uuid,
+            ];
+            if ($request->input('_action') === 'print') {
+                $response['download_url'] = route('documents.newspaper.download-pdf', $firstNewspaper->uuid);
+            }
+            return response()->json($response);
+        }
+
+        return redirect()->route('documents.index')->with('success', 'Lampiran Koran berhasil disimpan.');
+    }
+
+    /**
+     * Download Lampiran Koran sebagai PDF.
+     */
+    public function downloadPdfKoran(Newspaper $newspaper)
+    {
+        if ($newspaper->group_uuid) {
+            $allRows = Newspaper::where('group_uuid', $newspaper->group_uuid)->orderBy('id')->get();
+        } else {
+            $allRows = collect([$newspaper]);
+        }
+
+        $rows = $allRows->map(function ($row) {
+            $imagePath = null;
+            if ($row->image) {
+                $storagePath = storage_path('app/private/assets/newspaper-images/' . $row->image);
+                if (file_exists($storagePath)) $imagePath = $storagePath;
+            }
+            return [
+                'media_name' => $row->media_name,
+                'news'       => $row->news,
+                'image_path' => $imagePath,
+            ];
+        })->toArray();
+
+        $html = view('dashboard.document.generate.pdf-koran', compact('newspaper', 'rows'))->render();
+
+        $mpdf = new Mpdf([
+            'mode'              => 'utf-8',
+            'format'            => 'A4',
+            'orientation'       => 'P',
+            'margin_top'        => 5,
+            'margin_right'      => 15,
+            'margin_bottom'     => 21,
+            'margin_left'       => 17.5,
+            'margin_header'     => 0,
+            'margin_footer'     => 0,
+            'default_font'      => 'dejavusans',
+            'default_font_size' => 11,
+            'tempDir'           => storage_path('app/mpdf-tmp'),
+        ]);
+        $mpdf->setBasePath(public_path());
+        $mpdf->WriteHTML($html);
+
+        $filename = 'Lampiran-Koran-' . $newspaper->created_at->format('d-m-Y') . '.pdf';
+
+        return response(
+            $mpdf->Output($filename, \Mpdf\Output\Destination::STRING_RETURN),
+            200,
+            [
+                'Content-Type'        => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ]
+        );
+    }
+
+    /**
+     * Halaman edit Lampiran Koran.
+     */
+    public function editKoran(Newspaper $newspaper)
+    {
+        return view('dashboard.document.action.koran', compact('newspaper'));
+    }
+
+    /**
+     * Update Lampiran Koran.
+     */
+    public function updateKoran(Request $request, Newspaper $newspaper)
+    {
+        $imageRule = $newspaper->image
+            ? 'nullable|image|mimes:jpeg,png,webp|max:2048'
+            : 'required|image|mimes:jpeg,png,webp|max:2048';
+
+        $request->validate([
+            'rows'                  => 'required|array|min:1',
+            'rows.*.media_name'     => 'required|string|max:255',
+            'rows.*.image'          => $imageRule,
+            'rows.*.news'           => 'required|string',
+        ], [
+            'rows.*.media_name.required' => 'Nama media wajib diisi.',
+            'rows.*.image.required'      => 'Gambar wajib diunggah.',
+            'rows.*.image.image'         => 'File harus berupa gambar.',
+            'rows.*.image.mimes'         => 'Format gambar harus JPG, PNG, atau WEBP.',
+            'rows.*.image.max'           => 'Ukuran gambar maksimal 2 MB.',
+            'rows.*.news.required'       => 'Inti berita wajib diisi.',
+        ]);
+
+        $rowData   = $request->rows[0];
+        $imageName = $newspaper->image;
+
+        if (!empty($rowData['image'])) {
+            if ($imageName) Storage::delete('assets/newspaper-images/' . $imageName);
+            $imageName = uniqid('koran_', true) . '.' . $rowData['image']->getClientOriginalExtension();
+            $rowData['image']->storeAs('assets/newspaper-images', $imageName);
+        } elseif (!empty($rowData['existing_image'])) {
+            $imageName = $rowData['existing_image'];
+        }
+
+        $newspaper->update([
+            'media_name' => $rowData['media_name'],
+            'image'      => $imageName,
+            'news'       => $rowData['news'],
+        ]);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            $response = [
+                'success' => true,
+                'message' => 'Lampiran Koran berhasil diperbarui.',
+                'uuid'    => $newspaper->uuid,
+            ];
+            if ($request->input('_action') === 'print') {
+                $response['download_url'] = route('documents.newspaper.download-pdf', $newspaper->uuid);
+            }
+            return response()->json($response);
+        }
+
+        return redirect()->route('documents.index')->with('success', 'Lampiran Koran berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus Lampiran Koran beserta gambar.
+     */
+    public function destroyKoran(Newspaper $newspaper)
+    {
+        $groupRows = $newspaper->group_uuid
+            ? Newspaper::where('group_uuid', $newspaper->group_uuid)->get()
+            : collect([$newspaper]);
+
+        foreach ($groupRows as $row) {
+            if ($row->image) Storage::delete('assets/newspaper-images/' . $row->image);
+            $row->delete();
+        }
+
+        return redirect()->route('documents.index')->with('success_delete', 'Lampiran Koran berhasil dihapus.');
     }
 }
