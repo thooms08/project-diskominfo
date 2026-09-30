@@ -58,7 +58,7 @@
         vertical-align: top;
     }
     .tbl-koran th {
-        background-color: #8DA8DA;
+        background-color: #FFFF00;
         font-weight: bold;
         text-align: center;
         vertical-align: middle;

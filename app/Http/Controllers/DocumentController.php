@@ -10,6 +10,7 @@ use App\Models\RComunication;
 use App\Models\Socmed;
 use App\Models\SInstation;
 use App\Models\Newspaper;
+use App\Models\DocumentBundle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -22,43 +23,17 @@ class DocumentController extends Controller
      */
     public function index()
     {
-        $recomendations = Recomendation::latest()->get();
+        // Load semua bundle beserta relasi dokumen terkait
+        $bundles = DocumentBundle::with(['recomendation', 'socmed', 'newspaper'])
+            ->latest()
+            ->get();
 
-        // Medsos: ambil satu perwakilan per group_uuid
-        $allSocmeds  = Socmed::orderBy('id')->get();
-        $socmedHeads = $allSocmeds
-            ->groupBy(fn($s) => $s->group_uuid ?? $s->uuid)
-            ->map(fn($group) => $group->first())
-            ->sortByDesc(fn($s) => $s->created_at)
-            ->values();
+        // Stat cards
+        $recomendations = $bundles->filter(fn($b) => $b->recomendation_id !== null);
+        $socmeds        = $bundles->filter(fn($b) => $b->socmed_id !== null);
+        $newspapers     = $bundles->filter(fn($b) => $b->newspaper_id !== null);
 
-        // Koran: ambil satu perwakilan per group_uuid
-        $allNewspapers  = Newspaper::orderBy('id')->get();
-        $newspaperHeads = $allNewspapers
-            ->groupBy(fn($n) => $n->group_uuid ?? $n->uuid)
-            ->map(fn($group) => $group->first())
-            ->sortByDesc(fn($n) => $n->created_at)
-            ->values();
-
-        // Untuk stat card
-        $socmeds    = $socmedHeads;
-        $newspapers = $newspaperHeads;
-
-        // Gabungkan semua dokumen
-        $documents = collect();
-        foreach ($recomendations as $rec) {
-            $documents->push(['type' => 'rekomendasi', 'data' => $rec]);
-        }
-        foreach ($socmedHeads as $soc) {
-            $documents->push(['type' => 'medsos', 'data' => $soc]);
-        }
-        foreach ($newspaperHeads as $news) {
-            $documents->push(['type' => 'koran', 'data' => $news]);
-        }
-
-        $documents = $documents->sortByDesc(fn($d) => $d['data']->created_at)->values();
-
-        return view('dashboard.document.index', compact('recomendations', 'socmeds', 'newspapers', 'documents'));
+        return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers'));
     }
 
     /**
@@ -148,6 +123,9 @@ class DocumentController extends Controller
             }
         }
 
+        // 5. Buat DocumentBundle untuk menghubungkan dokumen ini
+        DocumentBundle::create(['recomendation_id' => $recomendation->id]);
+
         // Jika request AJAX, kembalikan JSON dengan uuid dan url download PDF
         if ($request->ajax() || $request->wantsJson()) {
             $response = [
@@ -171,10 +149,6 @@ class DocumentController extends Controller
 
     /**
      * Download Surat Rekomendasi sebagai PDF menggunakan mPDF.
-     */
-    public function downloadPdfRekomendasi(Recomendation $recomendation)
-    {
-        $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
 
         $html = view('dashboard.document.generate.pdf-rekomendasi', compact('recomendation'))->render();
 
@@ -335,9 +309,10 @@ class DocumentController extends Controller
     /**
      * Halaman form Lampiran Media Sosial.
      */
-    public function medsos()
+    public function medsos(Request $request)
     {
-        return view('dashboard.document.action.medsos');
+        $bundleUuid = $request->query('bundle_uuid');
+        return view('dashboard.document.action.medsos', compact('bundleUuid'));
     }
 
     /**
@@ -371,7 +346,7 @@ class DocumentController extends Controller
         ]);
 
         // Pastikan direktori penyimpanan tersedia
-        Storage::makeDirectory('assets/socmed-images');
+        Storage::disk('public')->makeDirectory('assets/socmed-images');
 
         // Satu group_uuid untuk seluruh baris dalam sesi ini
         $groupUuid   = (string) \Illuminate\Support\Str::uuid();
@@ -383,7 +358,7 @@ class DocumentController extends Controller
             $imageName = null;
             if ($imageFile) {
                 $imageName = uniqid('socmed_', true) . '.' . $imageFile->getClientOriginalExtension();
-                $imageFile->storeAs('assets/socmed-images', $imageName);
+                $imageFile->storeAs('assets/socmed-images', $imageName, 'public');
             }
 
             // Simpan record Socmed — semua baris share group_uuid yang sama
@@ -405,6 +380,20 @@ class DocumentController extends Controller
             if (!$firstSocmed) {
                 $firstSocmed = $socmed;
             }
+        }
+
+        // Buat DocumentBundle untuk menghubungkan dokumen ini,
+        // atau update bundle yang sudah ada jika bundle_uuid dikirim dari form
+        $bundleUuid = $request->input('bundle_uuid');
+        if ($bundleUuid) {
+            $existingBundle = DocumentBundle::where('uuid', $bundleUuid)->first();
+            if ($existingBundle) {
+                $existingBundle->update(['socmed_id' => $firstSocmed->id]);
+            } else {
+                DocumentBundle::create(['socmed_id' => $firstSocmed->id]);
+            }
+        } else {
+            DocumentBundle::create(['socmed_id' => $firstSocmed->id]);
         }
 
         if ($request->ajax() || $request->wantsJson()) {
@@ -450,8 +439,7 @@ class DocumentController extends Controller
         $rows = $allRows->map(function ($row) {
             $imagePath = null;
             if ($row->image) {
-                // Laravel 11: disk 'local' menyimpan di storage/app/private/
-                $storagePath = storage_path('app/private/assets/socmed-images/' . $row->image);
+                $storagePath = storage_path('app/public/assets/socmed-images/' . $row->image);
                 if (file_exists($storagePath)) {
                     $imagePath = $storagePath;
                 }
@@ -502,7 +490,18 @@ class DocumentController extends Controller
     public function editMedsos(Socmed $socmed)
     {
         $socmed->load('s_instations');
-        return view('dashboard.document.action.medsos', compact('socmed'));
+
+        // Load semua baris dalam grup yang sama
+        if ($socmed->group_uuid) {
+            $allRows = Socmed::where('group_uuid', $socmed->group_uuid)
+                ->orderBy('id')
+                ->with('s_instations')
+                ->get();
+        } else {
+            $allRows = collect([$socmed]);
+        }
+
+        return view('dashboard.document.action.medsos', compact('socmed', 'allRows'));
     }
 
     /**
@@ -510,7 +509,7 @@ class DocumentController extends Controller
      */
     public function updateMedsos(Request $request, Socmed $socmed)
     {
-        $imageRule = $socmed->image ? 'nullable|image|mimes:jpeg,png,webp|max:2048' : 'required|image|mimes:jpeg,png,webp|max:2048';
+        $imageRule = 'nullable|image|mimes:jpeg,png,webp|max:2048';
 
         $request->validate([
             'rows'                       => 'required|array|min:1',
@@ -522,7 +521,6 @@ class DocumentController extends Controller
         ], [
             'rows.required'                  => 'Minimal satu baris data wajib diisi.',
             'rows.*.socmed_account.required' => 'Akun medsos wajib diisi.',
-            'rows.*.image.required'          => 'Gambar wajib diunggah.',
             'rows.*.image.image'             => 'File harus berupa gambar.',
             'rows.*.image.mimes'             => 'Format gambar harus JPG, PNG, atau WEBP.',
             'rows.*.image.max'               => 'Ukuran gambar maksimal 2 MB.',
@@ -531,53 +529,68 @@ class DocumentController extends Controller
             'rows.*.instations.*.required'   => 'Nama instansi tidak boleh kosong.',
         ]);
 
-        // Ambil baris pertama (edit mode hanya update satu record)
-        $rowData = $request->rows[0];
+        // Simpan referensi bundle SEBELUM hapus record lama
+        // (karena nullOnDelete akan set socmed_id = NULL saat record dihapus)
+        $bundleToUpdate = DocumentBundle::where('socmed_id', $socmed->id)->first();
 
-        // Update gambar jika ada file baru
-        $imageName = $socmed->image;
-        if (!empty($rowData['image'])) {
-            // Hapus gambar lama
-            if ($imageName) {
-                Storage::delete('assets/socmed-images/' . $imageName);
-            }
-            $imageName = uniqid('socmed_', true) . '.' . $rowData['image']->getClientOriginalExtension();
-            $rowData['image']->storeAs('assets/socmed-images', $imageName);
-        } elseif (!empty($rowData['existing_image'])) {
-            $imageName = $rowData['existing_image'];
+        // Ambil semua record dalam grup ini
+        $groupUuid = $socmed->group_uuid ?? (string) Str::uuid();
+        $groupRows = $socmed->group_uuid
+            ? Socmed::where('group_uuid', $socmed->group_uuid)->get()
+            : collect([$socmed]);
+
+        // Hapus semua record lama dalam grup
+        foreach ($groupRows as $row) {
+            if ($row->image) Storage::disk('public')->delete('assets/socmed-images/' . $row->image);
+            $row->s_instations()->delete();
+            $row->delete();
         }
-        $socmed->update([
-            'socmed_account' => $rowData['socmed_account'],
-            'image'          => $imageName,
-            'news'           => $rowData['news'],
-        ]);
 
-        // Hapus instansi lama, buat ulang
-        $socmed->s_instations()->delete();
-        foreach ($rowData['instations'] as $instName) {
-            SInstation::create([
-                'socmed_id' => $socmed->id,
-                'name'      => $instName,
+        // Buat ulang semua baris dari form
+        $firstSocmed = null;
+        Storage::disk('public')->makeDirectory('assets/socmed-images');
+
+        foreach ($request->rows as $rowData) {
+            $imageName = null;
+            if (!empty($rowData['image'])) {
+                $imageName = uniqid('socmed_', true) . '.' . $rowData['image']->getClientOriginalExtension();
+                $rowData['image']->storeAs('assets/socmed-images', $imageName, 'public');
+            } elseif (!empty($rowData['existing_image'])) {
+                $imageName = $rowData['existing_image'];
+            }
+
+            $newSocmed = Socmed::create([
+                'group_uuid'     => $groupUuid,
+                'socmed_account' => $rowData['socmed_account'],
+                'image'          => $imageName,
+                'news'           => $rowData['news'],
             ]);
+
+            foreach ($rowData['instations'] as $instName) {
+                SInstation::create(['socmed_id' => $newSocmed->id, 'name' => $instName]);
+            }
+
+            if (!$firstSocmed) $firstSocmed = $newSocmed;
+        }
+
+        // Update bundle agar menunjuk ke record pertama yang baru
+        if ($bundleToUpdate) {
+            $bundleToUpdate->update(['socmed_id' => $firstSocmed->id]);
         }
 
         if ($request->ajax() || $request->wantsJson()) {
             $response = [
                 'success' => true,
                 'message' => 'Lampiran Media Sosial berhasil diperbarui.',
-                'uuid'    => $socmed->uuid,
+                'uuid'    => $firstSocmed->uuid,
             ];
-
             if ($request->input('_action') === 'print') {
-                $response['download_url'] = route('documents.social-media.download-pdf', $socmed->uuid);
+                $response['download_url'] = route('documents.social-media.download-pdf', $firstSocmed->uuid);
             }
-
             return response()->json($response);
         }
 
-        return redirect()
-            ->route('documents.index')
-            ->with('success', 'Lampiran Media Sosial berhasil diperbarui.');
+        return redirect()->route('documents.index')->with('success', 'Lampiran Media Sosial berhasil diperbarui.');
     }
 
     /**
@@ -592,7 +605,7 @@ class DocumentController extends Controller
 
         foreach ($groupRows as $row) {
             if ($row->image) {
-                Storage::delete('assets/socmed-images/' . $row->image);
+                Storage::disk('public')->delete('assets/socmed-images/' . $row->image);
             }
             $row->s_instations()->delete();
             $row->delete();
@@ -606,9 +619,10 @@ class DocumentController extends Controller
     /**
      * Halaman form Lampiran Koran.
      */
-    public function koran()
+    public function koran(Request $request)
     {
-        return view('dashboard.document.action.koran');
+        $bundleUuid = $request->query('bundle_uuid');
+        return view('dashboard.document.action.koran', compact('bundleUuid'));
     }
 
     /**
@@ -631,7 +645,7 @@ class DocumentController extends Controller
             'rows.*.news.required'          => 'Inti berita wajib diisi.',
         ]);
 
-        Storage::makeDirectory('assets/newspaper-images');
+        Storage::disk('public')->makeDirectory('assets/newspaper-images');
 
         $groupUuid     = (string) Str::uuid();
         $firstNewspaper = null;
@@ -641,7 +655,7 @@ class DocumentController extends Controller
             $imageName = null;
             if ($imageFile) {
                 $imageName = uniqid('koran_', true) . '.' . $imageFile->getClientOriginalExtension();
-                $imageFile->storeAs('assets/newspaper-images', $imageName);
+                $imageFile->storeAs('assets/newspaper-images', $imageName, 'public');
             }
 
             $newspaper = Newspaper::create([
@@ -652,6 +666,20 @@ class DocumentController extends Controller
             ]);
 
             if (!$firstNewspaper) $firstNewspaper = $newspaper;
+        }
+
+        // Buat DocumentBundle untuk menghubungkan dokumen ini,
+        // atau update bundle yang sudah ada jika bundle_uuid dikirim dari form
+        $bundleUuid = $request->input('bundle_uuid');
+        if ($bundleUuid) {
+            $existingBundle = DocumentBundle::where('uuid', $bundleUuid)->first();
+            if ($existingBundle) {
+                $existingBundle->update(['newspaper_id' => $firstNewspaper->id]);
+            } else {
+                DocumentBundle::create(['newspaper_id' => $firstNewspaper->id]);
+            }
+        } else {
+            DocumentBundle::create(['newspaper_id' => $firstNewspaper->id]);
         }
 
         if ($request->ajax() || $request->wantsJson()) {
@@ -683,7 +711,7 @@ class DocumentController extends Controller
         $rows = $allRows->map(function ($row) {
             $imagePath = null;
             if ($row->image) {
-                $storagePath = storage_path('app/private/assets/newspaper-images/' . $row->image);
+                $storagePath = storage_path('app/public/assets/newspaper-images/' . $row->image);
                 if (file_exists($storagePath)) $imagePath = $storagePath;
             }
             return [
@@ -729,7 +757,15 @@ class DocumentController extends Controller
      */
     public function editKoran(Newspaper $newspaper)
     {
-        return view('dashboard.document.action.koran', compact('newspaper'));
+        if ($newspaper->group_uuid) {
+            $allRows = Newspaper::where('group_uuid', $newspaper->group_uuid)
+                ->orderBy('id')
+                ->get();
+        } else {
+            $allRows = collect([$newspaper]);
+        }
+
+        return view('dashboard.document.action.koran', compact('newspaper', 'allRows'));
     }
 
     /**
@@ -737,49 +773,67 @@ class DocumentController extends Controller
      */
     public function updateKoran(Request $request, Newspaper $newspaper)
     {
-        $imageRule = $newspaper->image
-            ? 'nullable|image|mimes:jpeg,png,webp|max:2048'
-            : 'required|image|mimes:jpeg,png,webp|max:2048';
-
         $request->validate([
             'rows'                  => 'required|array|min:1',
             'rows.*.media_name'     => 'required|string|max:255',
-            'rows.*.image'          => $imageRule,
+            'rows.*.image'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',
             'rows.*.news'           => 'required|string',
         ], [
             'rows.*.media_name.required' => 'Nama media wajib diisi.',
-            'rows.*.image.required'      => 'Gambar wajib diunggah.',
             'rows.*.image.image'         => 'File harus berupa gambar.',
             'rows.*.image.mimes'         => 'Format gambar harus JPG, PNG, atau WEBP.',
             'rows.*.image.max'           => 'Ukuran gambar maksimal 2 MB.',
             'rows.*.news.required'       => 'Inti berita wajib diisi.',
         ]);
 
-        $rowData   = $request->rows[0];
-        $imageName = $newspaper->image;
+        // Simpan referensi bundle SEBELUM hapus record lama
+        $bundleToUpdate = DocumentBundle::where('newspaper_id', $newspaper->id)->first();
 
-        if (!empty($rowData['image'])) {
-            if ($imageName) Storage::delete('assets/newspaper-images/' . $imageName);
-            $imageName = uniqid('koran_', true) . '.' . $rowData['image']->getClientOriginalExtension();
-            $rowData['image']->storeAs('assets/newspaper-images', $imageName);
-        } elseif (!empty($rowData['existing_image'])) {
-            $imageName = $rowData['existing_image'];
+        $groupUuid = $newspaper->group_uuid ?? (string) Str::uuid();
+        $groupRows = $newspaper->group_uuid
+            ? Newspaper::where('group_uuid', $newspaper->group_uuid)->get()
+            : collect([$newspaper]);
+
+        foreach ($groupRows as $row) {
+            if ($row->image) Storage::disk('public')->delete('assets/newspaper-images/' . $row->image);
+            $row->delete();
         }
 
-        $newspaper->update([
-            'media_name' => $rowData['media_name'],
-            'image'      => $imageName,
-            'news'       => $rowData['news'],
-        ]);
+        $firstNewspaper = null;
+        Storage::disk('public')->makeDirectory('assets/newspaper-images');
+
+        foreach ($request->rows as $rowData) {
+            $imageName = null;
+            if (!empty($rowData['image'])) {
+                $imageName = uniqid('koran_', true) . '.' . $rowData['image']->getClientOriginalExtension();
+                $rowData['image']->storeAs('assets/newspaper-images', $imageName, 'public');
+            } elseif (!empty($rowData['existing_image'])) {
+                $imageName = $rowData['existing_image'];
+            }
+
+            $newNewspaper = Newspaper::create([
+                'group_uuid' => $groupUuid,
+                'media_name' => $rowData['media_name'],
+                'image'      => $imageName,
+                'news'       => $rowData['news'],
+            ]);
+
+            if (!$firstNewspaper) $firstNewspaper = $newNewspaper;
+        }
+
+        // Update bundle agar menunjuk ke record pertama yang baru
+        if ($bundleToUpdate) {
+            $bundleToUpdate->update(['newspaper_id' => $firstNewspaper->id]);
+        }
 
         if ($request->ajax() || $request->wantsJson()) {
             $response = [
                 'success' => true,
                 'message' => 'Lampiran Koran berhasil diperbarui.',
-                'uuid'    => $newspaper->uuid,
+                'uuid'    => $firstNewspaper->uuid,
             ];
             if ($request->input('_action') === 'print') {
-                $response['download_url'] = route('documents.newspaper.download-pdf', $newspaper->uuid);
+                $response['download_url'] = route('documents.newspaper.download-pdf', $firstNewspaper->uuid);
             }
             return response()->json($response);
         }
@@ -797,7 +851,7 @@ class DocumentController extends Controller
             : collect([$newspaper]);
 
         foreach ($groupRows as $row) {
-            if ($row->image) Storage::delete('assets/newspaper-images/' . $row->image);
+            if ($row->image) Storage::disk('public')->delete('assets/newspaper-images/' . $row->image);
             $row->delete();
         }
 

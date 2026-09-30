@@ -219,6 +219,7 @@
 @csrf
 @if($isEdit) @method('PUT') @endif
 <input type="hidden" name="_action" id="formAction" value="save">
+<input type="hidden" name="bundle_uuid" value="{{ $bundleUuid ?? '' }}">
 
 <div class="split-wrapper">
 
@@ -246,11 +247,12 @@
                     if (old('rows')) {
                         $barisList = old('rows');
                     } elseif ($isEdit) {
-                        $barisList = [[
-                            'socmed_account' => $socmed->socmed_account,
-                            'news'           => $socmed->news,
-                            'instations'     => $socmed->s_instations->pluck('name')->toArray(),
-                        ]];
+                        $barisList = ($allRows ?? collect([$socmed]))->map(fn($row) => [
+                            'socmed_account' => $row->socmed_account,
+                            'news'           => $row->news,
+                            'instations'     => $row->s_instations->pluck('name')->toArray(),
+                            'existing_image' => $row->image,
+                        ])->toArray();
                     } else {
                         $barisList = [['socmed_account'=>'','news'=>'','instations'=>['']]];
                     }
@@ -286,17 +288,12 @@
                                 name="rows[{{ $bi }}][image]"
                                 accept="image/jpeg,image/png,image/webp">
                         </div>
-                        @if($isEdit && $socmed->image)
-                        <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $socmed->image }}">
+                        @if(!empty($baris['existing_image']))
+                        <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $baris['existing_image'] }}">
                         @endif
-                        
-                        <div class="img-preview-wrap {{ ($isEdit && $socmed->image) ? 'show' : '' }}">
+                        <div class="img-preview-wrap {{ !empty($baris['existing_image']) ? 'show' : '' }}">
                             <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
-                            @if($isEdit && $socmed->image)
-                            <img src="{{ asset('storage/assets/socmed-images/' . $socmed->image) }}" alt="Preview">
-                            @else
-                            <img src="" alt="Preview">
-                            @endif
+                            <img src="{{ !empty($baris['existing_image']) ? asset('storage/assets/socmed-images/' . $baris['existing_image']) : '' }}" alt="Preview">
                         </div>
                     </div>
 

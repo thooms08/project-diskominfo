@@ -155,6 +155,7 @@
 @csrf
 @if($isEdit) @method('PUT') @endif
 <input type="hidden" name="_action" id="formAction" value="save">
+<input type="hidden" name="bundle_uuid" value="{{ $bundleUuid ?? '' }}">
 
 <div class="split-wrapper">
 
@@ -180,10 +181,11 @@
                     if (old('rows')) {
                         $barisList = old('rows');
                     } elseif ($isEdit) {
-                        $barisList = [[
-                            'media_name' => $newspaper->media_name,
-                            'news'       => $newspaper->news,
-                        ]];
+                        $barisList = ($allRows ?? collect([$newspaper]))->map(fn($row) => [
+                            'media_name'     => $row->media_name,
+                            'news'           => $row->news,
+                            'existing_image' => $row->image,
+                        ])->toArray();
                     } else {
                         $barisList = [['media_name'=>'','news'=>'']];
                     }
@@ -219,18 +221,14 @@
                                    name="rows[{{ $bi }}][image]"
                                    accept="image/jpeg,image/png,image/webp">
                         </div>
-                        @if($isEdit && $newspaper->image)
-                        <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $newspaper->image }}">
+                        @if(!empty($baris['existing_image']))
+                        <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $baris['existing_image'] }}">
                         @endif
-                        <div class="img-preview-wrap {{ ($isEdit && $newspaper->image) ? 'show' : '' }}">
+                        <div class="img-preview-wrap {{ !empty($baris['existing_image']) ? 'show' : '' }}">
                             <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
-                            @if($isEdit && $newspaper->image)
-                            <img src="{{ asset('storage/assets/newspaper-images/' . $newspaper->image) }}" alt="Preview">
-                            @else
-                            <img src="" alt="Preview">
-                            @endif
+                            <img src="{{ !empty($baris['existing_image']) ? asset('storage/assets/newspaper-images/' . $baris['existing_image']) : '' }}" alt="Preview">
                         </div>
                     </div>
 

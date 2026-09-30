@@ -113,7 +113,7 @@
     {{-- Judul (tanpa kop surat) --}}
     <div class="tbl-title">TABEL ASPIRASI MASYARAKAT DAN TRENDING TOPIK PADA MEDIA SOSIAL</div>
     <div class="tbl-subtitle">
-        <span id="prevTanggal">{{ mb_strtoupper($socmed->created_at->translatedFormat('l, d F Y')) }}</span>
+        <span id="prevTanggal">{{ mb_strtoupper(\Carbon\Carbon::now()->translatedFormat('l, d F Y')) }}</span>
     </div>
 
     {{-- Tabel Data --}}

@@ -20,18 +20,22 @@
     .history-table tbody tr:last-child td { border-bottom: none; }
     .history-table tbody tr:hover td { background-color: #f8fafc; }
 
-    .badge-jenis {
+    /* Badge dokumen yang ada di bundle */
+    .doc-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 5px 10px;
-        border-radius: 6px;
-        font-size: 0.78rem;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 0.74rem;
         font-weight: 600;
+        margin-right: 4px;
+        margin-bottom: 3px;
     }
-    .badge-rekomendasi { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-    .badge-medsos      { background-color: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
-    .badge-koran       { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .doc-badge-rek  { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .doc-badge-med  { background-color: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
+    .doc-badge-kor  { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .doc-badge-none { background-color: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; font-weight: 400; font-style: italic; }
 
     .btn-aksi {
         padding: 6px 10px;
@@ -104,70 +108,66 @@
 <table class="table history-table mb-0">
     <thead>
         <tr>
-            <th style="width: 40px;">#</th>
-            <th>Jenis Dokumen</th>
-            <th>Identitas</th>
+            <th style="width:40px;">#</th>
+            <th>Dokumen dalam Paket</th>
+            <th>No. Surat</th>
             <th>Dibuat</th>
-            <th style="width: 160px;">Aksi</th>
+            <th style="width:160px;">Aksi</th>
         </tr>
     </thead>
     <tbody>
-        @foreach($documents as $index => $doc)
-        @php
-            $type = $doc['type'];
-            $item = $doc['data'];
-            $uid  = $type . '-' . $item->id;
-        @endphp
-        <tr class="history-row {{ $index >= $limit ? 'history-row-hidden' : '' }}" data-id="{{ $item->id }}">
+        @foreach($bundles as $index => $bundle)
+        @php $bid = 'b-' . $bundle->id; @endphp
+        <tr class="history-row {{ $index >= $limit ? 'history-row-hidden' : '' }}" data-id="{{ $bundle->id }}">
             <td class="text-secondary">{{ $index + 1 }}</td>
 
-            {{-- Badge jenis --}}
+            {{-- Badge dokumen yang ada di bundle ini --}}
             <td>
-                @if($type === 'rekomendasi')
-                    <span class="badge-jenis badge-rekomendasi">
-                        <i class="fa-solid fa-file-signature" style="font-size:0.75rem;"></i>
-                        Surat Rekomendasi
-                    </span>
-                @elseif($type === 'medsos')
-                    <span class="badge-jenis badge-medsos">
-                        <i class="fa-solid fa-hashtag" style="font-size:0.75rem;"></i>
-                        Lampiran Media Sosial
-                    </span>
-                @elseif($type === 'koran')
-                    <span class="badge-jenis badge-koran">
-                        <i class="fa-solid fa-newspaper" style="font-size:0.75rem;"></i>
-                        Lampiran Koran
-                    </span>
-                @endif
+                <div class="d-flex flex-wrap align-items-center">
+                    @if($bundle->recomendation)
+                        <span class="doc-badge doc-badge-rek">
+                            <i class="fa-solid fa-file-signature" style="font-size:.7rem;"></i> Rekomendasi
+                        </span>
+                    @endif
+                    @if($bundle->socmed)
+                        <span class="doc-badge doc-badge-med">
+                            <i class="fa-solid fa-hashtag" style="font-size:.7rem;"></i> Media Sosial
+                        </span>
+                    @endif
+                    @if($bundle->newspaper)
+                        <span class="doc-badge doc-badge-kor">
+                            <i class="fa-solid fa-newspaper" style="font-size:.7rem;"></i> Koran
+                        </span>
+                    @endif
+                    @if(!$bundle->recomendation && !$bundle->socmed && !$bundle->newspaper)
+                        <span class="doc-badge doc-badge-none">Kosong</span>
+                    @endif
+                </div>
             </td>
 
-            {{-- Identitas dokumen --}}
+            {{-- No. Surat dari rekomendasi jika ada --}}
             <td>
-                @if($type === 'rekomendasi')
-                    <span class="fw-medium">{{ $item->reference_number ?: '-' }}</span>
-                @elseif($type === 'medsos')
-                    <span class="text-secondary">-</span>
-                @elseif($type === 'koran')
-                    <span class="text-secondary">-</span>
-                @endif
+                <span class="{{ $bundle->recomendation ? 'fw-medium' : 'text-secondary' }}">
+                    {{ $bundle->recomendation?->reference_number ?: '-' }}
+                </span>
             </td>
 
             <td class="text-secondary" style="font-size:0.85rem;">
-                {{ $item->created_at->format('d M Y, H:i') }}
+                {{ $bundle->created_at->format('d M Y, H:i') }}
             </td>
 
             <td>
                 <div class="d-flex gap-1">
                     <button type="button" class="btn-aksi btn-aksi-edit"
-                            data-bs-toggle="modal" data-bs-target="#modalEdit-{{ $uid }}">
+                            data-bs-toggle="modal" data-bs-target="#modalEdit-{{ $bid }}">
                         <i class="fa-solid fa-pen-to-square me-1"></i> Edit
                     </button>
                     <button type="button" class="btn-aksi btn-aksi-hapus"
-                            data-bs-toggle="modal" data-bs-target="#modalHapus-{{ $uid }}">
+                            data-bs-toggle="modal" data-bs-target="#modalHapus-{{ $bid }}">
                         <i class="fa-solid fa-trash me-1"></i> Hapus
                     </button>
                     <button type="button" class="btn-aksi btn-aksi-unduh"
-                            data-bs-toggle="modal" data-bs-target="#modalUnduh-{{ $uid }}">
+                            data-bs-toggle="modal" data-bs-target="#modalUnduh-{{ $bid }}">
                         <i class="fa-solid fa-download me-1"></i> Unduh
                     </button>
                 </div>
@@ -175,45 +175,101 @@
         </tr>
 
         {{-- ======================================================
-             MODAL EDIT
+             MODAL EDIT — 3 pilihan: edit yg ada, buat yg belum ada
              ====================================================== --}}
-        <div class="modal fade" id="modalEdit-{{ $uid }}" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalEdit-{{ $bid }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
                     <div class="modal-header bg-light border-bottom px-4 pt-4 pb-3">
                         <h5 class="modal-title fw-bold text-dark">
-                            <i class="fa-solid fa-pen-to-square text-primary me-2"></i>Edit Dokumen
+                            <i class="fa-solid fa-pen-to-square text-primary me-2"></i>Edit / Buat Dokumen
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body px-4 py-4">
-                        <p class="text-secondary mb-4" style="font-size:0.88rem;">Pilih bagian dokumen yang ingin diedit.</p>
+                        <p class="text-secondary mb-4" style="font-size:0.88rem;">
+                            Pilih dokumen yang ingin diedit atau dibuat.
+                        </p>
                         <div class="d-flex flex-column gap-3">
-                            @if($type === 'rekomendasi')
-                                <a href="{{ route('documents.recommendation.edit', $item->uuid) }}" class="modal-action-item">
+
+                            {{-- Surat Rekomendasi --}}
+                            @if($bundle->recomendation)
+                                <a href="{{ route('documents.recommendation.edit', $bundle->recomendation->uuid) }}"
+                                   class="modal-action-item">
                                     <div class="modal-action-icon" style="background-color:#f0fdf4;color:#16a34a;">
                                         <i class="fa-solid fa-file-signature"></i>
                                     </div>
-                                    <span>Edit Surat Rekomendasi</span>
+                                    <div>
+                                        <div>Edit Surat Rekomendasi</div>
+                                        <div style="font-size:0.78rem;color:#64748b;font-weight:400;">{{ $bundle->recomendation->reference_number }}</div>
+                                    </div>
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
-                            @elseif($type === 'medsos')
-                                <a href="{{ route('documents.social-media.edit', $item->uuid) }}" class="modal-action-item">
-                                    <div class="modal-action-icon" style="background-color:#f0f9ff;color:#0284c7;">
-                                        <i class="fa-solid fa-hashtag"></i>
+                            @else
+                                <a href="{{ route('documents.recommendation') }}" class="modal-action-item">
+                                    <div class="modal-action-icon" style="background-color:#f0fdf4;color:#16a34a;">
+                                        <i class="fa-solid fa-file-signature"></i>
                                     </div>
-                                    <span>Edit Lampiran Media Sosial</span>
-                                    <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
-                                </a>
-                            @elseif($type === 'koran')
-                                <a href="{{ route('documents.newspaper.edit', $item->uuid) }}" class="modal-action-item">
-                                    <div class="modal-action-icon" style="background-color:#fffbeb;color:#d97706;">
-                                        <i class="fa-solid fa-newspaper"></i>
+                                    <div>
+                                        <div>Buat Surat Rekomendasi</div>
+                                        <div style="font-size:0.78rem;color:#94a3b8;font-weight:400;">Belum dibuat</div>
                                     </div>
-                                    <span>Edit Lampiran Koran</span>
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
                             @endif
+
+                            {{-- Lampiran Media Sosial --}}
+                            @if($bundle->socmed)
+                                <a href="{{ route('documents.social-media.edit', $bundle->socmed->uuid) }}"
+                                   class="modal-action-item">
+                                    <div class="modal-action-icon" style="background-color:#f0f9ff;color:#0284c7;">
+                                        <i class="fa-solid fa-hashtag"></i>
+                                    </div>
+                                    <div>
+                                        <div>Edit Lampiran Media Sosial</div>
+                                        <div style="font-size:0.78rem;color:#64748b;font-weight:400;">Sudah dibuat</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
+                                </a>
+                            @else
+                                <a href="{{ route('documents.social-media') }}?bundle_uuid={{ $bundle->uuid }}" class="modal-action-item">
+                                    <div class="modal-action-icon" style="background-color:#f0f9ff;color:#0284c7;">
+                                        <i class="fa-solid fa-hashtag"></i>
+                                    </div>
+                                    <div>
+                                        <div>Buat Lampiran Media Sosial</div>
+                                        <div style="font-size:0.78rem;color:#94a3b8;font-weight:400;">Belum dibuat</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
+                                </a>
+                            @endif
+
+                            {{-- Lampiran Koran --}}
+                            @if($bundle->newspaper)
+                                <a href="{{ route('documents.newspaper.edit', $bundle->newspaper->uuid) }}"
+                                   class="modal-action-item">
+                                    <div class="modal-action-icon" style="background-color:#fffbeb;color:#d97706;">
+                                        <i class="fa-solid fa-newspaper"></i>
+                                    </div>
+                                    <div>
+                                        <div>Edit Lampiran Koran</div>
+                                        <div style="font-size:0.78rem;color:#64748b;font-weight:400;">Sudah dibuat</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
+                                </a>
+                            @else
+                                <a href="{{ route('documents.newspaper') }}?bundle_uuid={{ $bundle->uuid }}" class="modal-action-item">
+                                    <div class="modal-action-icon" style="background-color:#fffbeb;color:#d97706;">
+                                        <i class="fa-solid fa-newspaper"></i>
+                                    </div>
+                                    <div>
+                                        <div>Buat Lampiran Koran</div>
+                                        <div style="font-size:0.78rem;color:#94a3b8;font-weight:400;">Belum dibuat</div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
+                                </a>
+                            @endif
+
                         </div>
                     </div>
                 </div>
@@ -223,7 +279,7 @@
         {{-- ======================================================
              MODAL HAPUS
              ====================================================== --}}
-        <div class="modal fade" id="modalHapus-{{ $uid }}" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalHapus-{{ $bid }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
                     <div class="modal-header bg-light border-bottom px-4 pt-4 pb-3">
@@ -233,57 +289,90 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body px-4 py-4">
-                        <p class="text-secondary mb-4" style="font-size:0.88rem;">Tindakan ini tidak dapat dibatalkan.</p>
+                        <p class="text-secondary mb-4" style="font-size:0.88rem;">Pilih dokumen yang ingin dihapus. Tindakan tidak dapat dibatalkan.</p>
                         <div class="d-flex flex-column gap-3">
-                            @if($type === 'rekomendasi')
+
+                            {{-- Hapus Rekomendasi --}}
+                            @if($bundle->recomendation)
                                 <button type="button"
                                         class="modal-action-item danger btn-konfirmasi-hapus"
-                                        data-form-id="formHapus-{{ $uid }}"
-                                        data-label="{{ $item->reference_number ?: 'surat ini' }}"
+                                        data-form-id="formHapus-rek-{{ $bid }}"
+                                        data-label="{{ $bundle->recomendation->reference_number ?: 'surat ini' }}"
                                         data-jenis="Surat Rekomendasi">
                                     <div class="modal-action-icon" style="background-color:#fef2f2;color:#dc2626;">
                                         <i class="fa-solid fa-file-signature"></i>
                                     </div>
                                     <span>Hapus Surat Rekomendasi</span>
                                 </button>
-                                <form id="formHapus-{{ $uid }}"
-                                      action="{{ route('documents.recommendation.destroy', $item->uuid) }}"
+                                <form id="formHapus-rek-{{ $bid }}"
+                                      action="{{ route('documents.recommendation.destroy', $bundle->recomendation->uuid) }}"
                                       method="POST" class="d-none">
                                     @csrf @method('DELETE')
                                 </form>
-                            @elseif($type === 'medsos')
+                            @else
+                                <div class="modal-action-item disabled-item">
+                                    <div class="modal-action-icon" style="background-color:#f1f5f9;color:#94a3b8;">
+                                        <i class="fa-solid fa-file-signature"></i>
+                                    </div>
+                                    <span class="text-secondary">Hapus Surat Rekomendasi</span>
+                                    <span class="dev-badge ms-auto">Belum dibuat</span>
+                                </div>
+                            @endif
+
+                            {{-- Hapus Medsos --}}
+                            @if($bundle->socmed)
                                 <button type="button"
                                         class="modal-action-item danger btn-konfirmasi-hapus"
-                                        data-form-id="formHapus-{{ $uid }}"
-                                        data-label="lampiran ini"
+                                        data-form-id="formHapus-med-{{ $bid }}"
+                                        data-label="lampiran media sosial ini"
                                         data-jenis="Lampiran Media Sosial">
                                     <div class="modal-action-icon" style="background-color:#fef2f2;color:#dc2626;">
                                         <i class="fa-solid fa-hashtag"></i>
                                     </div>
                                     <span>Hapus Lampiran Media Sosial</span>
                                 </button>
-                                <form id="formHapus-{{ $uid }}"
-                                      action="{{ route('documents.social-media.destroy', $item->uuid) }}"
+                                <form id="formHapus-med-{{ $bid }}"
+                                      action="{{ route('documents.social-media.destroy', $bundle->socmed->uuid) }}"
                                       method="POST" class="d-none">
                                     @csrf @method('DELETE')
                                 </form>
-                            @elseif($type === 'koran')
+                            @else
+                                <div class="modal-action-item disabled-item">
+                                    <div class="modal-action-icon" style="background-color:#f1f5f9;color:#94a3b8;">
+                                        <i class="fa-solid fa-hashtag"></i>
+                                    </div>
+                                    <span class="text-secondary">Hapus Lampiran Media Sosial</span>
+                                    <span class="dev-badge ms-auto">Belum dibuat</span>
+                                </div>
+                            @endif
+
+                            {{-- Hapus Koran --}}
+                            @if($bundle->newspaper)
                                 <button type="button"
                                         class="modal-action-item danger btn-konfirmasi-hapus"
-                                        data-form-id="formHapus-{{ $uid }}"
-                                        data-label="lampiran ini"
+                                        data-form-id="formHapus-kor-{{ $bid }}"
+                                        data-label="lampiran koran ini"
                                         data-jenis="Lampiran Koran">
                                     <div class="modal-action-icon" style="background-color:#fef2f2;color:#dc2626;">
                                         <i class="fa-solid fa-newspaper"></i>
                                     </div>
                                     <span>Hapus Lampiran Koran</span>
                                 </button>
-                                <form id="formHapus-{{ $uid }}"
-                                      action="{{ route('documents.newspaper.destroy', $item->uuid) }}"
+                                <form id="formHapus-kor-{{ $bid }}"
+                                      action="{{ route('documents.newspaper.destroy', $bundle->newspaper->uuid) }}"
                                       method="POST" class="d-none">
                                     @csrf @method('DELETE')
                                 </form>
+                            @else
+                                <div class="modal-action-item disabled-item">
+                                    <div class="modal-action-icon" style="background-color:#f1f5f9;color:#94a3b8;">
+                                        <i class="fa-solid fa-newspaper"></i>
+                                    </div>
+                                    <span class="text-secondary">Hapus Lampiran Koran</span>
+                                    <span class="dev-badge ms-auto">Belum dibuat</span>
+                                </div>
                             @endif
+
                         </div>
                     </div>
                 </div>
@@ -291,9 +380,9 @@
         </div>
 
         {{-- ======================================================
-             MODAL UNDUH
+             MODAL UNDUH — 3 tombol download terpisah
              ====================================================== --}}
-        <div class="modal fade" id="modalUnduh-{{ $uid }}" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalUnduh-{{ $bid }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
                     <div class="modal-header bg-light border-bottom px-4 pt-4 pb-3">
@@ -303,10 +392,12 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body px-4 py-4">
-                        <p class="text-secondary mb-4" style="font-size:0.88rem;">Unduh dokumen dalam format PDF.</p>
+                        <p class="text-secondary mb-4" style="font-size:0.88rem;">Pilih dokumen yang ingin diunduh dalam format PDF.</p>
                         <div class="d-flex flex-column gap-3">
-                            @if($type === 'rekomendasi')
-                                <a href="{{ route('documents.recommendation.download-pdf', $item->uuid) }}"
+
+                            {{-- Unduh Rekomendasi --}}
+                            @if($bundle->recomendation)
+                                <a href="{{ route('documents.recommendation.download-pdf', $bundle->recomendation->uuid) }}"
                                    class="modal-action-item" target="_blank">
                                     <div class="modal-action-icon" style="background-color:#f0fdf4;color:#16a34a;">
                                         <i class="fa-solid fa-file-pdf"></i>
@@ -314,8 +405,19 @@
                                     <span>Unduh Surat Rekomendasi</span>
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
-                            @elseif($type === 'medsos')
-                                <a href="{{ route('documents.social-media.download-pdf', $item->uuid) }}"
+                            @else
+                                <div class="modal-action-item disabled-item">
+                                    <div class="modal-action-icon" style="background-color:#f1f5f9;color:#94a3b8;">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <span class="text-secondary">Unduh Surat Rekomendasi</span>
+                                    <span class="dev-badge ms-auto">Belum dibuat</span>
+                                </div>
+                            @endif
+
+                            {{-- Unduh Medsos --}}
+                            @if($bundle->socmed)
+                                <a href="{{ route('documents.social-media.download-pdf', $bundle->socmed->uuid) }}"
                                    class="modal-action-item" target="_blank">
                                     <div class="modal-action-icon" style="background-color:#f0f9ff;color:#0284c7;">
                                         <i class="fa-solid fa-file-pdf"></i>
@@ -323,8 +425,19 @@
                                     <span>Unduh Lampiran Media Sosial</span>
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
-                            @elseif($type === 'koran')
-                                <a href="{{ route('documents.newspaper.download-pdf', $item->uuid) }}"
+                            @else
+                                <div class="modal-action-item disabled-item">
+                                    <div class="modal-action-icon" style="background-color:#f1f5f9;color:#94a3b8;">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <span class="text-secondary">Unduh Lampiran Media Sosial</span>
+                                    <span class="dev-badge ms-auto">Belum dibuat</span>
+                                </div>
+                            @endif
+
+                            {{-- Unduh Koran --}}
+                            @if($bundle->newspaper)
+                                <a href="{{ route('documents.newspaper.download-pdf', $bundle->newspaper->uuid) }}"
                                    class="modal-action-item" target="_blank">
                                     <div class="modal-action-icon" style="background-color:#fffbeb;color:#d97706;">
                                         <i class="fa-solid fa-file-pdf"></i>
@@ -332,7 +445,16 @@
                                     <span>Unduh Lampiran Koran</span>
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
+                            @else
+                                <div class="modal-action-item disabled-item">
+                                    <div class="modal-action-icon" style="background-color:#f1f5f9;color:#94a3b8;">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <span class="text-secondary">Unduh Lampiran Koran</span>
+                                    <span class="dev-badge ms-auto">Belum dibuat</span>
+                                </div>
                             @endif
+
                         </div>
                     </div>
                 </div>
@@ -343,10 +465,10 @@
     </tbody>
 </table>
 
-@if(count($documents) > $limit)
+@if($bundles->count() > $limit)
 <button type="button" class="btn-lihat-semua" id="btnLihatSemua">
     <i class="fa-solid fa-chevron-down"></i>
-    Lihat Semua ({{ count($documents) }} dokumen)
+    Lihat Semua ({{ $bundles->count() }} paket dokumen)
 </button>
 @endif
 

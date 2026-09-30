@@ -136,8 +136,8 @@
                     <i class="fa-solid fa-file-lines fa-lg"></i>
                 </div>
                 <div>
-                    <div class="fs-4 fw-bold text-dark">{{ $recomendations->count() + $socmeds->count() + $newspapers->count() }}</div>
-                    <div class="text-secondary fw-medium" style="font-size: 0.85rem;">Total Dokumen</div>
+                    <div class="fs-4 fw-bold text-dark">{{ $bundles->count() }}</div>
+                    <div class="text-secondary fw-medium" style="font-size: 0.85rem;">Total Paket Dokumen</div>
                 </div>
             </div>
         </div>
@@ -195,7 +195,7 @@
         </div>
     </div>
     <div class="p-0">
-        @if($documents->isEmpty())
+        @if($bundles->isEmpty())
             <div class="text-center py-5 empty-state">
                 <i class="fa-solid fa-folder-open mb-3 d-block" style="font-size: 3.5rem; opacity: 0.5;"></i>
                 <h6 class="text-dark mb-1 fw-semibold">Belum ada dokumen</h6>
@@ -207,7 +207,7 @@
                 </button>
             </div>
         @else
-            @include('dashboard.document.partials.history-list', ['documents' => $documents])
+            @include('dashboard.document.partials.history-list', ['bundles' => $bundles])
         @endif
     </div>
 </div>
