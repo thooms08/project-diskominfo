@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Newspaper extends Model
 {
@@ -12,7 +13,6 @@ class Newspaper extends Model
         'uuid',
         'group_uuid',
         'media_name',
-        'image',
         'news',
     ];
 
@@ -30,5 +30,10 @@ class Newspaper extends Model
                 $model->uuid = (string) Str::uuid();
             }
         });
+    }
+
+    public function n_images(): HasMany
+    {
+        return $this->hasMany(Nimage::class);
     }
 }

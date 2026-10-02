@@ -123,6 +123,33 @@
         align-items: center;
         justify-content: center;
     }
+
+    /* Multi-image */
+    .images-container { display: flex; flex-direction: column; gap: 8px; }
+    .image-item {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .image-item .img-preview-wrap { margin-top: 0; min-height: 100px; }
+    .btn-tambah-gambar {
+        background-color: #fffbeb;
+        color: #d97706;
+        border: 1px dashed #fcd34d;
+        border-radius: 8px;
+        padding: 8px;
+        width: 100%;
+        text-align: center;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .btn-tambah-gambar:hover { background-color: #fef3c7; }
 </style>
 @endpush
 
@@ -184,7 +211,7 @@
                         $barisList = ($allRows ?? collect([$newspaper]))->map(fn($row) => [
                             'media_name'     => $row->media_name,
                             'news'           => $row->news,
-                            'existing_image' => $row->image,
+                            'existing_images'=> $row->n_images->pluck('image')->toArray(),
                         ])->toArray();
                     } else {
                         $barisList = [['media_name'=>'','news'=>'']];
@@ -210,26 +237,39 @@
                                placeholder="Contoh: Radar Karawang">
                     </div>
 
-                    {{-- Gambar --}}
+                    {{-- Gambar (multiple) --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
-                            Gambar <span class="text-danger">*</span>
-                            <span class="text-secondary fw-normal">(maks. 2 MB, JPG/PNG/WEBP)</span>
+                            Gambar <span class="text-secondary fw-normal">(maks. 2 MB per file, JPG/PNG/WEBP)</span>
                         </label>
-                        <div class="border rounded p-1 bg-light">
-                            <input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"
-                                   name="rows[{{ $bi }}][image]"
-                                   accept="image/jpeg,image/png,image/webp">
+                        <div class="images-container">
+                            @php $existingImages = $baris['existing_images'] ?? []; @endphp
+                            @if(!empty($existingImages))
+                                @foreach($existingImages as $existingImg)
+                                <div class="image-item">
+                                    <input type="hidden" name="rows[{{ $bi }}][existing_images][]" value="{{ $existingImg }}">
+                                    <div class="img-preview-wrap show">
+                                        <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
+                                        <img src="{{ asset('storage/assets/newspaper-images/' . $existingImg) }}" alt="Preview">
+                                    </div>
+                                </div>
+                                @endforeach
+                            @endif
+                            <div class="image-item">
+                                <div class="border rounded p-1 bg-light">
+                                    <input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"
+                                           name="rows[{{ $bi }}][images][]"
+                                           accept="image/jpeg,image/png,image/webp">
+                                </div>
+                                <div class="img-preview-wrap">
+                                    <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
+                                    <img src="" alt="Preview">
+                                </div>
+                            </div>
                         </div>
-                        @if(!empty($baris['existing_image']))
-                        <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $baris['existing_image'] }}">
-                        @endif
-                        <div class="img-preview-wrap {{ !empty($baris['existing_image']) ? 'show' : '' }}">
-                            <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                            <img src="{{ !empty($baris['existing_image']) ? asset('storage/assets/newspaper-images/' . $baris['existing_image']) : '' }}" alt="Preview">
-                        </div>
+                        <button type="button" class="btn-tambah-gambar mt-2">
+                            <i class="fa-solid fa-plus me-1"></i> Tambah Gambar
+                        </button>
                     </div>
 
                     {{-- Inti Berita --}}
@@ -320,11 +360,15 @@ function updateMeasure() {
     document.querySelectorAll('.baris-item').forEach(function (card, i) {
         var media    = (card.querySelector('.baris-media')?.value  || '').trim();
         var news     = (card.querySelector('.baris-news')?.value   || '').trim();
-        var previewImg = card.querySelector('.img-preview-wrap img');
-        var imgSrc   = (previewImg && previewImg.src && !previewImg.src.endsWith('/')) ? previewImg.src : '';
+        /* Kumpulkan semua preview gambar dalam baris ini */
+        var allPreviews = Array.from(card.querySelectorAll('.img-preview-wrap.show img'))
+            .map(function (img) { return img.src; })
+            .filter(function (src) { return src && !src.endsWith('/'); });
 
-        var imgHtml = imgSrc
-            ? '<img src="' + imgSrc + '" style="max-width:82px;width:100%;height:auto;display:block;margin:0 auto;border-radius:2px;">'
+        var imgHtml = allPreviews.length
+            ? allPreviews.map(function (src) {
+                return '<img src="' + src + '" style="max-width:82px;width:100%;height:auto;display:block;margin:0 auto 4px;border-radius:2px;">';
+              }).join('')
             : '<span class="ph">-</span>';
 
         var tr = document.createElement('tr');
@@ -407,29 +451,23 @@ function renumberBaris() {
         card.querySelector('.fw-bold.text-dark').textContent = 'Baris ke-' + (i + 1);
         card.querySelector('.btn-remove-baris').classList.toggle('d-none', items.length <= 1);
         card.querySelector('.baris-media').name = 'rows[' + i + '][media_name]';
-        var imgInput = card.querySelector('.baris-image');
-        if (imgInput) imgInput.name = 'rows[' + i + '][image]';
+        card.querySelectorAll('.baris-image').forEach(function (inp) {
+            inp.name = 'rows[' + i + '][images][]';
+        });
         card.querySelector('.baris-news').name  = 'rows[' + i + '][news]';
     });
 }
 
-function bindBarisEvents(card) {
-    card.querySelector('.btn-remove-baris').addEventListener('click', function () {
-        card.remove(); renumberBaris(); scheduleRender();
-    });
-
-    var imgInput        = card.querySelector('.baris-image');
-    var previewWrap     = card.querySelector('.img-preview-wrap');
-    var previewImg      = card.querySelector('.img-preview-wrap img');
-    var btnRemovePreview = card.querySelector('.btn-remove-preview');
+function bindImageItem(imageItem, card) {
+    var imgInput    = imageItem.querySelector('.baris-image');
+    var previewWrap = imageItem.querySelector('.img-preview-wrap');
+    var previewImg  = imageItem.querySelector('.img-preview-wrap img');
+    var btnRemove   = imageItem.querySelector('.btn-remove-preview');
 
     if (imgInput) {
         imgInput.addEventListener('change', function () {
             var file = imgInput.files[0];
-            if (!file) {
-                previewWrap.classList.remove('show');
-                return;
-            }
+            if (!file) { previewWrap.classList.remove('show'); return; }
             if (file.size > 2 * 1024 * 1024) {
                 Swal.fire({ icon:'warning', title:'File terlalu besar', text:'Ukuran gambar maksimal 2 MB.' });
                 imgInput.value = '';
@@ -446,12 +484,53 @@ function bindBarisEvents(card) {
         });
     }
 
-    if (btnRemovePreview) {
-        btnRemovePreview.addEventListener('click', function () {
-            imgInput.value = '';
-            previewImg.src = '';
-            previewWrap.classList.remove('show');
+    if (btnRemove) {
+        btnRemove.addEventListener('click', function () {
+            var container = card.querySelector('.images-container');
+            var allItems  = container.querySelectorAll('.image-item');
+            if (allItems.length > 1) {
+                imageItem.remove();
+            } else {
+                if (imgInput) imgInput.value = '';
+                if (previewImg) previewImg.src = '';
+                previewWrap.classList.remove('show');
+                var hiddenInput = imageItem.querySelector('input[type=hidden]');
+                if (hiddenInput) hiddenInput.remove();
+            }
+            renumberBaris();
             scheduleRender();
+        });
+    }
+}
+
+function bindBarisEvents(card) {
+    card.querySelector('.btn-remove-baris').addEventListener('click', function () {
+        card.remove(); renumberBaris(); scheduleRender();
+    });
+
+    card.querySelectorAll('.image-item').forEach(function (item) {
+        bindImageItem(item, card);
+    });
+
+    var btnTambahGambar = card.querySelector('.btn-tambah-gambar');
+    if (btnTambahGambar) {
+        btnTambahGambar.addEventListener('click', function () {
+            var cont   = card.querySelector('.images-container');
+            var rowIdx = Array.from(document.querySelectorAll('.baris-item')).indexOf(card);
+            var newItem = document.createElement('div');
+            newItem.className = 'image-item';
+            newItem.innerHTML =
+                '<div class="border rounded p-1 bg-light">' +
+                    '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"' +
+                    ' name="rows[' + rowIdx + '][images][]" accept="image/jpeg,image/png,image/webp">' +
+                '</div>' +
+                '<div class="img-preview-wrap">' +
+                    '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
+                    '<img src="" alt="Preview">' +
+                '</div>';
+            cont.appendChild(newItem);
+            bindImageItem(newItem, card);
+            renumberBaris();
         });
     }
 
@@ -477,14 +556,19 @@ document.getElementById('btnTambahBaris').addEventListener('click', function () 
             '<input type="text" class="form-control baris-media" name="rows[' + idx + '][media_name]" placeholder="Contoh: Radar Karawang">' +
         '</div>' +
         '<div class="mb-3">' +
-            '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Gambar <span class="text-danger">*</span> <span class="text-secondary fw-normal">(maks. 2 MB, JPG/PNG/WEBP)</span></label>' +
-            '<div class="border rounded p-1 bg-light">' +
-                '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent" name="rows[' + idx + '][image]" accept="image/jpeg,image/png,image/webp">' +
+            '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Gambar <span class="text-secondary fw-normal">(maks. 2 MB per file, JPG/PNG/WEBP)</span></label>' +
+            '<div class="images-container">' +
+                '<div class="image-item">' +
+                    '<div class="border rounded p-1 bg-light">' +
+                        '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent" name="rows[' + idx + '][images][]" accept="image/jpeg,image/png,image/webp">' +
+                    '</div>' +
+                    '<div class="img-preview-wrap">' +
+                        '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
+                        '<img src="" alt="Preview">' +
+                    '</div>' +
+                '</div>' +
             '</div>' +
-            '<div class="img-preview-wrap">' +
-                '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
-                '<img src="" alt="Preview">' +
-            '</div>' +
+            '<button type="button" class="btn-tambah-gambar mt-2"><i class="fa-solid fa-plus me-1"></i> Tambah Gambar</button>' +
         '</div>' +
         '<div class="mb-0">' +
             '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Inti Berita <span class="text-danger">*</span></label>' +

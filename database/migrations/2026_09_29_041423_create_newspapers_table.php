@@ -16,7 +16,6 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->uuid('group_uuid')->nullable()->index();
             $table->string('media_name')->nullable();
-            $table->string('image')->nullable();
             $table->text('news')->nullable();
             $table->timestamps();
         });

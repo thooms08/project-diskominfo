@@ -395,6 +395,22 @@
                         <p class="text-secondary mb-4" style="font-size:0.88rem;">Pilih dokumen yang ingin diunduh dalam format PDF.</p>
                         <div class="d-flex flex-column gap-3">
 
+                            {{-- Unduh Semua (Surat Siap Jadi) --}}
+                            <a href="{{ route('documents.download-all', $bundle->uuid) }}"
+                               class="modal-action-item" target="_blank"
+                               style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#86efac;">
+                                <div class="modal-action-icon" style="background-color:#16a34a;color:#fff;">
+                                    <i class="fa-solid fa-file-zipper"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">Unduh Surat Siap Jadi</div>
+                                    <div style="font-size:0.78rem;color:#15803d;font-weight:400;">Rekomendasi + Media + Koran dalam 1 PDF</div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
+                            </a>
+
+                            <hr style="margin:4px 0;border-color:#e2e8f0;">
+
                             {{-- Unduh Rekomendasi --}}
                             @if($bundle->recomendation)
                                 <a href="{{ route('documents.recommendation.download-pdf', $bundle->recomendation->uuid) }}"

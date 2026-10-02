@@ -20,14 +20,6 @@
         margin-bottom: 2px;
         white-space: nowrap;
     }
-    .footer{
-        width:100%; 
-        margin-top:14px;
-        padding-top:8px;
-        border-collapse:collapse;
-        font-size:8.5px;
-
-    }
     .kop{
         width:100%; 
         border-collapse:collapse; 
@@ -214,26 +206,4 @@
             </ol>
         </div>
     </div>
-
-    {{-- Footer QR --}}
-    <table class="footer">
-        <tr>
-            <td style="width:52px; vertical-align:top; padding-right:8px;">
-                <img src="{{ asset('assets/QR.png') }}" alt="QR Code" style="width:46px; height:auto;">
-            </td>
-            <td style="vertical-align:top; line-height:1.3;">
-                <ul style="margin:0; padding-left:14px; list-style-type:disc;">
-                    <li style="margin-bottom:2px;">
-                        UU ITE No 11 Tahun 2008 Pasal 5 ayat 1: "Informasi Elektronik dan/atau Dokumen Elektronik dan/atau hasil cetaknya merupakan alat bukti hukum yang sah."
-                    </li>
-                    <li style="margin-bottom:2px;">
-                        Dokumen ini ditandatangani secara elektronik menggunakan <strong>sertifikat elektronik</strong> yang diterbitkan <strong>BSrE</strong>.
-                    </li>
-                    <li style="margin-bottom:2px;">
-                        Dokumen ini dapat dibuktikan keasliannya dengan memindai QR Code.
-                    </li>
-                </ul>
-            </td>
-        </tr>
-    </table>
 </div>

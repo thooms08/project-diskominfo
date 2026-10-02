@@ -78,10 +78,12 @@
                 <td class="col-no">{{ $i + 1 }}</td>
                 <td class="col-media">{{ $row['media_name'] }}</td>
                 <td class="col-img">
-                    @if(!empty($row['image_path']))
-                        <img src="{{ $row['image_path'] }}"
+                    @if(!empty($row['image_paths']))
+                        @foreach($row['image_paths'] as $imgPath)
+                        <img src="{{ $imgPath }}"
                              alt="Gambar"
-                             style="max-width:72pt;width:100%;height:auto;display:block;margin:0 auto;">
+                             style="max-width:72pt;width:100%;height:auto;display:block;margin:0 auto 3pt;">
+                        @endforeach
                     @else
                         -
                     @endif

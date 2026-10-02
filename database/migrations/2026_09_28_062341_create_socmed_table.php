@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('socmed_account')->nullable();
-            $table->string('image')->nullable();
             $table->text('news')->nullable();
             $table->timestamps();
         });

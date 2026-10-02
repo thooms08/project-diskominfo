@@ -13,7 +13,6 @@ class Socmed extends Model
         'uuid',
         'group_uuid',
         'socmed_account',
-        'image',
         'news',
     ];
 
@@ -36,5 +35,10 @@ class Socmed extends Model
     public function s_instations(): HasMany
     {
         return $this->hasMany(SInstation::class);
+    }
+
+     public function s_images(): HasMany
+    {
+        return $this->hasMany(Simage::class);
     }
 }

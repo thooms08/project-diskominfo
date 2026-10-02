@@ -187,6 +187,36 @@
         align-items: center;
         justify-content: center;
     }
+
+    /* Multi-image */
+    .images-container { display: flex; flex-direction: column; gap: 8px; }
+    .image-item {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .image-item .img-preview-wrap {
+        margin-top: 0;
+        min-height: 100px;
+    }
+    .btn-tambah-gambar {
+        background-color: #f0f9ff;
+        color: #0284c7;
+        border: 1px dashed #7dd3fc;
+        border-radius: 8px;
+        padding: 8px;
+        width: 100%;
+        text-align: center;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .btn-tambah-gambar:hover { background-color: #e0f2fe; }
 </style>
 @endpush
 
@@ -248,10 +278,10 @@
                         $barisList = old('rows');
                     } elseif ($isEdit) {
                         $barisList = ($allRows ?? collect([$socmed]))->map(fn($row) => [
-                            'socmed_account' => $row->socmed_account,
-                            'news'           => $row->news,
-                            'instations'     => $row->s_instations->pluck('name')->toArray(),
-                            'existing_image' => $row->image,
+                            'socmed_account'  => $row->socmed_account,
+                            'news'            => $row->news,
+                            'instations'      => $row->s_instations->pluck('name')->toArray(),
+                            'existing_images' => $row->s_images->pluck('image')->toArray(),
                         ])->toArray();
                     } else {
                         $barisList = [['socmed_account'=>'','news'=>'','instations'=>['']]];
@@ -277,24 +307,39 @@
                                placeholder="Contoh: @diskominfo_karawang">
                     </div>
 
-                    {{-- Gambar --}}
+                    {{-- Gambar (multiple) --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
-                            Gambar <span class="text-danger">*</span>
-                            <span class="text-secondary fw-normal">(maks. 2 MB, JPG/PNG/WEBP)</span>
+                            Gambar <span class="text-secondary fw-normal">(maks. 2 MB per file, JPG/PNG/WEBP)</span>
                         </label>
-                        <div class="border rounded p-1 bg-light">
-                            <input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"
-                                name="rows[{{ $bi }}][image]"
-                                accept="image/jpeg,image/png,image/webp">
+                        <div class="images-container">
+                            @php $existingImages = $baris['existing_images'] ?? []; @endphp
+                            @if(!empty($existingImages))
+                                @foreach($existingImages as $ei => $existingImg)
+                                <div class="image-item">
+                                    <input type="hidden" name="rows[{{ $bi }}][existing_images][]" value="{{ $existingImg }}">
+                                    <div class="img-preview-wrap show">
+                                        <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
+                                        <img src="{{ asset('storage/assets/socmed-images/' . $existingImg) }}" alt="Preview">
+                                    </div>
+                                </div>
+                                @endforeach
+                            @endif
+                            <div class="image-item">
+                                <div class="border rounded p-1 bg-light">
+                                    <input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"
+                                           name="rows[{{ $bi }}][images][]"
+                                           accept="image/jpeg,image/png,image/webp">
+                                </div>
+                                <div class="img-preview-wrap">
+                                    <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
+                                    <img src="" alt="Preview">
+                                </div>
+                            </div>
                         </div>
-                        @if(!empty($baris['existing_image']))
-                        <input type="hidden" name="rows[{{ $bi }}][existing_image]" value="{{ $baris['existing_image'] }}">
-                        @endif
-                        <div class="img-preview-wrap {{ !empty($baris['existing_image']) ? 'show' : '' }}">
-                            <button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>
-                            <img src="{{ !empty($baris['existing_image']) ? asset('storage/assets/socmed-images/' . $baris['existing_image']) : '' }}" alt="Preview">
-                        </div>
+                        <button type="button" class="btn-tambah-gambar mt-2">
+                            <i class="fa-solid fa-plus me-1"></i> Tambah Gambar
+                        </button>
                     </div>
 
                     {{-- Isi Berita --}}
@@ -416,15 +461,19 @@ function updateMeasure() {
         var insts    = Array.from(card.querySelectorAll('.instansi-input'))
                            .map(function (e) { return e.value.trim(); }).filter(Boolean);
         var imgEl    = card.querySelector('.baris-image');
-        var previewImg = card.querySelector('.img-preview-wrap img');
-        var imgSrc   = (previewImg && previewImg.src && !previewImg.src.endsWith('/')) ? previewImg.src : '';
+        /* Kumpulkan semua preview gambar dalam baris ini */
+        var allPreviews = Array.from(card.querySelectorAll('.img-preview-wrap.show img'))
+            .map(function (img) { return img.src; })
+            .filter(function (src) { return src && !src.endsWith('/'); });
 
         var instHtml = insts.length
             ? insts.map(function (n, idx) { return '<div>' + (idx+1) + '. ' + esc(n) + '</div>'; }).join('')
             : '<span class="ph">-</span>';
 
-        var imgHtml = imgSrc
-            ? '<img src="' + imgSrc + '" style="width:100%; max-width:120px; height:auto; object-fit:contain; border-radius:4px; display:block; margin:0 auto;">'
+        var imgHtml = allPreviews.length
+            ? allPreviews.map(function (src) {
+                return '<img src="' + src + '" style="width:100%;max-width:80px;height:auto;object-fit:contain;border-radius:4px;display:block;margin:0 auto 4px;">';
+              }).join('')
             : '<span class="ph">-</span>';
 
         var tr = document.createElement('tr');
@@ -541,8 +590,9 @@ function renumberBaris() {
         card.querySelector('.btn-remove-baris').classList.toggle('d-none', items.length <= 1);
         /* Update name attributes */
         card.querySelector('.baris-account').name = 'rows[' + i + '][socmed_account]';
-        var imgInput = card.querySelector('.baris-image');
-        if (imgInput) imgInput.name = 'rows[' + i + '][image]';
+        card.querySelectorAll('.baris-image').forEach(function (inp) {
+            inp.name = 'rows[' + i + '][images][]';
+        });
         card.querySelector('.baris-news').name    = 'rows[' + i + '][news]';
         card.querySelectorAll('.instansi-input').forEach(function (inp) {
             inp.name = 'rows[' + i + '][instations][]';
@@ -550,24 +600,16 @@ function renumberBaris() {
     });
 }
 
-function bindBarisEvents(card) {
-    card.querySelector('.btn-remove-baris').addEventListener('click', function () {
-        card.remove(); renumberBaris(); scheduleRender();
-    });
-
-    /* Image preview */
-    var imgInput = card.querySelector('.baris-image');
-    var previewWrap = card.querySelector('.img-preview-wrap');
-    var previewImg = card.querySelector('.img-preview-wrap img');
-    var btnRemovePreview = card.querySelector('.btn-remove-preview');
+function bindImageItem(imageItem, card) {
+    var imgInput     = imageItem.querySelector('.baris-image');
+    var previewWrap  = imageItem.querySelector('.img-preview-wrap');
+    var previewImg   = imageItem.querySelector('.img-preview-wrap img');
+    var btnRemove    = imageItem.querySelector('.btn-remove-preview');
 
     if (imgInput) {
         imgInput.addEventListener('change', function () {
             var file = imgInput.files[0];
-            if (!file) {
-                previewWrap.classList.remove('show');
-                return;
-            }
+            if (!file) { previewWrap.classList.remove('show'); return; }
             if (file.size > 2 * 1024 * 1024) {
                 Swal.fire({ icon:'warning', title:'File terlalu besar', text:'Ukuran gambar maksimal 2 MB.' });
                 imgInput.value = '';
@@ -584,12 +626,57 @@ function bindBarisEvents(card) {
         });
     }
 
-    if (btnRemovePreview) {
-        btnRemovePreview.addEventListener('click', function() {
-            imgInput.value = ''; 
-            previewImg.src = '';
-            previewWrap.classList.remove('show');
+    if (btnRemove) {
+        btnRemove.addEventListener('click', function () {
+            var container = card.querySelector('.images-container');
+            var allItems  = container.querySelectorAll('.image-item');
+            if (allItems.length > 1) {
+                imageItem.remove();
+            } else {
+                /* Jika hanya 1 slot, kosongkan saja */
+                if (imgInput) imgInput.value = '';
+                if (previewImg) previewImg.src = '';
+                previewWrap.classList.remove('show');
+                /* Hapus hidden existing_images jika ada */
+                var hiddenInput = imageItem.querySelector('input[type=hidden]');
+                if (hiddenInput) hiddenInput.remove();
+            }
+            renumberBaris();
             scheduleRender();
+        });
+    }
+}
+
+function bindBarisEvents(card) {
+    card.querySelector('.btn-remove-baris').addEventListener('click', function () {
+        card.remove(); renumberBaris(); scheduleRender();
+    });
+
+    /* Bind semua image-item yang sudah ada */
+    card.querySelectorAll('.image-item').forEach(function (item) {
+        bindImageItem(item, card);
+    });
+
+    /* Tombol tambah gambar */
+    var btnTambahGambar = card.querySelector('.btn-tambah-gambar');
+    if (btnTambahGambar) {
+        btnTambahGambar.addEventListener('click', function () {
+            var cont = card.querySelector('.images-container');
+            var rowIdx = Array.from(document.querySelectorAll('.baris-item')).indexOf(card);
+            var newItem = document.createElement('div');
+            newItem.className = 'image-item';
+            newItem.innerHTML =
+                '<div class="border rounded p-1 bg-light">' +
+                    '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent"' +
+                    ' name="rows[' + rowIdx + '][images][]" accept="image/jpeg,image/png,image/webp">' +
+                '</div>' +
+                '<div class="img-preview-wrap">' +
+                    '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
+                    '<img src="" alt="Preview">' +
+                '</div>';
+            cont.appendChild(newItem);
+            bindImageItem(newItem, card);
+            renumberBaris();
         });
     }
 
@@ -616,7 +703,6 @@ function bindBarisEvents(card) {
         });
     });
 
-    /* Input triggers */
     card.querySelectorAll('.baris-account,.baris-news,.instansi-input').forEach(function (el) {
         el.addEventListener('input', scheduleRender);
     });
@@ -642,14 +728,19 @@ document.getElementById('btnTambahBaris').addEventListener('click', function () 
             '<input type="text" class="form-control baris-account" name="rows[' + idx + '][socmed_account]" placeholder="Contoh: @diskominfo_karawang">' +
         '</div>' +
         '<div class="mb-3">' +
-            '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Gambar <span class="text-danger">*</span> <span class="text-secondary fw-normal">(maks. 2 MB, JPG/PNG/WEBP)</span></label>' +
-            '<div class="border rounded p-1 bg-light">' +
-                '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent" name="rows[' + idx + '][image]" accept="image/jpeg,image/png,image/webp">' +
+            '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Gambar <span class="text-secondary fw-normal">(maks. 2 MB per file, JPG/PNG/WEBP)</span></label>' +
+            '<div class="images-container">' +
+                '<div class="image-item">' +
+                    '<div class="border rounded p-1 bg-light">' +
+                        '<input type="file" class="form-control baris-image border-0 shadow-none bg-transparent" name="rows[' + idx + '][images][]" accept="image/jpeg,image/png,image/webp">' +
+                    '</div>' +
+                    '<div class="img-preview-wrap">' +
+                        '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
+                        '<img src="" alt="Preview">' +
+                    '</div>' +
+                '</div>' +
             '</div>' +
-            '<div class="img-preview-wrap">' +
-                '<button type="button" class="btn btn-danger btn-sm btn-remove-preview shadow"><i class="fa-solid fa-xmark"></i></button>' +
-                '<img src="" alt="Preview">' +
-            '</div>' +
+            '<button type="button" class="btn-tambah-gambar mt-2"><i class="fa-solid fa-plus me-1"></i> Tambah Gambar</button>' +
         '</div>' +
         '<div class="mb-3">' +
             '<label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Isi Berita <span class="text-danger">*</span></label>' +

@@ -260,30 +260,6 @@
     }
 
     .tembusan-wrap { margin-top: 18pt; }
-    .footer-qr {
-        margin-top: 14pt;
-        padding-top: 8pt;
-        border-top: none;
-        font-size: 8.5pt;
-        color: #000;
-    }
-    .footer-qr-table { 
-        width: 100%; 
-        border-collapse: collapse; 
-    }
-    .footer-qr-table td { 
-        vertical-align: top; 
-        padding: 0; 
-    }
-    .footer-qr-img-cell { 
-        width: 52pt; 
-        padding-right: 8pt; 
-    }
-    .footer-qr-img { 
-        width: 46pt; 
-        height: auto; 
-        display: block; 
-        }
 </style>
 </head>
 <body>
@@ -500,34 +476,5 @@
         </div>
 
     </div>
-
-    {{-- ===== FOOTER QR ===== --}}
-    <div class="footer-qr">
-        <table class="footer-qr-table">
-            <tr>
-                <td class="footer-qr-img-cell">
-                    <img src="{{ public_path('assets/QR.png') }}"
-                         alt="QR Code"
-                         class="footer-qr-img">
-                </td>
-                <td style="vertical-align:top; line-height:1.3;">
-                    <ul style="margin:0; padding-left:14pt; list-style-type:disc;">
-                        <li style="margin-bottom:2pt;">
-                            UU ITE No 11 Tahun 2008 Pasal 5 ayat 1: "Informasi Elektronik dan/atau Dokumen Elektronik
-                            dan/atau hasil cetaknya merupakan alat bukti hukum yang sah."
-                        </li>
-                        <li style="margin-bottom:2pt;">
-                            Dokumen ini ditandatangani secara elektronik menggunakan
-                            <strong>sertifikat elektronik</strong> yang diterbitkan <strong>BSrE</strong>.
-                        </li>
-                        <li style="margin-bottom:2pt;">
-                            Dokumen ini dapat dibuktikan keasliannya dengan memindai QR Code.
-                        </li>
-                    </ul>
-                </td>
-            </tr>
-        </table>
-    </div>
-
 </body>
 </html>

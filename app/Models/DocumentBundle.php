@@ -17,6 +17,11 @@ class DocumentBundle extends Model
         'newspaper_id',
     ];
 
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
     protected static function boot(): void
     {
         parent::boot();

@@ -229,6 +229,10 @@
                class="nav-link text-decoration-none @if(request()->routeIs('staff.*')) active @endif">
                 <i class="fa-solid fa-users"></i> <span>Akun Staff</span>
             </a>
+            <a href="{{ route('track.index') }}"
+               class="nav-link text-decoration-none @if(request()->routeIs('track.*')) active @endif">
+                <i class="fa-solid fa-clock-rotate-left"></i> <span>Riwayat Aktivitas</span>
+            </a>
 
         </div>
         <div class="mt-auto pt-3 mb-4 mx-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
