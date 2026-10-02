@@ -77,9 +77,9 @@ Route::middleware('auth')->group(function () {
     });
 
     // ============================================================
-    // Track / Riwayat Aktivitas
+    // Track / Riwayat Aktivitas (admin only)
     // ============================================================
-    Route::prefix('track')->name('track.')->group(function () {
+    Route::prefix('track')->name('track.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
         Route::get('/',     [TrackController::class, 'index'])->name('index');
         Route::get('/list', [TrackController::class, 'list'])->name('list');
     });
