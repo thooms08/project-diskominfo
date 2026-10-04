@@ -3,113 +3,119 @@
 @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <style>
+    /* ── M3 page header ── */
     .page-title {
-        color: #1e293b;
+        font-size: 1.25rem;
         font-weight: 700;
-        letter-spacing: -0.5px;
+        color: var(--md-on-surface, #1A1C1E);
+        letter-spacing: 0.1px;
     }
+
+    /* ── M3 Filled Button ── */
     .btn-primary-custom {
-        background-color: #2563eb;
-        color: #ffffff;
+        background-color: #1A6EE8;
+        color: #FFFFFF;
         border: none;
         padding: 10px 20px;
-        border-radius: 8px;
+        border-radius: 9999px;
+        font-family: 'Roboto', sans-serif;
         font-weight: 500;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        font-size: 0.875rem;
+        letter-spacing: 0.3px;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .btn-primary-custom:hover {
-        background-color: #1d4ed8;
-        color: #ffffff;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 10px -1px rgba(37, 99, 235, 0.3);
+        background-color: #1562D4;
+        color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 2px 6px rgba(26,110,232,0.22);
     }
+
+    /* ── M3 Card (elevation 1) ── */
     .stat-card {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        transition: all 0.2s ease;
+        background-color: #FFFFFF;
+        border: 1px solid #C3C7CF;
+        border-radius: 16px;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
     }
     .stat-card:hover {
-        border-color: #cbd5e1;
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-        transform: translateY(-3px);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.07);
+        transform: translateY(-2px);
+        border-color: #94A3B8;
     }
+
+    /* M3 tonal icon containers */
     .icon-box {
         width: 52px;
         height: 52px;
-        border-radius: 10px;
-    }
-    .icon-box-primary { background-color: #eff6ff; color: #2563eb; }
-    .icon-box-success { background-color: #f0fdf4; color: #16a34a; }
-    .icon-box-info    { background-color: #f0f9ff; color: #0284c7; }
-    .icon-box-warning { background-color: #fffbeb; color: #d97706; }
-
-    .table-container {
-        border: 1px solid #e2e8f0;
         border-radius: 12px;
-        overflow: hidden;
-        background-color: #ffffff;
     }
+    .icon-box-primary { background-color: #D8E6FF; color: #001946; }
+    .icon-box-success { background-color: #C8F0D8; color: #0A4F26; }
+    .icon-box-info    { background-color: #C6E8FF; color: #00325B; }
+    .icon-box-warning { background-color: #FDEDC7; color: #4B3A00; }
+
+    /* ── Table container ── */
+    .table-container {
+        border: 1px solid #C3C7CF;
+        border-radius: 16px;
+        overflow: hidden;
+        background-color: #FFFFFF;
+    }
+
+    /* ── Search field ── */
     .search-input-group .input-group-text,
     .search-input-group .form-control {
-        border-color: #e2e8f0;
-        background-color: #f8fafc;
+        border-color: #C3C7CF;
+        background-color: #EAEEF5;
         box-shadow: none;
-        transition: all 0.2s;
+        transition: border-color 0.18s, background-color 0.18s;
+        font-family: 'Roboto', sans-serif;
     }
     .search-input-group .form-control:focus {
-        border-color: #94a3b8;
-        background-color: #ffffff;
+        border-color: #1A6EE8;
+        background-color: #FFFFFF;
+        box-shadow: none;
     }
-    .empty-state { color: #94a3b8; }
 
-    /* Modal pilihan dokumen */
+    .empty-state { color: #73777F; }
+
+    /* ── Modal: M3 Navigation List Item style ── */
     .doc-choice-card {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding: 1rem 1.25rem;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        background-color: #f8fafc;
+        padding: 0.875rem 1rem;
+        border: 1px solid #C3C7CF;
+        border-radius: 12px;
+        background-color: #EAEEF5;
         text-decoration: none;
-        color: #1e293b;
+        color: #1A1C1E;
         font-weight: 500;
-        transition: all 0.2s ease;
+        font-size: 0.9rem;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
     }
     .doc-choice-card:hover {
-        border-color: #2563eb;
-        background-color: #eff6ff;
-        color: #2563eb;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+        border-color: #1A6EE8;
+        background-color: #D8E6FF;
+        color: #001946;
     }
     .doc-choice-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 8px;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        font-size: 1.1rem;
+        font-size: 1rem;
     }
 
-    /* Animasi baris tabel slide dari kanan */
+    /* M3 row slide animation */
     @keyframes slideInFromRight {
-        from {
-            opacity: 0;
-            transform: translateX(60px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
+        from { opacity: 0; transform: translateX(40px); }
+        to   { opacity: 1; transform: translateX(0); }
     }
-    .row-animate {
-        animation: slideInFromRight 0.35s ease both;
-    }
+    .row-animate { animation: slideInFromRight 0.3s cubic-bezier(0.4,0,0.2,1) both; }
 </style>
 @endpush
 

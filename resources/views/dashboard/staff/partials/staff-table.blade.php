@@ -28,39 +28,36 @@
                 <td class="text-muted">{{ $index + 1 }}</td>
                 <td>
                     <div class="d-flex align-items-center gap-2">
-                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                             style="width: 36px; height: 36px; font-size: 1rem;">
-                            <i class="fa-solid fa-user"></i>
+                        <div class="staff-avatar-sm">
+                            <i class="fa-solid fa-user" style="font-size:0.8rem;"></i>
                         </div>
                         <span class="fw-semibold">{{ $staff->name }}</span>
                     </div>
                 </td>
                 <td>
-                    <code class="text-dark bg-light px-2 py-1 rounded" style="font-size: 0.85rem;">
-                        {{ $staff->username }}
-                    </code>
+                    <span class="username-chip">{{ $staff->username }}</span>
                 </td>
                 <td class="text-muted">{{ $staff->email }}</td>
                 <td>
                     @if($staff->status === 'active')
-                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                            <i class="fa-solid fa-circle-check me-1"></i> Aktif
+                        <span class="badge-status-active">
+                            <i class="fa-solid fa-circle-check" style="font-size:0.65rem;"></i> Aktif
                         </span>
                     @else
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
-                            <i class="fa-solid fa-circle-xmark me-1"></i> Non-Aktif
+                        <span class="badge-status-inactive">
+                            <i class="fa-solid fa-circle-xmark" style="font-size:0.65rem;"></i> Non-Aktif
                         </span>
                     @endif
                 </td>
                 <td class="text-center">
                     <button type="button"
-                            class="btn btn-sm btn-outline-warning btn-edit-staff me-1"
+                            class="btn btn-sm btn-edit-staff me-1"
                             data-id="{{ $staff->id }}"
                             title="Edit akun {{ $staff->name }}">
                         <i class="fa-solid fa-pen-to-square"></i>
                     </button>
                     <button type="button"
-                            class="btn btn-sm btn-outline-danger btn-hapus-staff"
+                            class="btn btn-sm btn-hapus-staff"
                             data-id="{{ $staff->id }}"
                             data-nama="{{ $staff->name }}"
                             title="Hapus akun {{ $staff->name }}">

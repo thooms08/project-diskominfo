@@ -4,65 +4,93 @@
 
 @push('styles')
 <style>
+    /* ── M3 Filter card ── */
     .filter-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
+        background: #FFFFFF;
+        border: 1px solid #C3C7CF;
+        border-radius: 16px;
         padding: 20px 24px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     .filter-label {
-        font-size: 0.8rem;
+        font-size: 0.76rem;
         font-weight: 600;
-        color: #64748b;
+        color: #43474E;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.5px;
         margin-bottom: 6px;
+        font-family: 'Roboto', sans-serif;
     }
-    .btn-filter-reset {
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        color: #475569;
+
+    /* M3 form controls override (inside filter-card) */
+    .filter-card .form-control,
+    .filter-card .form-select {
+        border: 1.5px solid #C3C7CF;
+        background-color: #EAEEF5;
         border-radius: 8px;
+        color: #1A1C1E;
+        font-family: 'Roboto', sans-serif;
+        font-size: 0.875rem;
+        box-shadow: none !important;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .filter-card .form-control:focus,
+    .filter-card .form-select:focus {
+        border-color: #1A6EE8;
+        border-width: 2px;
+        background-color: #FFFFFF;
+        outline: none;
+    }
+
+    /* M3 Tonal button — reset */
+    .btn-filter-reset {
+        background: #EAEEF5;
+        border: 1px solid #C3C7CF;
+        color: #43474E;
+        border-radius: 9999px;
         font-size: 0.875rem;
         font-weight: 500;
-        padding: 8px 16px;
-        transition: all 0.18s ease;
+        padding: 8px 14px;
+        font-family: 'Roboto', sans-serif;
+        transition: background-color 0.18s ease;
     }
-    .btn-filter-reset:hover {
-        background: #e2e8f0;
-        color: #1e293b;
-    }
+    .btn-filter-reset:hover { background: #E0E4EC; color: #1A1C1E; }
+
+    /* M3 Filled button — apply */
     .btn-filter-apply {
-        background: #2563eb;
-        border: 1px solid #2563eb;
-        color: #fff;
-        border-radius: 8px;
+        background: #1A6EE8;
+        border: none;
+        color: #FFFFFF;
+        border-radius: 9999px;
         font-size: 0.875rem;
         font-weight: 500;
         padding: 8px 20px;
-        transition: all 0.18s ease;
+        font-family: 'Roboto', sans-serif;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .btn-filter-apply:hover {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-        color: #fff;
+        background: #1562D4;
+        color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.16), 0 2px 6px rgba(26,110,232,0.22);
     }
+
+    /* M3 Card wrapper */
     .track-wrapper {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
+        background: #FFFFFF;
+        border: 1px solid #C3C7CF;
+        border-radius: 16px;
         overflow: hidden;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     .track-header {
         padding: 16px 24px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #EAEEF5;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        background-color: #EAEEF5;
     }
-    #listContainer {
-        min-height: 200px;
-    }
+    #listContainer { min-height: 200px; }
 </style>
 @endpush
 

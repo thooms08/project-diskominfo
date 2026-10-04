@@ -4,219 +4,139 @@
 
 @push('styles')
 <style>
-    .page-title {
-        color: #1e293b;
-        font-weight: 700;
-        letter-spacing: -0.5px;
-    }
-    .back-link {
-        color: #64748b;
-        font-weight: 500;
-        transition: all 0.2s ease;
-    }
-    .back-link:hover { color: #2563eb; }
+    /* ── M3 Back link ── */
+    .page-title { font-size: 1.2rem; font-weight: 700; color: #1A1C1E; letter-spacing: 0.1px; }
+    .back-link { color: #43474E; font-weight: 500; text-decoration: none; transition: color 0.18s ease; display: inline-flex; align-items: center; gap: 6px; }
+    .back-link:hover { color: #1A6EE8; }
     .back-link i { transition: transform 0.2s ease; }
-    .back-link:hover i { transform: translateX(-4px); }
+    .back-link:hover i { transform: translateX(-3px); }
 
-    .split-wrapper  { display:flex; gap:1.5rem; align-items:flex-start; }
-    .split-form     { flex:0 0 48%; max-width:48%; }
-    .split-preview  { flex:1; position:sticky; top:80px; }
+    .split-wrapper  { display: flex; gap: 1.5rem; align-items: flex-start; }
+    .split-form     { flex: 0 0 48%; max-width: 48%; }
+    .split-preview  { flex: 1; position: sticky; top: 80px; }
     @media(max-width:1199px){
-        .split-wrapper { flex-direction:column; }
-        .split-form,.split-preview { flex:none; max-width:100%; width:100%; }
-        .split-preview { position:static; }
+        .split-wrapper { flex-direction: column; }
+        .split-form,.split-preview { flex: none; max-width: 100%; width: 100%; }
+        .split-preview { position: static; }
     }
+
     .form-control, .form-select {
-        border-color: #e2e8f0;
-        background-color: #f8fafc;
-        border-radius: 8px;
-        transition: all 0.2s;
+        border: 1.5px solid #C3C7CF; background-color: #EAEEF5;
+        border-radius: 8px; color: #1A1C1E;
+        font-family: 'Roboto', sans-serif; font-size: 0.9375rem;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+        box-shadow: none !important;
     }
+    .form-control::placeholder { color: #73777F; }
     .form-control:focus, .form-select:focus {
-        border-color: #2563eb;
-        background-color: #ffffff;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: #1A6EE8; border-width: 2px;
+        background-color: #FFFFFF; outline: none;
     }
     textarea { resize: none !important; }
+
     .form-section-card {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        margin-bottom: 1.25rem;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        background-color: #FFFFFF; border: 1px solid #C3C7CF;
+        border-radius: 16px; margin-bottom: 1.25rem;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
     .form-section-header {
-        background-color: #ffffff;
-        border-bottom: 1px solid #e2e8f0;
-        padding: 12px 20px;
-        border-radius: 12px 12px 0 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+        background-color: #EAEEF5; border-bottom: 1px solid #C3C7CF;
+        padding: 12px 20px; border-radius: 16px 16px 0 0;
+        display: flex; align-items: center; justify-content: space-between;
     }
     .step-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px; height: 28px;
-        background-color: #eff6ff;
-        color: #2563eb;
-        border-radius: 50%;
-        font-weight: 700;
-        font-size: 0.85rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 28px; height: 28px; background-color: #D8E6FF; color: #001946;
+        border-radius: 50%; font-weight: 700; font-size: 0.82rem;
     }
     .item-card {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 1.25rem;
-        margin-bottom: 1rem;
-        position: relative;
+        background: #F7F9FC; border: 1px solid #C3C7CF;
+        border-radius: 12px; padding: 1.125rem;
+        margin-bottom: 0.875rem; position: relative;
     }
-    .btn-remove-item {
-        position: absolute;
-        top: 0.75rem;
-        right: 0.75rem;
-    }
+    .btn-remove-item { position: absolute; top: 0.75rem; right: 0.75rem; }
     .btn-soft-primary {
-        background-color: #eff6ff;
-        color: #2563eb;
-        border: 1px solid #bfdbfe;
-        font-weight: 500;
-        border-radius: 6px;
-        transition: all 0.2s;
+        background-color: #D8E6FF; color: #001946;
+        border: 1px solid #A8C4F4; font-weight: 500;
+        border-radius: 9999px; font-size: 0.8rem;
+        font-family: 'Roboto', sans-serif;
+        transition: background-color 0.18s ease;
     }
-    .btn-soft-primary:hover {
-        background-color: #dbeafe;
-        color: #1d4ed8;
-    }
+    .btn-soft-primary:hover { background-color: #BDD4FF; color: #001946; }
+
     .paper-wrap {
-        background: #334155;
-        border-radius: 12px;
-        padding: 1.25rem;
-        max-height: 82vh;
-        overflow-y: auto;
-        border: 1px solid #1e293b;
+        background: #1A1C1E; border-radius: 16px;
+        padding: 1.25rem; max-height: 82vh; overflow-y: auto;
+        border: 1px solid #0D1117;
     }
     .preview-sheet {
-        background:#fff;
-        width:560px;
-        margin:0 auto 16px;
-        overflow:hidden;
-        position:relative;
-        box-shadow:0 10px 25px rgba(0,0,0,.3);
-        border-radius: 4px;
-        box-sizing: border-box;
+        background: #fff; width: 560px;
+        margin: 0 auto 16px; overflow: hidden; position: relative;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        border-radius: 4px; box-sizing: border-box;
     }
     .preview-page-label {
-        text-align:center;
-        color:#94a3b8;
-        font-size:11px;
-        font-family: 'Inter', sans-serif;
-        font-weight: 500;
-        margin-bottom:8px;
-        letter-spacing:1px;
-        text-transform: uppercase;
+        text-align: center; color: #73777F; font-size: 11px;
+        font-family: 'Roboto', sans-serif; font-weight: 500;
+        margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase;
     }
-    :root { --sidebar-w: 260px; }
+
+    :root { --sidebar-w: 256px; }
     .action-bar-container {
-        position: fixed;
-        bottom: 0;
-        left: var(--sidebar-w);
-        right: 0;
-        background-color: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(8px);
-        border-top: 1px solid #e2e8f0;
-        padding: 1rem 2rem;
-        display: flex;
-        justify-content: flex-end;
-        z-index: 1020;
-        box-shadow: 0 -10px 30px rgba(0,0,0,0.05);
-        transition: left 0.3s ease-in-out;
+        position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
+        background-color: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+        border-top: 1px solid #C3C7CF; padding: 0.875rem 2rem;
+        display: flex; justify-content: flex-end;
+        z-index: 1020; box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+        transition: left 0.3s cubic-bezier(0.4,0,0.2,1);
     }
     .btn-save {
-        background: linear-gradient(135deg, #2563eb, #1e3a8a);
-        color: #ffffff;
-        border: none;
-        padding: 12px 32px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 1rem;
-        letter-spacing: 0.5px;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        background-color: #1A6EE8; color: #FFFFFF; border: none;
+        padding: 11px 32px; border-radius: 9999px;
+        font-family: 'Roboto', sans-serif; font-weight: 600; font-size: 0.9375rem;
+        letter-spacing: 0.3px; transition: background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .btn-save:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
-        color: #ffffff;
+        background-color: #1562D4; color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 2px 8px rgba(26,110,232,0.28);
     }
     .split-wrapper { padding-bottom: 80px; }
 
-        /* Image preview */
     .img-preview-wrap {
-        display: none; /* Sembunyikan default */
-        margin-top: 0.75rem;
-        border-radius: 8px;
-        background-color: #f1f5f9; /* Background landscape */
-        border: 1px dashed #cbd5e1;
-        position: relative;
-        min-height: 150px;
-        align-items: center;
-        justify-content: center;
-        padding: 10px;
+        display: none; margin-top: 0.75rem;
+        border-radius: 8px; background-color: #EAEEF5;
+        border: 1.5px dashed #C3C7CF; position: relative;
+        min-height: 150px; align-items: center; justify-content: center; padding: 10px;
     }
     .img-preview-wrap.show { display: flex; }
     .img-preview-wrap img {
-        max-width: 100%;
-        max-height: 250px;
-        object-fit: contain; /* Menjaga proporsi asli tanpa terpotong */
-        border-radius: 4px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        max-width: 100%; max-height: 250px;
+        object-fit: contain; border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .btn-remove-preview {
-        position: absolute;
-        top: -10px;
-        right: -10px;
-        width: 26px;
-        height: 26px;
-        padding: 0;
-        border-radius: 50%;
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        position: absolute; top: -10px; right: -10px;
+        width: 26px; height: 26px; padding: 0;
+        border-radius: 50%; z-index: 10;
+        display: flex; align-items: center; justify-content: center;
     }
 
-    /* Multi-image */
     .images-container { display: flex; flex-direction: column; gap: 8px; }
     .image-item {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
+        background: #FFFFFF; border: 1px solid #C3C7CF;
+        border-radius: 10px; padding: 8px;
+        display: flex; flex-direction: column; gap: 6px;
     }
-    .image-item .img-preview-wrap {
-        margin-top: 0;
-        min-height: 100px;
-    }
+    .image-item .img-preview-wrap { margin-top: 0; min-height: 100px; }
     .btn-tambah-gambar {
-        background-color: #f0f9ff;
-        color: #0284c7;
-        border: 1px dashed #7dd3fc;
-        border-radius: 8px;
-        padding: 8px;
-        width: 100%;
-        text-align: center;
-        font-size: 0.85rem;
-        font-weight: 500;
-        transition: all 0.2s;
-        cursor: pointer;
+        background-color: #D8E6FF; color: #001946;
+        border: 1px dashed #A8C4F4; border-radius: 8px;
+        padding: 8px; width: 100%; text-align: center;
+        font-size: 0.85rem; font-weight: 500;
+        font-family: 'Roboto', sans-serif;
+        transition: background-color 0.18s ease; cursor: pointer;
     }
-    .btn-tambah-gambar:hover { background-color: #e0f2fe; }
+    .btn-tambah-gambar:hover { background-color: #BDD4FF; }
 </style>
 @endpush
 
@@ -406,7 +326,7 @@
      ============================================================ -->
 <div class="modal fade" id="modalSimpan" tabindex="-1" aria-labelledby="modalSimpanLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
+        <div class="modal-content border-0 shadow" style="border-radius:20px;overflow:hidden;">
             <div class="modal-header bg-light border-bottom-0 px-4 pt-4 pb-2">
                 <h5 class="modal-title fw-bold text-dark" id="modalSimpanLabel">
                     <i class="fa-solid fa-file-image text-primary me-2"></i>Pilih Aksi
@@ -422,11 +342,11 @@
                 </p>
             </div>
             <div class="modal-footer border-top-0 d-flex justify-content-center gap-3 px-4 pb-4">
-                <button type="button" id="btnSimpanSaja" class="btn btn-outline-primary px-4 py-2 fw-bold" style="border-radius:8px;">
+                <button type="button" id="btnSimpanSaja" class="btn px-4 py-2 fw-bold" style="border-radius:9999px;background-color:#D8E6FF;color:#001946;border:1px solid #A8C4F4;">
                     <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Saja
                 </button>
                 <button type="button" id="btnCetakSurat" class="btn btn-primary px-4 py-2 fw-bold"
-                        style="border-radius:8px;background:linear-gradient(135deg,#2563eb,#1e3a8a);border:none;box-shadow:0 4px 12px rgba(37,99,235,0.3);">
+                        style="border-radius:9999px;background-color:#1A6EE8;border:none;">
                     <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
                 </button>
             </div>

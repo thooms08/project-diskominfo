@@ -1,95 +1,98 @@
 <style>
+    /* ── M3 Table ── */
     .track-table thead th {
-        background-color: #f8fafc;
-        color: #64748b;
-        font-size: 0.78rem;
+        background-color: #EAEEF5;
+        color: #43474E;
+        font-size: 0.76rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 1px solid #e2e8f0;
+        letter-spacing: 0.6px;
+        border-bottom: 1px solid #C3C7CF;
         padding: 12px 16px;
         white-space: nowrap;
+        font-family: 'Roboto', sans-serif;
     }
     .track-table tbody td {
         padding: 14px 16px;
         vertical-align: middle;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #EAEEF5;
         font-size: 0.9rem;
-        color: #334155;
+        color: #1A1C1E;
+        font-family: 'Roboto', sans-serif;
     }
     .track-table tbody tr:last-child td { border-bottom: none; }
-    .track-table tbody tr:hover td { background-color: #f8fafc; }
+    .track-table tbody tr:hover td { background-color: #F7F9FC; }
 
-    /* Badge aksi */
+    /* ── M3 Action badge chips ── */
     .badge-action {
         display: inline-flex;
         align-items: center;
         gap: 5px;
         padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.76rem;
+        border-radius: 9999px;
+        font-size: 0.74rem;
         font-weight: 600;
         white-space: nowrap;
+        font-family: 'Roboto', sans-serif;
     }
-    .badge-create { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-    .badge-edit   { background-color: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-    .badge-delete { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .badge-create { background-color: #C8F0D8; color: #0A4F26; border: 1px solid #86EFAC; }
+    .badge-edit   { background-color: #D8E6FF; color: #001946; border: 1px solid #A8C4F4; }
+    .badge-delete { background-color: #FFDAD6; color: #410002; border: 1px solid #FFB4AB; }
 
-    /* Badge tipe dokumen */
+    /* ── M3 Document type chips ── */
     .badge-doc {
         display: inline-flex;
         align-items: center;
         gap: 5px;
         padding: 3px 9px;
-        border-radius: 5px;
-        font-size: 0.74rem;
+        border-radius: 9999px;
+        font-size: 0.73rem;
         font-weight: 600;
+        font-family: 'Roboto', sans-serif;
     }
-    .badge-rek  { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-    .badge-med  { background-color: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
-    .badge-kor  { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .badge-rek  { background-color: #C8F0D8; color: #0A4F26; border: 1px solid #86EFAC; }
+    .badge-med  { background-color: #C6E8FF; color: #00325B; border: 1px solid #7DD3FC; }
+    .badge-kor  { background-color: #FDEDC7; color: #4B3A00; border: 1px solid #FCD34D; }
 
+    /* ── Staff avatar ── */
     .staff-avatar {
         width: 32px; height: 32px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-        color: #fff;
-        font-size: 0.78rem;
-        font-weight: 700;
+        background-color: #1A6EE8;
+        color: #FFFFFF;
+        font-size: 0.78rem; font-weight: 700;
         display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        align-items: center; justify-content: center;
         flex-shrink: 0;
     }
-    .empty-state {
-        text-align: center;
-        padding: 56px 24px;
-        color: #94a3b8;
-    }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 56px 24px; color: #73777F; }
     .empty-state i { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+
+    /* ── Pagination ── */
     .pagination-wrap {
         padding: 12px 20px;
-        border-top: 1px solid #f1f5f9;
-        display: flex;
-        align-items: center;
+        border-top: 1px solid #EAEEF5;
+        display: flex; align-items: center;
         justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 8px;
+        flex-wrap: wrap; gap: 8px;
     }
-    .pagination-info { font-size: 0.82rem; color: #64748b; }
+    .pagination-info { font-size: 0.82rem; color: #43474E; font-family: 'Roboto', sans-serif; }
     .pagination .page-link {
-        border-radius: 6px !important;
+        border-radius: 8px !important;
         margin: 0 2px;
         font-size: 0.82rem;
-        color: #475569;
-        border-color: #e2e8f0;
+        color: #43474E;
+        border-color: #C3C7CF;
+        font-family: 'Roboto', sans-serif;
     }
     .pagination .page-item.active .page-link {
-        background-color: #2563eb;
-        border-color: #2563eb;
-        color: #fff;
+        background-color: #1A6EE8;
+        border-color: #1A6EE8;
+        color: #FFFFFF;
     }
-    .pagination .page-link:hover { background-color: #f1f5f9; color: #1e293b; }
+    .pagination .page-link:hover { background-color: #EAEEF5; color: #1A1C1E; }
 </style>
 
 @if($logs->isEmpty())

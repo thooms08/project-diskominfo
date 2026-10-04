@@ -1,105 +1,116 @@
 <style>
+    /* ── M3 Table ── */
     .history-table thead th {
-        background-color: #f8fafc;
-        color: #64748b;
-        font-size: 0.78rem;
+        background-color: #EAEEF5;
+        color: #43474E;
+        font-size: 0.76rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 1px solid #e2e8f0;
+        letter-spacing: 0.6px;
+        border-bottom: 1px solid #C3C7CF;
         padding: 12px 16px;
         white-space: nowrap;
+        font-family: 'Roboto', sans-serif;
     }
     .history-table tbody td {
         padding: 14px 16px;
         vertical-align: middle;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #EAEEF5;
         font-size: 0.9rem;
-        color: #334155;
+        color: #1A1C1E;
+        font-family: 'Roboto', sans-serif;
     }
     .history-table tbody tr:last-child td { border-bottom: none; }
-    .history-table tbody tr:hover td { background-color: #f8fafc; }
+    .history-table tbody tr:hover td { background-color: #F7F9FC; }
 
-    /* Badge dokumen yang ada di bundle */
+    /* ── M3 Tonal Assist Chips — document badges ── */
     .doc-badge {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 3px 8px;
-        border-radius: 5px;
+        padding: 3px 9px;
+        border-radius: 9999px;
         font-size: 0.74rem;
         font-weight: 600;
         margin-right: 4px;
         margin-bottom: 3px;
     }
-    .doc-badge-rek  { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
-    .doc-badge-med  { background-color: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
-    .doc-badge-kor  { background-color: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
-    .doc-badge-none { background-color: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; font-weight: 400; font-style: italic; }
+    .doc-badge-rek  { background-color: #C8F0D8; color: #0A4F26; border: 1px solid #86EFAC; }
+    .doc-badge-med  { background-color: #C6E8FF; color: #00325B; border: 1px solid #7DD3FC; }
+    .doc-badge-kor  { background-color: #FDEDC7; color: #4B3A00; border: 1px solid #FCD34D; }
+    .doc-badge-none { background-color: #EAEEF5; color: #73777F; border: 1px solid #C3C7CF; font-style: italic; }
 
+    /* ── M3 action buttons ── */
     .btn-aksi {
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-size: 0.8rem;
+        padding: 6px 12px;
+        border-radius: 9999px;
+        font-size: 0.78rem;
         font-weight: 500;
         border: 1px solid transparent;
-        transition: all 0.18s ease;
-        line-height: 1;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease;
+        line-height: 1.2;
+        font-family: 'Roboto', sans-serif;
     }
-    .btn-aksi-edit  { background-color: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
-    .btn-aksi-edit:hover  { background-color: #dbeafe; color: #1d4ed8; }
-    .btn-aksi-hapus { background-color: #fef2f2; color: #dc2626; border-color: #fecaca; }
-    .btn-aksi-hapus:hover { background-color: #fee2e2; color: #b91c1c; }
-    .btn-aksi-unduh { background-color: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
-    .btn-aksi-unduh:hover { background-color: #dcfce7; color: #15803d; }
+    .btn-aksi-edit  { background-color: #D8E6FF; color: #001946; border-color: #A8C4F4; }
+    .btn-aksi-edit:hover  { background-color: #BDD4FF; color: #001946; }
+    .btn-aksi-hapus { background-color: #FFDAD6; color: #410002; border-color: #FFB4AB; }
+    .btn-aksi-hapus:hover { background-color: #FFB4AB; color: #410002; }
+    .btn-aksi-unduh { background-color: #C8F0D8; color: #0A4F26; border-color: #86EFAC; }
+    .btn-aksi-unduh:hover { background-color: #A6E8C0; color: #0A4F26; }
 
+    /* ── M3 Modal action list items ── */
     .modal-action-item {
         display: flex;
         align-items: center;
-        gap: 0.9rem;
-        padding: 0.85rem 1rem;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        background-color: #f8fafc;
+        gap: 0.875rem;
+        padding: 0.875rem 1rem;
+        border: 1px solid #C3C7CF;
+        border-radius: 12px;
+        background-color: #EAEEF5;
         text-decoration: none;
-        color: #1e293b;
+        color: #1A1C1E;
         font-weight: 500;
-        font-size: 0.92rem;
-        transition: all 0.18s ease;
+        font-size: 0.9rem;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
         cursor: pointer;
         width: 100%;
         text-align: left;
+        font-family: 'Roboto', sans-serif;
     }
-    .modal-action-item:hover { border-color: #94a3b8; background-color: #f1f5f9; color: #0f172a; }
-    .modal-action-item.danger { color: #dc2626; border-color: #fecaca; background-color: #fef2f2; }
-    .modal-action-item.danger:hover { background-color: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
-    .modal-action-item.disabled-item { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .modal-action-item:hover { border-color: #73777F; background-color: #E0E4EC; color: #1A1C1E; }
+    .modal-action-item.danger { color: #410002; border-color: #FFB4AB; background-color: #FFDAD6; }
+    .modal-action-item.danger:hover { background-color: #FFB4AB; border-color: #FF897D; color: #410002; }
+    .modal-action-item.disabled-item { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 
     .modal-action-icon {
         width: 36px; height: 36px;
-        border-radius: 8px;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
     }
     .dev-badge {
         font-size: 0.68rem; font-weight: 600;
-        background-color: #e2e8f0; color: #64748b;
-        border-radius: 4px; padding: 2px 6px;
+        background-color: #EAEEF5; color: #43474E;
+        border-radius: 9999px; padding: 2px 8px;
         margin-left: auto; white-space: nowrap;
     }
+
     .history-row-hidden { display: none; }
+
+    /* ── M3 "Lihat Semua" tonal button ── */
     .btn-lihat-semua {
-        display: block; width: 100%; padding: 12px;
-        background-color: #f8fafc; border: none;
-        border-top: 1px solid #e2e8f0;
-        color: #2563eb; font-size: 0.88rem; font-weight: 600;
+        display: block; width: 100%; padding: 13px;
+        background-color: #EAEEF5; border: none;
+        border-top: 1px solid #C3C7CF;
+        color: #1A6EE8; font-size: 0.875rem; font-weight: 600;
         text-align: center; cursor: pointer;
         transition: background-color 0.18s ease;
+        font-family: 'Roboto', sans-serif;
     }
-    .btn-lihat-semua:hover { background-color: #eff6ff; }
+    .btn-lihat-semua:hover { background-color: #D8E6FF; }
     .btn-lihat-semua i { margin-right: 6px; }
 </style>
 

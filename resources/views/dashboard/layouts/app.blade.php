@@ -5,200 +5,338 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - SIPENDO</title>
-    
-    <!-- Fonts -->
+
+    <!-- Roboto — Material Design 3 typeface -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Bootstrap & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap (layout grid & utilities) & FontAwesome -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    
+
     @stack('styles')
-    
+
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            background-color: #f8fafc; /* Abu-abu kebiruan sangat terang */
-            color: #334155;
+        /* ── M3 Color Tokens ── */
+        :root {
+            --md-primary:                #1A6EE8;
+            --md-on-primary:             #FFFFFF;
+            --md-primary-container:      #D8E6FF;
+            --md-on-primary-container:   #001946;
+
+            --md-surface:                #F7F9FC;
+            --md-surface-container:      #EAEEF5;
+            --md-surface-container-high: #E0E4EC;
+            --md-on-surface:             #1A1C1E;
+            --md-on-surface-variant:     #43474E;
+
+            --md-outline:                #73777F;
+            --md-outline-variant:        #C3C7CF;
+
+            --md-error:                  #BA1A1A;
+
+            /* Sidebar uses a dark "inverse surface" tone */
+            --md-inverse-surface:        #0D1B2A;
+            --md-inverse-on-surface:     #E8EDF4;
+            --md-inverse-on-surface-dim: #8E9BB0;
+
+            /* Shapes */
+            --md-shape-extra-large: 28px;
+            --md-shape-large:       16px;
+            --md-shape-medium:      12px;
+            --md-shape-small:        8px;
+            --md-shape-full:      9999px;
         }
 
-        /* --- SIDEBAR STYLING --- */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+            background-color: var(--md-surface);
+            color: var(--md-on-surface);
+            margin: 0;
+        }
+
+        /* ═══════════════════════════════════════
+           SIDEBAR — M3 Navigation Drawer
+        ═══════════════════════════════════════ */
         #sidebar {
-            min-width: 260px;
-            max-width: 260px;
+            min-width: 256px;
+            max-width: 256px;
             height: 100vh;
             position: sticky;
             top: 0;
             overflow-y: auto;
-            background-color: #1e293b; /* Navy/Slate Gelap */
-            transition: all 0.3s ease-in-out;
+            overflow-x: hidden;
+            background-color: var(--md-inverse-surface);
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             flex-direction: column;
             z-index: 1000;
             flex-shrink: 0;
         }
-        
+
         #sidebar.collapsed {
-            margin-left: -260px;
+            margin-left: -256px;
         }
 
-        .sidebar-brand {
-            color: #f8fafc; /* Warna teks logo jadi putih terang */
-            letter-spacing: 0.5px;
-        }
-
-        #sidebar .nav-link {
-            color: #94a3b8; /* Warna teks menu abu-abu terang */
-            padding: 12px 18px;
-            font-weight: 500;
+        /* Drawer header */
+        .sidebar-header {
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: all 0.2s ease;
-            border-radius: 10px;
-            margin: 4px 16px;
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
         }
 
-        #sidebar .nav-link i {
-            font-size: 1.1rem;
-            width: 24px;
+        .sidebar-logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--md-shape-medium);
+            background-color: var(--md-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--md-on-primary);
+            font-size: 0.95rem;
+        }
+
+        .sidebar-brand-name {
+            font-size: 1.0625rem;
+            font-weight: 700;
+            color: var(--md-inverse-on-surface);
+            letter-spacing: 0.4px;
+        }
+
+        /* Navigation section label — M3 Label Small */
+        .nav-section-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--md-inverse-on-surface-dim);
+            padding: 16px 20px 8px;
+        }
+
+        /* M3 Navigation Drawer Item */
+        .nav-item-m3 {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 16px;
+            margin: 2px 10px;
+            border-radius: var(--md-shape-full);
+            color: var(--md-inverse-on-surface-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            transition: background-color 0.18s ease, color 0.18s ease;
+            position: relative;
+        }
+
+        .nav-item-m3 .nav-icon {
+            font-size: 1.05rem;
+            width: 22px;
             text-align: center;
-            transition: all 0.2s ease;
+            flex-shrink: 0;
+            transition: color 0.18s ease;
         }
 
-        #sidebar .nav-link:hover,
-        #sidebar .nav-link.active {
-            color: #ffffff; 
-            /* Background transparan biru, ngasih efek glass */
-            background-color: rgba(59, 130, 246, 0.15); 
-            /* Garis biru tipis di sebelah kiri sebagai penegas */
-            box-shadow: inset 4px 0 0 #3b82f6; 
+        /* Hover — M3 state layer */
+        .nav-item-m3:hover {
+            background-color: rgba(255,255,255,0.08);
+            color: var(--md-inverse-on-surface);
         }
 
-        #sidebar .nav-link.active i {
-            color: #60a5fa; /* Ikon warna biru terang pas aktif */
+        /* Active — M3 Secondary Container tonal highlight */
+        .nav-item-m3.active {
+            background-color: rgba(26, 110, 232, 0.22);
+            color: #FFFFFF;
         }
 
-        /* --- PAGE CONTENT & TOPBAR --- */
+        .nav-item-m3.active .nav-icon {
+            color: #90BAFF; /* M3 primary tonal on dark */
+        }
+
+        /* Logout button */
+        .nav-logout {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 16px;
+            margin: 2px 10px;
+            border-radius: var(--md-shape-full);
+            color: #F28B82; /* M3 error tonal */
+            background: transparent;
+            border: none;
+            width: calc(100% - 20px);
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .nav-logout:hover {
+            background-color: rgba(242, 139, 130, 0.12);
+            color: #FFB4AB;
+        }
+
+        .nav-logout .nav-icon {
+            font-size: 1.05rem;
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 12px 10px 16px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+
+        /* ═══════════════════════════════════════
+           TOPBAR — M3 Top App Bar
+        ═══════════════════════════════════════ */
         #page-content-wrapper {
             width: 100%;
-            transition: all 0.3s ease-in-out;
+            min-width: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             flex-direction: column;
         }
 
-        .navbar {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
+        .top-app-bar {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            height: 64px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--md-outline-variant);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            /* M3 elevation level 0 — flat with divider */
+            box-shadow: none;
         }
 
-        .btn-toggle {
-            background-color: #f1f5f9;
-            border: 1px solid #e2e8f0;
-            color: #475569;
-            border-radius: 8px;
-            padding: 8px 12px;
-            transition: all 0.2s;
-        }
-
-        .btn-toggle:hover {
-            background-color: #e2e8f0;
-            color: #1e293b;
-        }
-
-        .user-info {
-            font-size: 0.95rem;
-            color: #1e293b;
-            line-height: 1.2;
-        }
-
-        .user-role {
-            font-size: 0.75rem;
+        /* M3 Title Large */
+        .top-app-bar-title {
+            font-size: 1.125rem;
             font-weight: 600;
-            letter-spacing: 0.3px;
+            color: var(--md-on-surface);
+            letter-spacing: 0.1px;
+            margin: 0 0 0 16px;
+            flex: 1;
         }
 
-        .avatar-circle {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8); /* Gradasi biru modern */
-            color: #ffffff;
-            width: 42px; 
-            height: 42px; 
-            font-size: 1.2rem;
-            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
-        }
-
-
-        
-        .btn-logout-naked {
-            color: #f87171; /* Merah pastel/soft */
-            background: transparent;
+        /* M3 Icon Button — hamburger */
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--md-shape-full);
             border: none;
-            padding: 12px 18px;
-            font-weight: 500;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 0;
+            transition: background-color 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover { background-color: var(--md-surface-container); }
+
+        .icon-btn span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background-color: var(--md-on-surface-variant);
+            border-radius: 2px;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .icon-btn span:nth-child(1) { transition-delay: 0.15s; }
+        .icon-btn span:nth-child(2) { transition-delay: 0.08s; }
+        .icon-btn span:nth-child(3) { transition-delay: 0s; }
+
+        .icon-btn.is-active span:nth-child(1) { transform: translateX(5px);  transition-delay: 0s; }
+        .icon-btn.is-active span:nth-child(2) { transform: translateX(-4px); transition-delay: 0.08s; }
+        .icon-btn.is-active span:nth-child(3) { transform: translateX(3px);  transition-delay: 0.15s; }
+
+        /* User info section */
+        .topbar-user {
             display: flex;
             align-items: center;
             gap: 12px;
-            width: 100%;
-            border-radius: 10px;
-            transition: all 0.2s ease;
+            margin-left: auto;
         }
 
-        .btn-logout-naked:hover {
-            background-color: rgba(239, 68, 68, 0.1); /* Glass effect merah pas di-hover */
-            color: #fca5a5;
+        .topbar-user-text {
+            text-align: right;
         }
 
-        .btn-logout-naked i {
-            font-size: 1.1rem;
-            width: 24px;
-            text-align: center;
+        .topbar-user-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--md-on-surface);
+            line-height: 1.3;
         }
-        .content-area {
-            min-height: calc(100vh - 75px); /* Menyesuaikan tinggi selain navbar */
+
+        /* M3 Badge / Assist Chip for role */
+        .role-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: var(--md-shape-full);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-top: 3px;
         }
-        /* --- TOMBOL TOGGLE NAKED & ANIMASI GARIS --- */
-        .btn-toggle-naked {
-            background: transparent;
-            border: none;
-            padding: 5px;
+
+        .role-chip.admin {
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+        }
+
+        .role-chip.staff {
+            background-color: #DDE5F5;
+            color: #1A3461;
+        }
+
+        /* M3 Avatar */
+        .avatar-m3 {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--md-shape-full);
+            background-color: var(--md-primary);
+            color: var(--md-on-primary);
             display: flex;
-            flex-direction: column;
-            gap: 5px; /* Jarak antar garis */
-            cursor: pointer;
-            outline: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            /* M3 elevation level 1 tonal */
+            box-shadow: 0 1px 3px rgba(26,110,232,0.25);
         }
 
-        /* Styling dasar 3 garis */
-        .btn-toggle-naked span {
-            display: block;
-            width: 26px;
-            height: 2.5px;
-            background-color: #475569; /* Warna abu-abu gelap */
-            border-radius: 4px;
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* Delay animasi pas balik ke posisi awal (berurutan dari bawah ke atas) */
-        .btn-toggle-naked span:nth-child(1) { transition-delay: 0.2s; }
-        .btn-toggle-naked span:nth-child(2) { transition-delay: 0.1s; }
-        .btn-toggle-naked span:nth-child(3) { transition-delay: 0s; }
-
-        /* Efek gerak maju-mundur pas tombol diklik (is-active) */
-        /* Delay dibalik dari atas ke bawah biar efek gelombangnya dapet */
-        .btn-toggle-naked.is-active span:nth-child(1) {
-            transform: translateX(6px);
-            transition-delay: 0s;
-        }
-        .btn-toggle-naked.is-active span:nth-child(2) {
-            transform: translateX(-4px);
-            transition-delay: 0.1s;
-        }
-        .btn-toggle-naked.is-active span:nth-child(3) {
-            transform: translateX(4px);
-            transition-delay: 0.2s;
+        /* ═══════════════════════════════════════
+           CONTENT AREA
+        ═══════════════════════════════════════ */
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            background-color: var(--md-surface);
+            min-height: calc(100vh - 64px);
         }
     </style>
 </head>
@@ -206,83 +344,100 @@
 
 <div class="d-flex" id="wrapper">
 
-    <!-- Sidebar -->
-    <div id="sidebar" class="shadow-sm">
-        <div class="sidebar-heading text-center py-4 fs-5 fw-bold sidebar-brand border-bottom">
-            <div class="d-flex align-items-center justify-content-center gap-2">
-                <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
-                    <i class="fa-solid fa-landmark fs-6"></i>
-                </div>
-                <span>SIPENDO</span>
+    <!-- ── Sidebar / Navigation Drawer ── -->
+    <div id="sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-landmark"></i>
             </div>
+            <span class="sidebar-brand-name">SIPENDO</span>
         </div>
-        <div class="list-group list-group-flush mt-4 flex-grow-1">
+
+        <!-- Nav items -->
+        <div class="mt-2 flex-grow-1">
+            <div class="nav-section-label">Menu</div>
+
             <a href="{{ route('dashboard') }}"
-               class="nav-link text-decoration-none @if(request()->routeIs('dashboard')) active @endif">
-                <i class="fa-solid fa-house"></i> <span>Beranda</span>
+               class="nav-item-m3 @if(request()->routeIs('dashboard')) active @endif">
+                <i class="fa-solid fa-house nav-icon"></i>
+                <span>Beranda</span>
             </a>
+
             <a href="{{ route('documents.index') }}"
-               class="nav-link text-decoration-none @if(request()->routeIs('documents.*')) active @endif">
-                <i class="fa-solid fa-file-signature"></i> <span>Penerbitan Dokumen</span>
+               class="nav-item-m3 @if(request()->routeIs('documents.*')) active @endif">
+                <i class="fa-solid fa-file-signature nav-icon"></i>
+                <span>Penerbitan Dokumen</span>
             </a>
+
             <a href="{{ route('staff.index') }}"
-               class="nav-link text-decoration-none @if(request()->routeIs('staff.*')) active @endif">
-                <i class="fa-solid fa-users"></i> <span>Akun Staff</span>
+               class="nav-item-m3 @if(request()->routeIs('staff.*')) active @endif">
+                <i class="fa-solid fa-users nav-icon"></i>
+                <span>Akun Staff</span>
             </a>
+
             @if(Auth::user()->role === 'admin')
             <a href="{{ route('track.index') }}"
-               class="nav-link text-decoration-none @if(request()->routeIs('track.*')) active @endif">
-                <i class="fa-solid fa-clock-rotate-left"></i> <span>Riwayat Aktivitas</span>
+               class="nav-item-m3 @if(request()->routeIs('track.*')) active @endif">
+                <i class="fa-solid fa-clock-rotate-left nav-icon"></i>
+                <span>Riwayat Aktivitas</span>
             </a>
             @endif
-
         </div>
-        <div class="mt-auto pt-3 mb-4 mx-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+
+        <!-- Footer / Logout -->
+        <div class="sidebar-footer">
             <form action="{{ route('logout') }}" method="POST" class="m-0">
                 @csrf
-                <button type="submit" class="btn-logout-naked text-start">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Keluar</span>
+                <button type="submit" class="nav-logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket nav-icon"></i>
+                    <span>Keluar</span>
                 </button>
             </form>
         </div>
     </div>
 
+    <!-- ── Page Content ── -->
     <div id="page-content-wrapper">
-        <!-- Topbar -->
-        <nav class="navbar navbar-expand-lg px-4 py-3 sticky-top">
-            <button class="btn-toggle-naked" id="sidebarToggle">
+
+        <!-- Top App Bar -->
+        <header class="top-app-bar">
+            <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
-            <h4 class="mb-0 ms-3 fw-bold text-dark d-none d-md-block">@yield('title', 'Dashboard')</h4>
-            <div class="ms-auto d-flex align-items-center gap-3">
-                <div class="text-end d-none d-sm-block">
-                    <div class="user-info fw-bold">{{ Auth::user()->name }}</div>
-                    <div class="user-role text-uppercase mt-1">
+
+            <h1 class="top-app-bar-title d-none d-md-block">@yield('title', 'Dashboard')</h1>
+
+            <div class="topbar-user">
+                <div class="topbar-user-text d-none d-sm-block">
+                    <div class="topbar-user-name">{{ Auth::user()->name }}</div>
+                    <div>
                         @if(Auth::user()->role === 'admin')
-                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1">Administrator</span>
+                            <span class="role-chip admin">Administrator</span>
                         @else
-                            <span class="badge bg-info bg-opacity-10 text-info-emphasis border border-info-subtle px-2 py-1">Staff Pegawai</span>
+                            <span class="role-chip staff">Staff Pegawai</span>
                         @endif
                     </div>
                 </div>
-                <div class="avatar-circle rounded-circle d-flex align-items-center justify-content-center">
+                <div class="avatar-m3">
                     <i class="fa-solid fa-user"></i>
                 </div>
             </div>
-        </nav>
-        <!-- Konten -->
-        <div class="container-fluid p-4 content-area">
+        </header>
+
+        <!-- Konten halaman -->
+        <main class="content-area">
             @yield('content')
-        </div>
+        </main>
+
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.getElementById('sidebarToggle').addEventListener('click', function (e) {
-        e.preventDefault();
+    document.getElementById('sidebarToggle').addEventListener('click', function () {
         document.getElementById('sidebar').classList.toggle('collapsed');
         this.classList.toggle('is-active');
     });

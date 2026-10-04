@@ -4,80 +4,143 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Memuat Sistem - SIPENDO</title>
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Roboto — Material Design 3 typeface -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        body, html {
-            height: 100%;
-            margin: 0;
-            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
-            color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        .loading-container {
-            text-align: center;
-            max-width: 500px;
-            padding: 2rem;
-            width: 100%;
-        }
-        
-        .logo-placeholder {
-            width: 110px;
-            height: 110px;
-            margin-bottom: 1.5rem;
-            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.2));
-        }
-        
-        .app-title {
-            font-size: 3rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            margin-bottom: 0.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        .progress {
-            height: 6px;
-            margin-top: 30px;
-            background-color: rgba(255, 255, 255, 0.2);
-            overflow: hidden;
-        }
-        
-        .progress-bar {
-            background-color: white;
-            /* Transisi mulus agar progress bar berjalan halus */
-            transition: width 0.1s linear; 
+        /* ── M3 Color Tokens (Light scheme, blue primary) ── */
+        :root {
+            --md-sys-color-primary:            #1A6EE8;
+            --md-sys-color-on-primary:         #FFFFFF;
+            --md-sys-color-primary-container:  #D8E6FF;
+            --md-sys-color-on-primary-container: #001946;
+            --md-sys-color-surface:            #F7F9FC;
+            --md-sys-color-on-surface:         #1A1C1E;
+            --md-sys-color-on-surface-variant: #43474E;
+            --md-sys-color-surface-container:  #EAEEF5;
+            --md-sys-color-outline-variant:    #C3C7CF;
         }
 
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body, html {
+            height: 100%;
+            /* M3 surface background */
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-container {
+            text-align: center;
+            max-width: 420px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+        }
+
+        .logo-placeholder {
+            width: 96px;
+            height: 96px;
+            margin-bottom: 1.75rem;
+            /* Subtle M3 elevation — tonal shadow */
+            filter: drop-shadow(0 2px 8px rgba(26, 110, 232, 0.18));
+        }
+
+        /* M3 Display Small */
+        .app-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+            color: var(--md-sys-color-primary);
+            line-height: 1.2;
+        }
+
+        /* M3 Body Large */
+        .app-subtitle {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--md-sys-color-on-surface-variant);
+            letter-spacing: 0.1px;
+            margin-bottom: 0;
+        }
+
+        /* M3 Divider */
+        .divider {
+            width: 40px;
+            height: 2px;
+            background-color: var(--md-sys-color-primary-container);
+            border-radius: 2px;
+            margin: 1.5rem auto;
+        }
+
+        /* M3 Circular progress indicator */
+        .m3-spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1.25rem;
+            border-radius: 50%;
+            border: 3.5px solid var(--md-sys-color-surface-container);
+            border-top-color: var(--md-sys-color-primary);
+            animation: m3-spin 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes m3-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* M3 Label Small */
         #loading-text {
-            font-size: 0.9rem;
+            font-size: 0.8125rem;
             font-weight: 500;
-            opacity: 0.9;
+            letter-spacing: 0.4px;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-bottom: 1rem;
+        }
+
+        /* M3 Linear progress indicator */
+        .m3-progress-track {
+            height: 4px;
+            width: 100%;
+            border-radius: 2px;
+            background-color: var(--md-sys-color-surface-container);
+            overflow: hidden;
+        }
+
+        .m3-progress-bar {
+            height: 100%;
+            border-radius: 2px;
+            background-color: var(--md-sys-color-primary);
+            transition: width 0.1s linear;
+            width: 0%;
         }
     </style>
 </head>
-<body class="d-flex align-items-center justify-content-center">
+<body>
 
     <div class="loading-container">
-        <!-- Logo Garuda (Sebagai representasi sistem pemerintahan) -->
+        <!-- Logo Garuda -->
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg/300px-Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg.png" alt="Logo SIPENDO" class="logo-placeholder">
 
         <!-- Nama Aplikasi -->
         <h1 class="app-title">SIPENDO</h1>
-        <p class="lead fw-light">Sistem Informasi Dokumen Pemerintahan</p>
+        <p class="app-subtitle">Sistem Informasi Dokumen Pemerintahan</p>
 
-        <!-- Spinner -->
-        <div class="spinner-border text-light mt-4 mb-3" role="status" style="width: 2.5rem; height: 2.5rem;">
-            <span class="visually-hidden">Memuat...</span>
-        </div>
+        <div class="divider"></div>
+
+        <!-- M3 Circular spinner -->
+        <div class="m3-spinner" role="status" aria-label="Memuat"></div>
 
         <!-- Teks Persentase Loading -->
-        <p class="mt-2" id="loading-text">Menginisialisasi sistem... 0%</p>
+        <p id="loading-text">Menginisialisasi sistem... 0%</p>
 
-        <!-- Progress Bar -->
-        <div class="progress rounded-pill shadow-sm">
-            <div class="progress-bar rounded-pill" id="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        <!-- M3 Linear progress -->
+        <div class="m3-progress-track">
+            <div class="m3-progress-bar" id="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
     </div>
 

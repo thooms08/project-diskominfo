@@ -2,6 +2,184 @@
 
 @section('title', 'Akun Staff')
 
+@push('styles')
+<style>
+    /* ── M3 Filled button — tambah akun ── */
+    #btnTambahAkun {
+        background-color: #1A6EE8 !important;
+        border: none !important;
+        border-radius: 9999px !important;
+        font-family: 'Roboto', sans-serif;
+        font-weight: 500;
+        font-size: 0.875rem;
+        padding: 9px 20px;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    #btnTambahAkun:hover {
+        background-color: #1562D4 !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 2px 6px rgba(26,110,232,0.22);
+    }
+
+    /* ── M3 Nav Tabs ── */
+    #tabStatus.nav-tabs { border-bottom: 2px solid #C3C7CF; }
+    #tabStatus .nav-link {
+        font-family: 'Roboto', sans-serif;
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: #43474E;
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: 10px 18px;
+        margin-bottom: -2px;
+        transition: color 0.18s ease, border-color 0.18s ease;
+        background: transparent;
+    }
+    #tabStatus .nav-link:hover { color: #1A6EE8; background: transparent; }
+    #tabStatus .nav-link.active {
+        color: #1A6EE8;
+        border-bottom-color: #1A6EE8;
+        background: transparent;
+        font-weight: 600;
+    }
+
+    /* ── M3 Search field ── */
+    #inputSearch {
+        border: 1.5px solid #C3C7CF;
+        background-color: #EAEEF5;
+        border-radius: 9999px;
+        font-family: 'Roboto', sans-serif;
+        font-size: 0.875rem;
+        padding-left: 14px;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+        box-shadow: none !important;
+    }
+    #inputSearch:focus {
+        border-color: #1A6EE8;
+        border-width: 2px;
+        background-color: #FFFFFF;
+        outline: none;
+    }
+
+    /* ── M3 Table (tabel staff) ── */
+    #tabelStaff .table thead th {
+        background-color: #EAEEF5;
+        color: #43474E;
+        font-size: 0.76rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #C3C7CF;
+        padding: 12px 16px;
+        font-family: 'Roboto', sans-serif;
+    }
+    #tabelStaff .table tbody td {
+        padding: 13px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #EAEEF5;
+        font-family: 'Roboto', sans-serif;
+        color: #1A1C1E;
+        font-size: 0.9rem;
+    }
+    #tabelStaff .table tbody tr:last-child td { border-bottom: none; }
+    #tabelStaff .table tbody tr:hover td { background-color: #F7F9FC; }
+
+    /* ── M3 Status chip ── */
+    .badge-status-active {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px; border-radius: 9999px;
+        background-color: #C8F0D8; color: #0A4F26;
+        border: 1px solid #86EFAC;
+        font-size: 0.74rem; font-weight: 600;
+        font-family: 'Roboto', sans-serif;
+    }
+    .badge-status-inactive {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px; border-radius: 9999px;
+        background-color: #FFDAD6; color: #410002;
+        border: 1px solid #FFB4AB;
+        font-size: 0.74rem; font-weight: 600;
+        font-family: 'Roboto', sans-serif;
+    }
+
+    /* ── M3 Avatar ── */
+    .staff-avatar-sm {
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        background-color: #1A6EE8;
+        color: #FFFFFF;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+
+    /* ── M3 Icon buttons — edit/delete ── */
+    .btn-edit-staff {
+        background-color: #D8E6FF; color: #001946;
+        border: 1px solid #A8C4F4; border-radius: 9999px;
+        padding: 5px 12px; font-size: 0.78rem;
+        transition: background-color 0.18s ease;
+    }
+    .btn-edit-staff:hover { background-color: #BDD4FF; color: #001946; }
+    .btn-hapus-staff {
+        background-color: #FFDAD6; color: #410002;
+        border: 1px solid #FFB4AB; border-radius: 9999px;
+        padding: 5px 12px; font-size: 0.78rem;
+        transition: background-color 0.18s ease;
+    }
+    .btn-hapus-staff:hover { background-color: #FFB4AB; color: #410002; }
+
+    /* ── M3 Modal form controls ── */
+    .modal .form-control, .modal .form-select {
+        border: 1.5px solid #C3C7CF;
+        background-color: #EAEEF5;
+        border-radius: 8px;
+        color: #1A1C1E;
+        font-family: 'Roboto', sans-serif;
+        font-size: 0.9375rem;
+        box-shadow: none !important;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .modal .form-control:focus, .modal .form-select:focus {
+        border-color: #1A6EE8; border-width: 2px;
+        background-color: #FFFFFF; outline: none;
+    }
+    .modal .form-label { font-family: 'Roboto', sans-serif; font-size: 0.82rem; font-weight: 500; color: #43474E; }
+    .modal .btn-primary {
+        background-color: #1A6EE8; border: none; border-radius: 9999px;
+        font-family: 'Roboto', sans-serif; font-weight: 500;
+        transition: background-color 0.18s ease;
+    }
+    .modal .btn-primary:hover { background-color: #1562D4; }
+    .modal .btn-warning {
+        background-color: #7B5800; border: none; color: #FFFFFF; border-radius: 9999px;
+        font-family: 'Roboto', sans-serif; font-weight: 500;
+    }
+    .modal .btn-warning:hover { background-color: #6A4A00; color: #FFFFFF; }
+    .modal .btn-secondary {
+        background-color: #EAEEF5; border: 1px solid #C3C7CF; color: #43474E; border-radius: 9999px;
+        font-family: 'Roboto', sans-serif; font-weight: 500;
+    }
+    .modal .btn-secondary:hover { background-color: #E0E4EC; color: #1A1C1E; }
+    .modal-content { border-radius: 20px !important; border: none !important; }
+    .modal-header { border-bottom: 1px solid #C3C7CF !important; padding: 20px 24px 16px !important; }
+    .modal-footer { border-top: 1px solid #C3C7CF !important; padding: 16px 24px 20px !important; }
+
+    /* username/email monospace chip */
+    .username-chip {
+        display: inline-block;
+        background-color: #EAEEF5;
+        color: #1A1C1E;
+        border: 1px solid #C3C7CF;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 0.82rem;
+        font-family: 'Roboto Mono', monospace;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
