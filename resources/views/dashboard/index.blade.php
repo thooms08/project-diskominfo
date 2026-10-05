@@ -172,7 +172,8 @@
             </div>
         </div>
 
-        {{-- ── Stat Cards ── --}}
+        {{-- ── Stat Cards — hanya tampil untuk admin ── --}}
+        @if(Auth::user()->role === 'admin')
         <div class="row g-3">
             <div class="col-12 col-md-4">
                 <div class="stat-card primary">
@@ -202,6 +203,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
     </div>
 </div>

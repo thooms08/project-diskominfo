@@ -1,4 +1,36 @@
 <style>
+    /* ── Off-screen measure container — disembunyikan dari tampilan ── */
+    #paperMeasure,
+    .preview-sheet-content {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #000;
+    }
+    #paperMeasure {
+        background: #fff;
+        width: 473px;
+        padding: 13px 40px 56px 47px;
+        position: absolute;
+        top: -99999px;
+        left: 0;
+        pointer-events: none;
+        z-index: -1;
+        box-sizing: border-box;
+    }
+    .preview-sheet-viewport {
+        position: absolute;
+        top: 13px;
+        left: 47px;
+        right: 40px;
+        overflow: hidden;
+    }
+    .preview-sheet-content {
+        position: absolute;
+        left: 0;
+        width: 100%;
+    }
+
     .surat-section-body p.alenia {
         text-indent: 32px;
         text-align: justify;
@@ -13,7 +45,7 @@
         vertical-align: top;
     }
     .tbl-isu td.col-instansi {
-        text-align: left;   
+        text-align: left;
         vertical-align: top;
     }
     .agency-list-item {
@@ -21,18 +53,43 @@
         white-space: nowrap;
     }
     .kop{
-        width:100%; 
-        border-collapse:collapse; 
-        border-bottom:3px solid #000; 
-        margin-bottom:9px; 
+        width:100%;
+        border-collapse:collapse;
+        border-bottom:3px solid #000;
+        margin-bottom:9px;
         padding-bottom:7px;
     }
     .ttd{
-        width:275px; 
-        margin-left:auto; 
-        margin-right:0; 
+        width:275px;
+        margin-left:auto;
+        margin-right:0;
         border-collapse:collapse;
     }
+    /* Reuse styles dari medsos/koran untuk surat body */
+    .meta-wrap { display:flex; justify-content:space-between; margin:8px 0 7px; font-size:11px; }
+    .meta-left table td { padding:1px 3px 1px 0; vertical-align:top; }
+    .meta-left table td:nth-child(2) { padding-right:5px; }
+    .meta-right { text-align:right; white-space:nowrap; font-size:11px; }
+    .yth-wrap  { margin:7px 0; font-size:11px; }
+    .yth-table { border-collapse:collapse; }
+    .yth-table td { padding:1px 0; vertical-align:top; }
+    .yth-table .td-yth { white-space:nowrap; padding-right:5px; }
+    .yth-table .td-no  { padding-right:3px; white-space:nowrap; }
+    .yth-di    { margin-left:22px; margin-top:3px; }
+    .yth-kota  { letter-spacing:5px; margin-left:28px; }
+    .surat-body { font-size:11px; text-align:justify; }
+    .surat-body p { margin:4px 0; }
+    .surat-title { font-weight:bold; margin:9px 0 0; display:table; width:100%; }
+    .surat-title .st-point { display:table-cell; white-space:nowrap; padding-right:4px; vertical-align:top; width:16px; }
+    .surat-title .st-text  { display:table-cell; vertical-align:top; }
+    .surat-section-body { padding-left:16px; margin-bottom:4px; }
+    .surat-section-body p { margin:4px 0; }
+    .surat-list { margin:3px 0; padding-left:16px; }
+    .surat-list li { margin-bottom:2px; }
+    .tbl-isu { width:100%; border-collapse:collapse; font-size:9.5px; margin:5px 0; }
+    .tbl-isu th, .tbl-isu td { border:1px solid #000; padding:2.5px 3.5px; vertical-align:middle; text-align:center; box-sizing:border-box; }
+    .tbl-isu th { background:#fff; font-weight:bold; }
+    .ph { color:#9ca3af; font-style:italic; }
 </style>
 {{-- ============================================================
      KANAN: PRATINJAU

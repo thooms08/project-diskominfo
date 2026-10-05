@@ -81,7 +81,7 @@
         margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase;
     }
 
-    :root { --sidebar-w: 256px; }
+    :root { --sidebar-w: 0px; }
     .action-bar-container {
         position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
         background-color: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
@@ -773,11 +773,6 @@ if (document.readyState === 'complete') {
     var sidebarToggle = document.getElementById('sidebarToggle');
     var sidebar       = document.getElementById('sidebar');
     if (!sidebarToggle || !sidebar) return;
-    function syncActionBar() {
-        var isCollapsed = sidebar.classList.contains('collapsed');
-        document.documentElement.style.setProperty('--sidebar-w', isCollapsed ? '0px' : '260px');
-    }
-    sidebarToggle.addEventListener('click', function () { setTimeout(syncActionBar, 0); });
 })();
 
 /* ============================================================

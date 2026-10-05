@@ -114,7 +114,7 @@
     .btn-lihat-semua i { margin-right: 6px; }
 </style>
 
-@php $limit = 20; @endphp
+@php $limit = 20; $rowNum = 0; @endphp
 
 <table class="table history-table mb-0">
     <thead>
@@ -128,9 +128,13 @@
     </thead>
     <tbody>
         @foreach($bundles as $index => $bundle)
-        @php $bid = 'b-' . $bundle->id; @endphp
-        <tr class="history-row {{ $index >= $limit ? 'history-row-hidden' : '' }}" data-id="{{ $bundle->id }}">
-            <td class="text-secondary">{{ $index + 1 }}</td>
+        {{-- Skip paket yang sama sekali kosong --}}
+        @if(!$bundle->recomendation && !$bundle->socmed && !$bundle->newspaper)
+            @continue
+        @endif
+        @php $bid = 'b-' . $bundle->id; $rowNum++; @endphp
+        <tr class="history-row {{ $rowNum > $limit ? 'history-row-hidden' : '' }}" data-id="{{ $bundle->id }}">
+            <td class="text-secondary">{{ $rowNum }}</td>
 
             {{-- Badge dokumen yang ada di bundle ini --}}
             <td>
@@ -171,15 +175,15 @@
                 <div class="d-flex gap-1">
                     <button type="button" class="btn-aksi btn-aksi-edit"
                             data-bs-toggle="modal" data-bs-target="#modalEdit-{{ $bid }}">
-                        <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                        <i class="fa-solid fa-file-pen"></i>
                     </button>
                     <button type="button" class="btn-aksi btn-aksi-hapus"
                             data-bs-toggle="modal" data-bs-target="#modalHapus-{{ $bid }}">
-                        <i class="fa-solid fa-trash me-1"></i> Hapus
+                        <i class="fa-solid fa-trash"></i>
                     </button>
                     <button type="button" class="btn-aksi btn-aksi-unduh"
                             data-bs-toggle="modal" data-bs-target="#modalUnduh-{{ $bid }}">
-                        <i class="fa-solid fa-download me-1"></i> Unduh
+                        <i class="fa-solid fa-download"></i>
                     </button>
                 </div>
             </td>
@@ -492,10 +496,10 @@
     </tbody>
 </table>
 
-@if($bundles->count() > $limit)
+@if($rowNum > $limit)
 <button type="button" class="btn-lihat-semua" id="btnLihatSemua">
     <i class="fa-solid fa-chevron-down"></i>
-    Lihat Semua ({{ $bundles->count() }} paket dokumen)
+    Lihat Semua ({{ $rowNum }} paket dokumen)
 </button>
 @endif
 

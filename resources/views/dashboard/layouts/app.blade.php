@@ -6,19 +6,21 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - SIPENDO</title>
 
-    <!-- Roboto — Material Design 3 typeface -->
+    <!-- Roboto -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap (layout grid & utilities) & FontAwesome -->
+    <!-- Bootstrap & FontAwesome -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     @stack('styles')
 
     <style>
-        /* ── M3 Color Tokens ── */
+        /* ══════════════════════════════════════
+           M3 COLOR TOKENS
+        ══════════════════════════════════════ */
         :root {
             --md-primary:                #1A6EE8;
             --md-on-primary:             #FFFFFF;
@@ -33,414 +35,589 @@
 
             --md-outline:                #73777F;
             --md-outline-variant:        #C3C7CF;
-
             --md-error:                  #BA1A1A;
 
-            /* Sidebar uses a dark "inverse surface" tone */
             --md-inverse-surface:        #0D1B2A;
             --md-inverse-on-surface:     #E8EDF4;
             --md-inverse-on-surface-dim: #8E9BB0;
 
-            /* Shapes */
-            --md-shape-extra-large: 28px;
-            --md-shape-large:       16px;
-            --md-shape-medium:      12px;
-            --md-shape-small:        8px;
-            --md-shape-full:      9999px;
+            --md-shape-full: 9999px;
+            --md-shape-large: 16px;
+            --md-shape-medium: 12px;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
 
         body {
             font-family: 'Roboto', sans-serif;
-            overflow-x: hidden;
             background-color: var(--md-surface);
             color: var(--md-on-surface);
             margin: 0;
-        }
-
-        /* ═══════════════════════════════════════
-           SIDEBAR — M3 Navigation Drawer
-        ═══════════════════════════════════════ */
-        #sidebar {
-            min-width: 256px;
-            max-width: 256px;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-            overflow-y: auto;
             overflow-x: hidden;
-            background-color: var(--md-inverse-surface);
-            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            flex-direction: column;
-            z-index: 1000;
-            flex-shrink: 0;
         }
 
-        #sidebar.collapsed {
-            margin-left: -256px;
-        }
-
-        /* Drawer header */
-        .sidebar-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 20px 20px 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
-        }
-
-        .sidebar-logo-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: var(--md-shape-medium);
-            background-color: var(--md-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            color: var(--md-on-primary);
-            font-size: 0.95rem;
-        }
-
-        .sidebar-brand-name {
-            font-size: 1.0625rem;
-            font-weight: 700;
-            color: var(--md-inverse-on-surface);
-            letter-spacing: 0.4px;
-        }
-
-        /* Navigation section label — M3 Label Small */
-        .nav-section-label {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-            color: var(--md-inverse-on-surface-dim);
-            padding: 16px 20px 8px;
-        }
-
-        /* M3 Navigation Drawer Item */
-        .nav-item-m3 {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 13px 16px;
-            margin: 2px 10px;
-            border-radius: var(--md-shape-full);
-            color: var(--md-inverse-on-surface-dim);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            letter-spacing: 0.1px;
-            transition: background-color 0.18s ease, color 0.18s ease;
-            position: relative;
-        }
-
-        .nav-item-m3 .nav-icon {
-            font-size: 1.05rem;
-            width: 22px;
-            text-align: center;
-            flex-shrink: 0;
-            transition: color 0.18s ease;
-        }
-
-        /* Hover — M3 state layer */
-        .nav-item-m3:hover {
-            background-color: rgba(255,255,255,0.08);
-            color: var(--md-inverse-on-surface);
-        }
-
-        /* Active — M3 Secondary Container tonal highlight */
-        .nav-item-m3.active {
-            background-color: rgba(26, 110, 232, 0.22);
-            color: #FFFFFF;
-        }
-
-        .nav-item-m3.active .nav-icon {
-            color: #90BAFF; /* M3 primary tonal on dark */
-        }
-
-        /* Logout button */
-        .nav-logout {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 13px 16px;
-            margin: 2px 10px;
-            border-radius: var(--md-shape-full);
-            color: #F28B82; /* M3 error tonal */
-            background: transparent;
-            border: none;
-            width: calc(100% - 20px);
-            font-family: 'Roboto', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            text-align: left;
-            transition: background-color 0.18s ease, color 0.18s ease;
-        }
-
-        .nav-logout:hover {
-            background-color: rgba(242, 139, 130, 0.12);
-            color: #FFB4AB;
-        }
-
-        .nav-logout .nav-icon {
-            font-size: 1.05rem;
-            width: 22px;
-            text-align: center;
-            flex-shrink: 0;
-        }
-
-        .sidebar-footer {
-            margin-top: auto;
-            padding: 12px 10px 16px;
-            border-top: 1px solid rgba(255,255,255,0.07);
-        }
-
-        /* ═══════════════════════════════════════
-           TOPBAR — M3 Top App Bar
-        ═══════════════════════════════════════ */
+        /* ══════════════════════════════════════
+           LAYOUT — tanpa sidebar permanen
+        ══════════════════════════════════════ */
         #page-content-wrapper {
-            width: 100%;
-            min-width: 0;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             flex-direction: column;
+            min-height: 100vh;
         }
 
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            background-color: var(--md-surface);
+        }
+
+        /* ══════════════════════════════════════
+           TOP APP BAR
+        ══════════════════════════════════════ */
         .top-app-bar {
             display: flex;
             align-items: center;
-            padding: 0 20px;
+            padding: 0 16px 0 8px;
             height: 64px;
             background-color: #FFFFFF;
             border-bottom: 1px solid var(--md-outline-variant);
             position: sticky;
             top: 0;
-            z-index: 900;
-            /* M3 elevation level 0 — flat with divider */
-            box-shadow: none;
+            z-index: 800;
         }
 
-        /* M3 Title Large */
         .top-app-bar-title {
-            font-size: 1.125rem;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.1rem;
             font-weight: 600;
             color: var(--md-on-surface);
             letter-spacing: 0.1px;
-            margin: 0 0 0 16px;
-            flex: 1;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 50%;
+            pointer-events: none;
         }
 
-        /* M3 Icon Button — hamburger */
-        .icon-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: var(--md-shape-full);
-            border: none;
-            background: transparent;
-            cursor: pointer;
+        /* Brand logo di topbar */
+        .topbar-brand {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 5px;
-            padding: 0;
-            transition: background-color 0.18s ease;
+            gap: 8px;
+            margin-right: 12px;
+            text-decoration: none;
             flex-shrink: 0;
         }
+        .topbar-brand-icon {
+            width: 32px; height: 32px;
+            border-radius: var(--md-shape-medium);
+            background-color: var(--md-primary);
+            color: var(--md-on-primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .topbar-brand-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--md-on-surface);
+            letter-spacing: 0.3px;
+        }
 
+        /* ── M3 Icon Button (generic) ── */
+        .icon-btn {
+            width: 40px; height: 40px;
+            border-radius: var(--md-shape-full);
+            border: none; background: transparent;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0;
+            color: var(--md-on-surface-variant);
+            font-size: 1.1rem;
+            transition: background-color 0.18s ease;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
         .icon-btn:hover { background-color: var(--md-surface-container); }
 
-        .icon-btn span {
-            display: block;
-            width: 22px;
-            height: 2px;
-            background-color: var(--md-on-surface-variant);
-            border-radius: 2px;
-            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+        /* ══════════════════════════════════════
+           AVATAR DROPDOWN (topbar kanan)
+        ══════════════════════════════════════ */
+        /* User area — dorong ke ujung kanan */
+        .topbar-user { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 
-        .icon-btn span:nth-child(1) { transition-delay: 0.15s; }
-        .icon-btn span:nth-child(2) { transition-delay: 0.08s; }
-        .icon-btn span:nth-child(3) { transition-delay: 0s; }
-
-        .icon-btn.is-active span:nth-child(1) { transform: translateX(5px);  transition-delay: 0s; }
-        .icon-btn.is-active span:nth-child(2) { transform: translateX(-4px); transition-delay: 0.08s; }
-        .icon-btn.is-active span:nth-child(3) { transform: translateX(3px);  transition-delay: 0.15s; }
-
-        /* User info section */
-        .topbar-user {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-left: auto;
-        }
-
-        .topbar-user-text {
-            text-align: right;
-        }
-
+        .topbar-user-text { text-align: right; }
         .topbar-user-name {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--md-on-surface);
-            line-height: 1.3;
+            font-size: 0.85rem; font-weight: 600;
+            color: var(--md-on-surface); line-height: 1.3;
         }
-
-        /* M3 Badge / Assist Chip for role */
         .role-chip {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px 8px;
+            display: inline-flex; align-items: center;
+            padding: 1px 7px;
             border-radius: var(--md-shape-full);
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            margin-top: 3px;
+            font-size: 0.68rem; font-weight: 600;
+            letter-spacing: 0.2px; margin-top: 2px;
         }
+        .role-chip.admin  { background-color: var(--md-primary-container); color: var(--md-on-primary-container); }
+        .role-chip.staff  { background-color: #DDE5F5; color: #1A3461; }
 
-        .role-chip.admin {
-            background-color: var(--md-primary-container);
-            color: var(--md-on-primary-container);
-        }
-
-        .role-chip.staff {
-            background-color: #DDE5F5;
-            color: #1A3461;
-        }
-
-        /* M3 Avatar */
-        .avatar-m3 {
-            width: 40px;
-            height: 40px;
+        /* Avatar button */
+        .avatar-btn {
+            width: 40px; height: 40px;
             border-radius: var(--md-shape-full);
             background-color: var(--md-primary);
             color: var(--md-on-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            flex-shrink: 0;
-            /* M3 elevation level 1 tonal */
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; flex-shrink: 0; cursor: pointer;
+            border: none;
             box-shadow: 0 1px 3px rgba(26,110,232,0.25);
+            transition: background-color 0.18s ease, box-shadow 0.18s ease;
+            position: relative;
+        }
+        .avatar-btn:hover, .avatar-btn.open {
+            background-color: #1562D4;
+            box-shadow: 0 2px 6px rgba(26,110,232,0.38);
         }
 
-        /* ═══════════════════════════════════════
-           CONTENT AREA
-        ═══════════════════════════════════════ */
-        .content-area {
-            flex: 1;
-            padding: 24px;
-            background-color: var(--md-surface);
-            min-height: calc(100vh - 64px);
+        /* Dropdown menu */
+        .avatar-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 200px;
+            background-color: #FFFFFF;
+            border: 1px solid var(--md-outline-variant);
+            border-radius: var(--md-shape-large);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 2000;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            transform-origin: top right;
+        }
+        .avatar-dropdown.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Dropdown header */
+        .avatar-dropdown-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--md-surface-container);
+        }
+        .avatar-dropdown-name {
+            font-size: 0.875rem; font-weight: 600;
+            color: var(--md-on-surface); line-height: 1.3;
+        }
+        .avatar-dropdown-sub {
+            font-size: 0.75rem; color: var(--md-on-surface-variant);
+            margin-top: 1px;
+        }
+
+        /* Dropdown item */
+        .avatar-dropdown-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 16px;
+            font-size: 0.875rem; font-weight: 500;
+            color: var(--md-on-surface);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            background: transparent; border: none; width: 100%; text-align: left;
+            font-family: 'Roboto', sans-serif;
+        }
+        .avatar-dropdown-item i {
+            width: 18px; text-align: center;
+            font-size: 0.9rem; flex-shrink: 0;
+            color: var(--md-on-surface-variant);
+        }
+        .avatar-dropdown-item:hover { background-color: var(--md-surface-container); }
+        .avatar-dropdown-item.danger { color: var(--md-error); }
+        .avatar-dropdown-item.danger i { color: var(--md-error); }
+        .avatar-dropdown-item.danger:hover { background-color: #FFDAD6; }
+
+        /* ══════════════════════════════════════
+           FAB NAVIGATION (kiri bawah)
+        ══════════════════════════════════════ */
+
+        /* Backdrop overlay saat menu FAB terbuka */
+        #fabBackdrop {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.32);
+            z-index: 1100;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #fabBackdrop.show { opacity: 1; pointer-events: auto; }
+
+        /* FAB container */
+        #fabNav {
+            position: fixed;
+            left: 20px;
+            bottom: 24px;
+            z-index: 1200;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        /* Main FAB button */
+        .fab-main {
+            width: 56px; height: 56px;
+            border-radius: var(--md-shape-full);
+            background-color: var(--md-primary);
+            color: var(--md-on-primary);
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 3px 8px rgba(26,110,232,0.35), 0 1px 3px rgba(0,0,0,0.12);
+            transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.3s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+        .fab-main:hover {
+            background-color: #1562D4;
+            box-shadow: 0 6px 16px rgba(26,110,232,0.4), 0 2px 4px rgba(0,0,0,0.14);
+        }
+        .fab-main.open {
+            transform: rotate(45deg);
+            background-color: #1562D4;
+        }
+        /* Icon dalam FAB */
+        .fab-main .fab-icon-open,
+        .fab-main .fab-icon-close {
+            position: absolute;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .fab-main .fab-icon-close {
+            opacity: 0; transform: rotate(-45deg) scale(0.7);
+        }
+        .fab-main.open .fab-icon-open {
+            opacity: 0; transform: rotate(45deg) scale(0.7);
+        }
+        .fab-main.open .fab-icon-close {
+            opacity: 1; transform: rotate(0deg) scale(1);
+        }
+
+        /* FAB mini items (menu) */
+        .fab-menu {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .fab-item {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(16px) scale(0.9);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            text-decoration: none;
+        }
+        /* Staggered animation */
+        .fab-item:nth-child(1) { transition-delay: 0s; }
+        .fab-item:nth-child(2) { transition-delay: 0.04s; }
+        .fab-item:nth-child(3) { transition-delay: 0.08s; }
+        .fab-item:nth-child(4) { transition-delay: 0.12s; }
+
+        #fabNav.open .fab-item {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        #fabNav.open .fab-item:nth-child(1) { transition-delay: 0.12s; }
+        #fabNav.open .fab-item:nth-child(2) { transition-delay: 0.08s; }
+        #fabNav.open .fab-item:nth-child(3) { transition-delay: 0.04s; }
+        #fabNav.open .fab-item:nth-child(4) { transition-delay: 0s; }
+
+        /* Mini FAB icon button */
+        .fab-mini {
+            width: 40px; height: 40px;
+            border-radius: var(--md-shape-full);
+            background-color: var(--md-inverse-surface);
+            color: var(--md-inverse-on-surface);
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.95rem; flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: background-color 0.18s ease;
+            text-decoration: none;
+        }
+        .fab-mini:hover { background-color: #1A2F44; }
+        .fab-mini.active {
+            background-color: var(--md-primary);
+            color: var(--md-on-primary);
+        }
+
+        /* Label — tinggi sama dengan icon (40px) agar sejajar */
+        .fab-label {
+            background-color: var(--md-inverse-surface);
+            color: var(--md-inverse-on-surface);
+            font-size: 0.8rem; font-weight: 500;
+            padding: 0 14px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            border-radius: var(--md-shape-full);
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+            letter-spacing: 0.1px;
+            line-height: 1;
         }
     </style>
 </head>
 <body>
 
-<div class="d-flex" id="wrapper">
+{{-- ── FAB Backdrop ── --}}
+<div id="fabBackdrop"></div>
 
-    <!-- ── Sidebar / Navigation Drawer ── -->
-    <div id="sidebar">
-        <!-- Header -->
-        <div class="sidebar-header">
-            <div class="sidebar-logo-icon">
-                <i class="fa-solid fa-landmark"></i>
-            </div>
-            <span class="sidebar-brand-name">SIPENDO</span>
-        </div>
+{{-- ══════════════════════════════════════
+     FAB NAVIGATION — kiri bawah
+══════════════════════════════════════ --}}
+<div id="fabNav">
+    {{-- Main FAB --}}
+    <button class="fab-main" id="fabMainBtn" aria-label="Menu navigasi">
+        <i class="fa-solid fa-bars fab-icon-open"></i>
+        <i class="fa-solid fa-xmark fab-icon-close"></i>
+    </button>
 
-        <!-- Nav items -->
-        <div class="mt-2 flex-grow-1">
-            <div class="nav-section-label">Menu</div>
-
+    {{-- Menu items (urutan bawah ke atas = tampil atas ke bawah) --}}
+    <div class="fab-menu" id="fabMenu">
+        {{-- Beranda --}}
+        <div class="fab-item">
             <a href="{{ route('dashboard') }}"
-               class="nav-item-m3 @if(request()->routeIs('dashboard')) active @endif">
-                <i class="fa-solid fa-house nav-icon"></i>
-                <span>Beranda</span>
+               class="fab-mini {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+               aria-label="Beranda">
+                <i class="fa-solid fa-house"></i>
             </a>
+            <span class="fab-label">Beranda</span>
+        </div>
 
+        {{-- Penerbitan Dokumen --}}
+        <div class="fab-item">
             <a href="{{ route('documents.index') }}"
-               class="nav-item-m3 @if(request()->routeIs('documents.*')) active @endif">
-                <i class="fa-solid fa-file-signature nav-icon"></i>
-                <span>Penerbitan Dokumen</span>
+               class="fab-mini {{ request()->routeIs('documents.*') ? 'active' : '' }}"
+               aria-label="Penerbitan Dokumen">
+                <i class="fa-solid fa-file-signature"></i>
             </a>
+            <span class="fab-label">Penerbitan Dokumen</span>
+        </div>
 
+        @if(Auth::user()->role === 'admin')
+        {{-- Akun Staff --}}
+        <div class="fab-item">
             <a href="{{ route('staff.index') }}"
-               class="nav-item-m3 @if(request()->routeIs('staff.*')) active @endif">
-                <i class="fa-solid fa-users nav-icon"></i>
-                <span>Akun Staff</span>
+               class="fab-mini {{ request()->routeIs('staff.*') ? 'active' : '' }}"
+               aria-label="Akun Staff">
+                <i class="fa-solid fa-users"></i>
             </a>
+            <span class="fab-label">Akun Staff</span>
+        </div>
 
-            @if(Auth::user()->role === 'admin')
+        {{-- Riwayat Aktivitas --}}
+        <div class="fab-item">
             <a href="{{ route('track.index') }}"
-               class="nav-item-m3 @if(request()->routeIs('track.*')) active @endif">
-                <i class="fa-solid fa-clock-rotate-left nav-icon"></i>
-                <span>Riwayat Aktivitas</span>
+               class="fab-mini {{ request()->routeIs('track.*') ? 'active' : '' }}"
+               aria-label="Riwayat Aktivitas">
+                <i class="fa-solid fa-clock-rotate-left"></i>
             </a>
-            @endif
+            <span class="fab-label">Riwayat Aktivitas</span>
         </div>
-
-        <!-- Footer / Logout -->
-        <div class="sidebar-footer">
-            <form action="{{ route('logout') }}" method="POST" class="m-0">
-                @csrf
-                <button type="submit" class="nav-logout">
-                    <i class="fa-solid fa-arrow-right-from-bracket nav-icon"></i>
-                    <span>Keluar</span>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ── Page Content ── -->
-    <div id="page-content-wrapper">
-
-        <!-- Top App Bar -->
-        <header class="top-app-bar">
-            <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <h1 class="top-app-bar-title d-none d-md-block">@yield('title', 'Dashboard')</h1>
-
-            <div class="topbar-user">
-                <div class="topbar-user-text d-none d-sm-block">
-                    <div class="topbar-user-name">{{ Auth::user()->name }}</div>
-                    <div>
-                        @if(Auth::user()->role === 'admin')
-                            <span class="role-chip admin">Administrator</span>
-                        @else
-                            <span class="role-chip staff">Staff Pegawai</span>
-                        @endif
-                    </div>
-                </div>
-                <div class="avatar-m3">
-                    <i class="fa-solid fa-user"></i>
-                </div>
-            </div>
-        </header>
-
-        <!-- Konten halaman -->
-        <main class="content-area">
-            @yield('content')
-        </main>
-
+        @endif
     </div>
 </div>
 
+{{-- Form logout (trigger dari dropdown avatar) --}}
+<form action="{{ route('logout') }}" method="POST" id="formLogout" class="d-none">
+    @csrf
+</form>
+
+{{-- ══════════════════════════════════════
+     PAGE CONTENT
+══════════════════════════════════════ --}}
+<div id="page-content-wrapper">
+
+    {{-- Top App Bar --}}
+    <header class="top-app-bar">
+        {{-- Brand kiri --}}
+        <a href="{{ route('dashboard') }}" class="topbar-brand">
+            <div class="topbar-brand-icon"><i class="fa-solid fa-landmark"></i></div>
+            <span class="topbar-brand-name d-none d-sm-inline">SIPENDO</span>
+        </a>
+
+        {{-- Page title --}}
+        <h1 class="top-app-bar-title">@yield('title', 'Dashboard')</h1>
+
+        {{-- User area --}}
+        <div class="topbar-user">
+            {{-- Nama & role (hidden di mobile kecil) --}}
+            <div class="topbar-user-text d-none d-md-block">
+                <div class="topbar-user-name">{{ Auth::user()->name }}</div>
+                <div>
+                    @if(Auth::user()->role === 'admin')
+                        <span class="role-chip admin">Administrator</span>
+                    @else
+                        <span class="role-chip staff">Staff Pegawai</span>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Avatar + dropdown --}}
+            <div style="position:relative;">
+                <button class="avatar-btn" id="avatarBtn" aria-label="Menu pengguna" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-user"></i>
+                </button>
+
+                <div class="avatar-dropdown" id="avatarDropdown" role="menu">
+                    {{-- Header info --}}
+                    <div class="avatar-dropdown-header">
+                        <div class="avatar-dropdown-name">{{ Auth::user()->name }}</div>
+                        <div class="avatar-dropdown-sub">{{ Auth::user()->email }}</div>
+                    </div>
+
+                    @if(Auth::user()->role === 'admin')
+                    {{-- Profil Saya — hanya admin --}}
+                    <a href="{{ route('profile.show') }}"
+                       class="avatar-dropdown-item {{ request()->routeIs('profile.*') ? 'fw-semibold' : '' }}"
+                       role="menuitem">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span>Profil Saya</span>
+                    </a>
+                    @endif
+
+                    {{-- Keluar --}}
+                    <button type="button" class="avatar-dropdown-item danger" id="btnLogout" role="menuitem">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {{-- Konten halaman --}}
+    <main class="content-area">
+        @yield('content')
+    </main>
+
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    document.getElementById('sidebarToggle').addEventListener('click', function () {
-        document.getElementById('sidebar').classList.toggle('collapsed');
-        this.classList.toggle('is-active');
+(function () {
+    'use strict';
+
+    /* ══════════════════════════════════════
+       FAB NAVIGATION
+    ══════════════════════════════════════ */
+    const fabMain     = document.getElementById('fabMainBtn');
+    const fabNav      = document.getElementById('fabNav');
+    const fabBackdrop = document.getElementById('fabBackdrop');
+
+    function openFab() {
+        fabNav.classList.add('open');
+        fabMain.classList.add('open');
+        fabBackdrop.classList.add('show');
+        fabMain.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeFab() {
+        fabNav.classList.remove('open');
+        fabMain.classList.remove('open');
+        fabBackdrop.classList.remove('show');
+        fabMain.setAttribute('aria-expanded', 'false');
+    }
+
+    fabMain.addEventListener('click', function () {
+        fabNav.classList.contains('open') ? closeFab() : openFab();
     });
+
+    fabBackdrop.addEventListener('click', closeFab);
+
+    // Tutup FAB saat item menu diklik
+    document.querySelectorAll('#fabMenu .fab-mini').forEach(function (el) {
+        el.addEventListener('click', closeFab);
+    });
+
+    /* ══════════════════════════════════════
+       AVATAR DROPDOWN
+    ══════════════════════════════════════ */
+    const avatarBtn      = document.getElementById('avatarBtn');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+
+    function openDropdown() {
+        avatarDropdown.classList.add('show');
+        avatarBtn.classList.add('open');
+        avatarBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDropdown() {
+        avatarDropdown.classList.remove('show');
+        avatarBtn.classList.remove('open');
+        avatarBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    avatarBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        avatarDropdown.classList.contains('show') ? closeDropdown() : openDropdown();
+    });
+
+    // Klik di luar tutup dropdown
+    document.addEventListener('click', function (e) {
+        if (!avatarBtn.contains(e.target) && !avatarDropdown.contains(e.target)) {
+            closeDropdown();
+        }
+    });
+
+    // Tutup dengan Escape
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeDropdown();
+            closeFab();
+        }
+    });
+
+    /* ══════════════════════════════════════
+       KONFIRMASI LOGOUT
+    ══════════════════════════════════════ */
+    const btnLogout  = document.getElementById('btnLogout');
+    const formLogout = document.getElementById('formLogout');
+
+    if (btnLogout && formLogout) {
+        btnLogout.addEventListener('click', function () {
+            closeDropdown();
+            Swal.fire({
+                title:              'Keluar dari sistem?',
+                text:               'Anda akan keluar dari sesi ini.',
+                icon:               'question',
+                showCancelButton:   true,
+                confirmButtonColor: '#BA1A1A',
+                cancelButtonColor:  '#73777F',
+                confirmButtonText:  'Ya, Keluar',
+                cancelButtonText:   'Batal',
+                reverseButtons:     true,
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    formLogout.submit();
+                }
+            });
+        });
+    }
+
+})();
 </script>
 
 @stack('scripts')

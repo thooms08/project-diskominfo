@@ -81,7 +81,7 @@
         margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase;
     }
 
-    :root { --sidebar-w: 256px; }
+    :root { --sidebar-w: 0px; }
     .action-bar-container {
         position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
         background-color: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
@@ -446,239 +446,182 @@
 (function () {
 'use strict';
 
-var SHEET_H = 791;   
-var sourceLabel = {
-    instagram:'Instagram', facebook:'Facebook', tiktok:'TikTok',
-    youtube:'YouTube', X:'X (Twitter)', linkind:'LinkedIn', threads:'Threads'
-};
+/* ============================================================
+   DIMENSI KERTAS A4 (sama dengan medsos)
+   ============================================================ */
+var SHEET_H   = 791;
+var PAD_TOP   = 13;
+var PAD_BOT   = 56;
+var CONTENT_H = SHEET_H - PAD_TOP - PAD_BOT;
 
+/* ── Escape HTML ── */
 function esc(s) {
     return String(s)
         .replace(/&/g,'&amp;').replace(/</g,'&lt;')
         .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-/* ---------- UPDATE DATA DI #paperMeasure ---------- */
+/* ============================================================
+   UPDATE MEASURE — isi elemen #paperMeasure dari nilai form
+   ============================================================ */
 function updateMeasure() {
-    var nomor = document.getElementById('reference_number').value.trim();
-    var nEl = document.getElementById('prevNomor');
-    if (nEl) {
-        nEl.textContent = nomor || 'Belum diisi';
-        nEl.className   = nomor ? '' : 'ph';
+
+    /* Nomor surat */
+    var nomor = document.getElementById('reference_number');
+    var elNomor = document.getElementById('prevNomor');
+    if (elNomor) {
+        var v = nomor ? nomor.value.trim() : '';
+        elNomor.textContent = v || 'Belum diisi';
+        elNomor.className   = v ? '' : 'ph';
     }
 
-    var dom = document.getElementById('domination').value.trim();
-    var dEl = document.getElementById('prevDominasi');
-    if (dEl) {
-        dEl.textContent = dom || '...';
-        dEl.className   = dom ? '' : 'ph';
-    }
-    
-    var con = document.getElementById('conclusion').value.trim();
-    var cEl = document.getElementById('prevConclusion');
-    if (cEl) {
-        cEl.textContent = con || 'Belum diisi...';
-        cEl.className   = con ? 'text-conclusion' : 'ph text-conclusion'; 
-    }
-
-    var dearTable  = document.getElementById('prevDears');
-    if (dearTable) {
-        dearTable.innerHTML = '';
+    /* Yang Terhormat */
+    var prevDears = document.getElementById('prevDears');
+    if (prevDears) {
         var dearInputs = document.querySelectorAll('.dear-input');
-        dearInputs.forEach(function (inp, i) {
-            var v  = inp.value.trim() || '...';
-            var tr = document.createElement('tr');
-            if (i === 0) {
-                var tdYth      = document.createElement('td');
-                tdYth.className = 'td-yth';
-                tdYth.rowSpan  = dearInputs.length;
-                tdYth.textContent = 'Yth.';
-                tr.appendChild(tdYth);
-            }
-            var tdNo   = document.createElement('td'); tdNo.className = 'td-no'; tdNo.textContent = (i + 1) + '.';
-            var tdNama = document.createElement('td'); tdNama.textContent = v;
-            if (!inp.value.trim()) tdNama.className = 'ph';
-            tr.appendChild(tdNo); tr.appendChild(tdNama);
-            dearTable.appendChild(tr);
+        var rows = Array.from(dearInputs).map(function(el, i) {
+            var name = el.value.trim();
+            return '<tr>' +
+                '<td class="td-yth">' + (i === 0 ? 'Yth.' : '') + '</td>' +
+                '<td class="td-no">' + (i + 1) + '.</td>' +
+                '<td>' + (name ? esc(name) : '<span class="ph">-</span>') + '</td>' +
+            '</tr>';
         });
+        prevDears.innerHTML = rows.join('');
     }
 
-    var rkList   = document.getElementById('prevRekkom');
-    if (rkList) {
-        rkList.innerHTML = '';
-        var rkInputs = document.querySelectorAll('.rekkom-input');
-        if (rkInputs.length === 0) {
-            rkList.innerHTML = '<li class="ph">Belum diisi...</li>';
-        } else {
-            rkInputs.forEach(function (inp) {
-                var v  = inp.value.trim();
-                var li = document.createElement('li');
-                li.textContent = v || '...';
-                if (!v) li.className = 'ph';
-                rkList.appendChild(li);
-            });
-        }
+    /* Dominasi */
+    var domEl = document.getElementById('domination');
+    var prevDom = document.getElementById('prevDominasi');
+    if (prevDom) {
+        var dv = domEl ? domEl.value.trim() : '';
+        prevDom.textContent = dv || '...';
+        prevDom.className   = dv ? '' : 'ph';
     }
 
+    /* Tabel Isu */
     var tbody = document.getElementById('prevIsuTable');
     if (tbody) {
         tbody.innerHTML = '';
         document.querySelectorAll('.isu-item').forEach(function (card, i) {
-            var cat   = card.querySelector('.isu-category')?.value.trim()   || '-';
-            var topic = card.querySelector('.isu-topic')?.value.trim()      || '-';
-            var comp  = card.querySelector('.isu-complaints')?.value.trim() || '-';
-            var src   = card.querySelector('.isu-source')?.value            || '-';
-            var insts = Array.from(card.querySelectorAll('.instansi-input'))
-                            .map(function (e) { return e.value.trim(); }).filter(Boolean);
-            var instHtml = '-';
-            if (insts.length > 0) {
-                instHtml = insts.map(function (ins, idx) {
-                    return '<div class="agency-list-item">' + (idx + 1) + '. ' + esc(ins) + '</div>';
-                }).join('');
-            }
+            var cat       = (card.querySelector('.isu-category')?.value || '').trim();
+            var topic     = (card.querySelector('.isu-topic')?.value    || '').trim();
+            var compl     = (card.querySelector('.isu-complaints')?.value || '').trim();
+            var source    = (card.querySelector('.isu-source')?.value   || '').trim();
+            var agencyInputs = Array.from(card.querySelectorAll('.instansi-input'));
+            var agencies  = agencyInputs.map(function(e) { return e.value.trim(); }).filter(Boolean);
+
+            var agencyHtml = agencies.length
+                ? agencies.map(function(a, ai) { return '<div class="agency-list-item">' + (ai+1) + '. ' + esc(a) + '</div>'; }).join('')
+                : '<span class="ph">-</span>';
+
             var tr = document.createElement('tr');
             tr.innerHTML =
                 '<td>' + (i + 1) + '</td>' +
-                '<td>' + esc(cat) + '</td>' +
-                '<td class="col-topik">' + esc(topic) + '</td>' +
-                '<td style="text-align:center;">' + esc(comp) + '</td>' +
-                '<td>' + esc(sourceLabel[src] || src) + '</td>' +
-                '<td class="col-instansi">' + instHtml + '</td>';
-
+                '<td>' + (cat   ? esc(cat)   : '<span class="ph">-</span>') + '</td>' +
+                '<td class="col-topik">' + (topic  ? esc(topic)  : '<span class="ph">-</span>') + '</td>' +
+                '<td>' + (compl ? esc(compl) : '<span class="ph">-</span>') + '</td>' +
+                '<td>' + (source? esc(source): '<span class="ph">-</span>') + '</td>' +
+                '<td class="col-instansi">' + agencyHtml + '</td>';
             tbody.appendChild(tr);
         });
     }
+
+    /* Rekomendasi Komunikasi */
+    var rekkomList = document.getElementById('prevRekkom');
+    if (rekkomList) {
+        var rekkomInputs = document.querySelectorAll('.rekkom-input');
+        var items = Array.from(rekkomInputs).map(function(el) {
+            var v = el.value.trim();
+            return '<li class="' + (v ? '' : 'ph') + '">' + (v ? esc(v) : 'Belum diisi...') + '</li>';
+        });
+        rekkomList.innerHTML = items.length ? items.join('') : '<li class="ph">Belum diisi...</li>';
+    }
+
+    /* Kesimpulan */
+    var concEl    = document.getElementById('conclusion');
+    var prevConc  = document.getElementById('prevConclusion');
+    if (prevConc) {
+        var cv = concEl ? concEl.value.trim() : '';
+        prevConc.textContent = cv || 'Belum diisi...';
+        prevConc.className   = (cv ? 'text-conclusion' : 'ph text-conclusion');
+    }
 }
 
-/* ---------- RENDER HALAMAN-HALAMAN PRATINJAU ---------- */
-var PAD_TOP   = 13;
-var PAD_BOT   = 56;
-var CONTENT_H = SHEET_H - PAD_TOP - PAD_BOT;
-
+/* ============================================================
+   PAGINASI KERTAS
+   ============================================================ */
 function getPageOffsets() {
     var measure = document.getElementById('paperMeasure');
     if (!measure) return [0];
-
-    var measureRect = measure.getBoundingClientRect();
-    var totalH      = measure.scrollHeight;
+    var totalH = measure.scrollHeight;
     if (totalH <= CONTENT_H) return [0];
 
-    var selectors = 'tr, p, li, .surat-title, .ttd-wrap, .footer-qr, .meta-wrap, .yth-wrap';
-    var breakableElements = measure.querySelectorAll(selectors);
-
-    var offsets  = [0];
-    var currentY = 0;
+    var selectors  = 'tr, p, li, .surat-title, .ttd-wrap, .footer-qr';
+    var breakElems = measure.querySelectorAll(selectors);
+    var measureRect = measure.getBoundingClientRect();
+    var offsets = [0], currentY = 0;
 
     while (currentY + CONTENT_H < totalH - 5) {
-        var targetY = currentY + CONTENT_H;
-        var breakY  = targetY;
-
-        // 1. CEK KHUSUS TABEL: Mencegah border atas / header tabel terpotong terpisah
-        var tables = measure.querySelectorAll('table');
-        var tableBreakFound = false;
-
-        for (var t = 0; t < tables.length; t++) {
-            var tbl = tables[t];
-            var tblRect = tbl.getBoundingClientRect();
-            var tblTop  = tblRect.top - measureRect.top;
-
-            // Cari batas bawah baris pertama tbody (atau header)
-            var firstBodyRow = tbl.querySelector('tbody tr');
-            var headerCutoff = firstBodyRow 
-                ? (firstBodyRow.getBoundingClientRect().bottom - measureRect.top)
-                : (tblTop + 40);
-
-            // Jika targetY memotong area border/margin atas, thead, atau baris pertama tbody
-            if (targetY >= tblTop - 6 && targetY <= headerCutoff) {
-                if (tblTop > currentY + 10) {
-                    // Potong 3px SEBELUM tabel (di area margin kosong di atas tabel)
-                    breakY = Math.max(currentY + 10, tblTop - 3);
-                    tableBreakFound = true;
-                    break;
-                }
-            }
-        }
-
-        // 2. JIKA BUKAN KENA HEADER TABEL, gunakan pemotongan elemen standar
-        if (!tableBreakFound) {
-            for (var i = 0; i < breakableElements.length; i++) {
-                var el       = breakableElements[i];
-                var rect     = el.getBoundingClientRect();
-                var elTop    = rect.top - measureRect.top;
-                var elBottom = rect.bottom - measureRect.top;
-
-                if (elTop > currentY + 10 && elTop < targetY && elBottom > targetY) {
-                    var targetEl = el;
-
-                    if (el.tagName === 'TR') {
-                        var inThead = el.closest('thead') !== null;
-                        var isFirstBodyRow = (el.parentElement && el.parentElement.tagName === 'TBODY' && !el.previousElementSibling);
-                        
-                        if (inThead || isFirstBodyRow) {
-                            var tableEl = el.closest('table');
-                            if (tableEl) {
-                                var tableTop = tableEl.getBoundingClientRect().top - measureRect.top;
-                                if (tableTop > currentY + 10) {
-                                    targetEl = tableEl;
-                                }
-                            }
-                        }
+        var targetY = currentY + CONTENT_H, breakY = targetY;
+        for (var i = 0; i < breakElems.length; i++) {
+            var el = breakElems[i];
+            var rect = el.getBoundingClientRect();
+            var elTop = rect.top  - measureRect.top;
+            var elBot = rect.bottom - measureRect.top;
+            if (elTop > currentY + 10 && elTop < targetY && elBot > targetY) {
+                if (el.tagName === 'TR') {
+                    var isFirst = el.parentElement && el.parentElement.tagName === 'TBODY' && !el.previousElementSibling;
+                    if (isFirst) {
+                        var tbl = el.closest('table');
+                        if (tbl) elTop = tbl.getBoundingClientRect().top - measureRect.top;
                     }
-
-                    var targetRect = targetEl.getBoundingClientRect();
-                    breakY = targetRect.top - measureRect.top;
-                    break;
                 }
+                breakY = elTop;
+                break;
             }
         }
-
-        if (breakY <= currentY) {
-            breakY = targetY;
-        }
-
+        if (breakY <= currentY) breakY = targetY;
         offsets.push(breakY);
         currentY = breakY;
     }
-
     return offsets;
 }
 
+/* ============================================================
+   RENDER HALAMAN KERTAS
+   ============================================================ */
 function renderPages() {
     updateMeasure();
-
     var measure   = document.getElementById('paperMeasure');
     var container = document.getElementById('previewPages');
     if (!measure || !container) return;
-
     void measure.offsetHeight;
-    
-    var pageOffsets = getPageOffsets();
-    var numPages    = pageOffsets.length;
 
+    var offsets  = getPageOffsets();
+    var numPages = offsets.length;
     container.innerHTML = '';
 
     for (var p = 0; p < numPages; p++) {
-        var label       = document.createElement('div');
-        label.className = 'preview-page-label';
+        var label = document.createElement('div');
+        label.className   = 'preview-page-label';
         label.textContent = 'Halaman ' + (p + 1) + ' dari ' + numPages;
         container.appendChild(label);
 
-        var sheet       = document.createElement('div');
-        sheet.className = 'preview-sheet';
+        var sheet = document.createElement('div');
+        sheet.className   = 'preview-sheet';
+        sheet.style.height = SHEET_H + 'px';
 
-        var viewport       = document.createElement('div');
+        var viewport = document.createElement('div');
         viewport.className = 'preview-sheet-viewport';
+        var pageH = (p < numPages - 1) ? (offsets[p+1] - offsets[p]) : CONTENT_H;
+        viewport.style.height = pageH + 'px';
 
-        var pageHeight = (p < numPages - 1) ? (pageOffsets[p + 1] - pageOffsets[p]) : CONTENT_H;
-        var viewportHeight = pageHeight;
-        viewport.style.height = viewportHeight + 'px';
-
-        var inner       = measure.cloneNode(true);
+        var inner = measure.cloneNode(true);
         inner.removeAttribute('id');
-        inner.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
-
+        inner.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
         inner.className = 'preview-sheet-content';
-        inner.style.cssText = 'position:absolute;top:' + (-pageOffsets[p]) + 'px;left:0;width:100%;opacity:1;pointer-events:none;';
+        inner.style.cssText = 'position:absolute;top:' + (-offsets[p]) + 'px;left:0;width:100%;pointer-events:none;';
 
         viewport.appendChild(inner);
         sheet.appendChild(viewport);
@@ -686,77 +629,116 @@ function renderPages() {
     }
 }
 
-/* ---------- DEBOUNCE ---------- */
 var renderTimer;
 function scheduleRender() {
     clearTimeout(renderTimer);
-    renderTimer = setTimeout(renderPages, 120);
+    renderTimer = setTimeout(renderPages, 150);
 }
 
-/* ---------- DEAR ---------- */
+/* ============================================================
+   DEAR ITEMS — tambah/hapus penerima
+   ============================================================ */
 function renumberDears() {
-    var items = document.querySelectorAll('.dear-item');
-    items.forEach(function (item, i) {
-        item.querySelector('label').textContent = 'Penerima ke-' + (i + 1);
-        item.querySelector('.btn-remove-item').classList.toggle('d-none', items.length <= 1);
+    document.querySelectorAll('.dear-item').forEach(function (card, i) {
+        card.querySelector('.form-label').textContent = 'Penerima ke-' + (i + 1);
+        var btnRemove = card.querySelector('.btn-remove-item');
+        if (btnRemove) btnRemove.classList.toggle('d-none', document.querySelectorAll('.dear-item').length <= 1);
     });
 }
-function bindDearItem(item) {
-    item.querySelector('.btn-remove-item').addEventListener('click', function () {
-        item.remove(); renumberDears(); scheduleRender();
-    });
-    item.querySelector('.dear-input').addEventListener('input', scheduleRender);
-}
-document.querySelectorAll('.dear-item').forEach(bindDearItem);
+
+document.querySelectorAll('.dear-input').forEach(function (el) {
+    el.addEventListener('input', scheduleRender);
+});
+
 document.getElementById('btnTambahDear').addEventListener('click', function () {
-    var c   = document.getElementById('dearContainer');
+    var c = document.getElementById('dearContainer');
     var div = document.createElement('div');
     div.className = 'item-card dear-item';
     div.innerHTML =
-        '<label class="form-label fw-semibold text-dark" style="font-size:.88rem;">Penerima ke-X</label>' +
+        '<label class="form-label fw-semibold text-dark" style="font-size:.88rem;">Penerima ke-' + (c.querySelectorAll('.dear-item').length + 1) + '</label>' +
         '<input type="text" class="form-control dear-input" name="dears[]" placeholder="Contoh: Kepala Dinas Kominfo Karawang">' +
         '<button type="button" class="btn btn-sm btn-outline-danger border-0 btn-remove-item"><i class="fa-solid fa-xmark fs-6"></i></button>';
     c.appendChild(div);
-    bindDearItem(div);
+    div.querySelector('.dear-input').addEventListener('input', scheduleRender);
+    div.querySelector('.btn-remove-item').addEventListener('click', function () {
+        div.remove(); renumberDears(); scheduleRender();
+    });
     renumberDears();
     scheduleRender();
 });
 
-/* ---------- REKOMENDASI KOMUNIKASI ---------- */
-function renumberRekkom() {
-    var items = document.querySelectorAll('.rekkom-item');
-    items.forEach(function (item, i) {
-        item.querySelector('label').textContent = 'Butir ke-' + (i + 1);
-        item.querySelector('.btn-remove-item').classList.toggle('d-none', items.length <= 1);
+document.querySelectorAll('.dear-item .btn-remove-item').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        btn.closest('.dear-item').remove(); renumberDears(); scheduleRender();
     });
-}
-function bindRekkomItem(item) {
-    item.querySelector('.btn-remove-item').addEventListener('click', function () {
-        item.remove(); renumberRekkom(); scheduleRender();
-    });
-    item.querySelector('.rekkom-input').addEventListener('input', scheduleRender);
-}
-document.querySelectorAll('.rekkom-item').forEach(bindRekkomItem);
-document.getElementById('btnTambahRekkom').addEventListener('click', function () {
-    var c   = document.getElementById('rekkomContainer');
-    var div = document.createElement('div');
-    div.className = 'item-card rekkom-item';
-    div.innerHTML =
-        '<label class="form-label fw-semibold text-dark" style="font-size:.88rem;">Butir ke-X</label>' +
-        '<textarea class="form-control rekkom-input" name="comunications[]" rows="4" placeholder="Isi rekomendasi komunikasi..."></textarea>' +
-        '<button type="button" class="btn btn-sm btn-outline-danger border-0 btn-remove-item"><i class="fa-solid fa-xmark fs-6"></i></button>';
-    c.appendChild(div);
-    bindRekkomItem(div);
-    renumberRekkom();
-    scheduleRender();
 });
 
-/* ---------- ISU ---------- */
-function buildIsuItem(idx) {
-    var sources = ['instagram','facebook','tiktok','youtube','X','linkind','threads'];
-    var slabels = ['Instagram','Facebook','TikTok','YouTube','X (Twitter)','LinkedIn','Threads'];
-    var opts    = sources.map(function (s, i) { return '<option value="' + s + '">' + slabels[i] + '</option>'; }).join('');
-    var div     = document.createElement('div');
+/* ============================================================
+   ISU ITEMS — tambah/hapus isu
+   ============================================================ */
+var sources = ['instagram','facebook','tiktok','youtube','X','linkind','threads'];
+var slabels = ['Instagram','Facebook','TikTok','YouTube','X (Twitter)','LinkedIn','Threads'];
+
+function renumberIsus() {
+    document.querySelectorAll('.isu-item').forEach(function (card, i) {
+        card.querySelector('.fw-bold.text-dark').textContent = 'Isu ke-' + (i + 1);
+        var btnRemove = card.querySelector('.btn-remove-isu');
+        if (btnRemove) btnRemove.classList.toggle('d-none', document.querySelectorAll('.isu-item').length <= 1);
+        card.querySelector('.isu-category').name            = 'issues[' + i + '][category]';
+        card.querySelector('.isu-topic').name               = 'issues[' + i + '][main_topic]';
+        card.querySelector('.isu-complaints').name          = 'issues[' + i + '][number_of_complaints]';
+        card.querySelector('.isu-source').name              = 'issues[' + i + '][source]';
+        card.querySelectorAll('.instansi-input').forEach(function (inp) {
+            inp.name = 'issues[' + i + '][r_instations][]';
+        });
+    });
+}
+
+function bindIsuEvents(card) {
+    card.querySelector('.btn-remove-isu').addEventListener('click', function () {
+        card.remove(); renumberIsus(); scheduleRender();
+    });
+
+    card.querySelectorAll('.isu-category,.isu-topic,.isu-complaints,.isu-source,.instansi-input').forEach(function (el) {
+        el.addEventListener('input', scheduleRender);
+        el.addEventListener('change', scheduleRender);
+    });
+
+    /* Tambah instansi */
+    card.querySelector('.btn-tambah-instansi').addEventListener('click', function () {
+        var cont = card.querySelector('.instansi-container');
+        var idx  = Array.from(document.querySelectorAll('.isu-item')).indexOf(card);
+        var item = document.createElement('div');
+        item.className = 'd-flex gap-2 mb-2 instansi-item';
+        item.innerHTML =
+            '<input type="text" class="form-control instansi-input" name="issues[' + idx + '][r_instations][]" placeholder="Nama instansi terkait">' +
+            '<button type="button" class="btn btn-outline-danger btn-remove-instansi" style="flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>';
+        cont.appendChild(item);
+        item.querySelector('.instansi-input').addEventListener('input', scheduleRender);
+        item.querySelector('.btn-remove-instansi').addEventListener('click', function () {
+            item.remove(); renumberIsus(); scheduleRender();
+        });
+        renumberIsus();
+    });
+
+    /* Remove instansi existing */
+    card.querySelectorAll('.btn-remove-instansi').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            btn.closest('.instansi-item').remove(); renumberIsus(); scheduleRender();
+        });
+    });
+}
+
+document.querySelectorAll('.isu-item').forEach(bindIsuEvents);
+
+document.getElementById('btnTambahIsu').addEventListener('click', function () {
+    var c   = document.getElementById('isuContainer');
+    var idx = c.querySelectorAll('.isu-item').length;
+    var sourceOptions = sources.map(function(sv, si) {
+        return '<option value="' + sv + '">' + slabels[si] + '</option>';
+    }).join('');
+
+    var div = document.createElement('div');
     div.className = 'item-card isu-item';
     div.innerHTML =
         '<div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">' +
@@ -765,13 +747,13 @@ function buildIsuItem(idx) {
         '</div>' +
         '<div class="row g-3 mb-3">' +
             '<div class="col-12"><label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Kategori Isu <span class="text-danger">*</span></label>' +
-                '<input type="text" class="form-control isu-category" name="issues[' + idx + '][category]" placeholder="Contoh: Infrastruktur"></div>' +
+            '<input type="text" class="form-control isu-category" name="issues[' + idx + '][category]" placeholder="Contoh: Infrastruktur"></div>' +
             '<div class="col-12"><label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Topik Utama <span class="text-danger">*</span></label>' +
-                '<textarea class="form-control isu-topic" name="issues[' + idx + '][main_topic]" rows="4" placeholder="Deskripsikan topik utama isu..."></textarea></div>' +
+            '<textarea class="form-control isu-topic" name="issues[' + idx + '][main_topic]" rows="4" placeholder="Deskripsikan topik utama isu..."></textarea></div>' +
             '<div class="col-sm-6"><label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Jumlah Aduan <span class="text-danger">*</span></label>' +
-                '<input type="number" class="form-control isu-complaints" name="issues[' + idx + '][number_of_complaints]" value="1" min="1"></div>' +
+            '<input type="number" class="form-control isu-complaints" name="issues[' + idx + '][number_of_complaints]" value="1" min="1"></div>' +
             '<div class="col-sm-6"><label class="form-label fw-semibold text-dark" style="font-size:.85rem;">Sumber <span class="text-danger">*</span></label>' +
-                '<select class="form-select isu-source" name="issues[' + idx + '][source]">' + opts + '</select></div>' +
+            '<select class="form-select isu-source" name="issues[' + idx + '][source]">' + sourceOptions + '</select></div>' +
         '</div>' +
         '<div class="mt-2 p-3 bg-white rounded-3 border">' +
             '<div class="d-flex align-items-center justify-content-between mb-2">' +
@@ -785,87 +767,82 @@ function buildIsuItem(idx) {
                 '</div>' +
             '</div>' +
         '</div>';
-    return div;
-}
-function renumberIsus() {
-    document.querySelectorAll('.isu-item').forEach(function (card, i) {
-        card.querySelector('.fw-bold.text-dark').textContent = 'Isu ke-' + (i + 1);
-        card.querySelector('.isu-category').name   = 'issues[' + i + '][category]';
-        card.querySelector('.isu-topic').name      = 'issues[' + i + '][main_topic]';
-        card.querySelector('.isu-complaints').name = 'issues[' + i + '][number_of_complaints]';
-        card.querySelector('.isu-source').name     = 'issues[' + i + '][source]';
-        card.querySelectorAll('.instansi-input').forEach(function (inp) {
-            inp.name = 'issues[' + i + '][r_instations][]';
-        });
-        card.querySelector('.btn-remove-isu').classList.toggle(
-            'd-none', document.querySelectorAll('.isu-item').length <= 1
-        );
-    });
-}
-function bindIsuEvents(card) {
-    card.querySelector('.btn-remove-isu').addEventListener('click', function () {
-        card.remove(); renumberIsus(); scheduleRender();
-    });
-    card.querySelector('.btn-tambah-instansi').addEventListener('click', function () {
-        var cont = card.querySelector('.instansi-container');
-        var item = document.createElement('div');
-        item.className = 'd-flex gap-2 mb-2 instansi-item';
-        item.innerHTML =
-            '<input type="text" class="form-control instansi-input" name="__ph__" placeholder="Nama instansi terkait">' +
-            '<button type="button" class="btn btn-outline-danger btn-remove-instansi" style="flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>';
-        cont.appendChild(item);
-        item.querySelector('.btn-remove-instansi').addEventListener('click', function () {
-            item.remove(); renumberIsus(); scheduleRender();
-        });
-        item.querySelector('.instansi-input').addEventListener('input', scheduleRender);
-        renumberIsus();
-    });
-    card.querySelectorAll('.isu-category,.isu-topic,.isu-complaints,.isu-source,.instansi-input')
-        .forEach(function (el) { el.addEventListener('input', scheduleRender); });
-    card.querySelectorAll('.btn-remove-instansi').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            btn.closest('.instansi-item').remove(); renumberIsus(); scheduleRender();
-        });
-    });
-}
-document.querySelectorAll('.isu-item').forEach(bindIsuEvents);
-document.getElementById('btnTambahIsu').addEventListener('click', function () {
-    var c    = document.getElementById('isuContainer');
-    var idx  = c.querySelectorAll('.isu-item').length;
-    var card = buildIsuItem(idx);
-    c.appendChild(card);
-    bindIsuEvents(card);
+    c.appendChild(div);
+    bindIsuEvents(div);
     renumberIsus();
     scheduleRender();
 });
 
-['reference_number', 'domination', 'conclusion'].forEach(function (id) {
+/* ============================================================
+   REKKOM ITEMS
+   ============================================================ */
+function renumberRekkoms() {
+    document.querySelectorAll('.rekkom-item').forEach(function (card, i) {
+        card.querySelector('.form-label').textContent = 'Butir ke-' + (i + 1);
+        var btn = card.querySelector('.btn-remove-item');
+        if (btn) btn.classList.toggle('d-none', document.querySelectorAll('.rekkom-item').length <= 1);
+    });
+}
+
+document.querySelectorAll('.rekkom-input').forEach(function (el) {
+    el.addEventListener('input', scheduleRender);
+});
+
+document.getElementById('btnTambahRekkom').addEventListener('click', function () {
+    var c = document.getElementById('rekkomContainer');
+    var div = document.createElement('div');
+    div.className = 'item-card rekkom-item';
+    div.innerHTML =
+        '<label class="form-label fw-semibold text-dark" style="font-size:.88rem;">Butir ke-' + (c.querySelectorAll('.rekkom-item').length + 1) + '</label>' +
+        '<textarea class="form-control rekkom-input" name="comunications[]" rows="4" placeholder="Isi rekomendasi komunikasi..."></textarea>' +
+        '<button type="button" class="btn btn-sm btn-outline-danger border-0 btn-remove-item"><i class="fa-solid fa-xmark fs-6"></i></button>';
+    c.appendChild(div);
+    div.querySelector('.rekkom-input').addEventListener('input', scheduleRender);
+    div.querySelector('.btn-remove-item').addEventListener('click', function () {
+        div.remove(); renumberRekkoms(); scheduleRender();
+    });
+    renumberRekkoms();
+    scheduleRender();
+});
+
+document.querySelectorAll('.rekkom-item .btn-remove-item').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        btn.closest('.rekkom-item').remove(); renumberRekkoms(); scheduleRender();
+    });
+});
+
+/* ============================================================
+   BIND FIELD UTAMA
+   ============================================================ */
+var fieldIds = ['reference_number', 'domination', 'conclusion'];
+fieldIds.forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener('input', scheduleRender);
 });
 
-var modalEl    = document.getElementById('modalSimpan');
-var bsModal    = new bootstrap.Modal(modalEl);
-var formAction = document.getElementById('formAction');
-var form       = document.getElementById('formRekomendasi');
-var indexUrl   = "{{ route('documents.index') }}";
+/* ============================================================
+   MODAL & AJAX SUBMIT
+   ============================================================ */
+var modalEl  = document.getElementById('modalSimpan');
+var bsModal  = new bootstrap.Modal(modalEl);
+var form     = document.getElementById('formRekomendasi');
+var indexUrl = "{{ route('documents.index') }}";
 
 document.getElementById('btnOpenModal').addEventListener('click', function () {
     bsModal.show();
 });
 
 function submitViaAjax(action) {
-    formAction.value = action;
+    document.getElementById('formAction').value = action;
     bsModal.hide();
 
     var formData = new FormData(form);
-
-    /* Set loading state */
     var btnSimpan = document.getElementById('btnSimpanSaja');
     var btnCetak  = document.getElementById('btnCetakSurat');
+    var btnOpen   = document.getElementById('btnOpenModal');
     btnSimpan.disabled = true;
     btnCetak.disabled  = true;
-    document.getElementById('btnOpenModal').disabled = true;
+    btnOpen.disabled   = true;
 
     fetch(form.action, {
         method: 'POST',
@@ -875,184 +852,101 @@ function submitViaAjax(action) {
     .then(function (res) { return res.json(); })
     .then(function (data) {
         if (!data.success) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal',
-                text: data.message || 'Terjadi kesalahan, silakan coba lagi.',
-            });
+            var msg = data.message || 'Terjadi kesalahan.';
+            if (data.errors) msg = Object.values(data.errors).flat().join('\n');
+            Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
             btnSimpan.disabled = false;
             btnCetak.disabled  = false;
-            document.getElementById('btnOpenModal').disabled = false;
+            btnOpen.disabled   = false;
             return;
         }
-
-        /* Tandai form sudah tersimpan agar guard beforeunload tidak aktif */
-        if (typeof formSubmittingRef !== 'undefined') formSubmittingRef.value = true;
         window.__formSubmitting = true;
-
         Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: data.message,
-            timer: 1800,
-            timerProgressBar: true,
-            showConfirmButton: false,
+            icon: 'success', title: 'Berhasil!', text: data.message,
+            timer: 1800, timerProgressBar: true, showConfirmButton: false,
         }).then(function () {
-            if (action === 'print' && data.download_url) {
-                /* Buka download di tab baru agar browser langsung download PDF */
-                window.open(data.download_url, '_blank');
-            }
+            if (action === 'print' && data.download_url) window.open(data.download_url, '_blank');
             window.location.href = indexUrl;
         });
     })
     .catch(function () {
-        Swal.fire({
-            icon: 'error',
-            title: 'Gagal',
-            text: 'Terjadi kesalahan jaringan, silakan coba lagi.',
-        });
+        Swal.fire({ icon: 'error', title: 'Gagal', text: 'Terjadi kesalahan jaringan.' });
         btnSimpan.disabled = false;
         btnCetak.disabled  = false;
-        document.getElementById('btnOpenModal').disabled = false;
+        btnOpen.disabled   = false;
     });
 }
 
-document.getElementById('btnSimpanSaja').addEventListener('click', function () {
-    submitViaAjax('save');
-});
+document.getElementById('btnSimpanSaja').addEventListener('click', function () { submitViaAjax('save'); });
+document.getElementById('btnCetakSurat').addEventListener('click', function () { submitViaAjax('print'); });
 
-document.getElementById('btnCetakSurat').addEventListener('click', function () {
-    submitViaAjax('print');
-});
+/* ============================================================
+   RENDER AWAL & RESIZE
+   ============================================================ */
 if (document.readyState === 'complete') {
     renderPages();
 } else {
     window.addEventListener('load', renderPages);
 }
-
-/*
- * Mode edit: field sudah di-populate oleh PHP (server-side render).
- * Yang perlu dilakukan JS di sini adalah:
- * 1. Bind events ke semua item yang di-render PHP (dear, rekkom, isu).
- * 2. Trigger renderPages() agar preview langsung terisi dari nilai form yang sudah ada.
- */
-@if($isEdit)
-/* Bind events ke dear items yang di-render server */
-document.querySelectorAll('.dear-item').forEach(bindDearItem);
-renumberDears();
-
-/* Bind events ke rekkom items yang di-render server */
-document.querySelectorAll('.rekkom-item').forEach(bindRekkomItem);
-renumberRekkom();
-
-/* Bind events ke isu items yang di-render server */
-document.querySelectorAll('.isu-item').forEach(bindIsuEvents);
-renumberIsus();
-@endif
-
-window.addEventListener('resize', function () {
-    clearTimeout(renderTimer);
-    renderTimer = setTimeout(renderPages, 300);
-});
-
-})();
-(
-    function () {
-    var sidebarToggle = document.getElementById('sidebarToggle');
-    var sidebar       = document.getElementById('sidebar');
-    if (!sidebarToggle || !sidebar) return;
-
-    function syncActionBar() {
-        var isCollapsed = sidebar.classList.contains('collapsed');
-        document.documentElement.style.setProperty('--sidebar-w', isCollapsed ? '0px' : '260px');
-    }
-
-    sidebarToggle.addEventListener('click', function () {
-        setTimeout(syncActionBar, 0);
-    });
-})();
+window.addEventListener('resize', function () { clearTimeout(renderTimer); renderTimer = setTimeout(renderPages, 300); });
 
 /* ============================================================
-   GUARD: cegah kehilangan data saat form belum tersimpan
-   Aktif di mode buat baru maupun edit, selama ada perubahan
-   yang belum disimpan.
+   GUARD: cegah kehilangan data
    ============================================================ */
 (function () {
     var formSubmitting = false;
 
-    /* Snapshot nilai awal semua field saat halaman pertama kali dimuat */
     function getFormSnapshot() {
         var data = [];
-        document.getElementById('formRekomendasi')
-            .querySelectorAll('input, textarea, select')
-            .forEach(function (el) {
-                if (el.type === 'hidden') return;
-                data.push(el.value);
-            });
+        form.querySelectorAll('input, textarea, select').forEach(function (el) {
+            if (el.type === 'hidden') return;
+            data.push(el.value);
+        });
         return data.join('||');
     }
 
     var snapshotAwal = '';
-    /* Ambil snapshot setelah DOM siap dan renderPages sudah selesai */
     window.addEventListener('load', function () {
-        setTimeout(function () {
-            snapshotAwal = getFormSnapshot();
-        }, 500);
+        setTimeout(function () { snapshotAwal = getFormSnapshot(); }, 500);
     });
 
     function formDirty() {
         return snapshotAwal !== '' && getFormSnapshot() !== snapshotAwal;
     }
 
-    /* Tandai sedang submit supaya beforeunload tidak terpicu */
-    document.getElementById('formRekomendasi').addEventListener('submit', function () {
-        formSubmitting = true;
-    });
+    form.addEventListener('submit', function () { formSubmitting = true; });
 
-    /* 1. Refresh / tutup tab / navigasi browser: dialog bawaan browser */
     window.addEventListener('beforeunload', function (e) {
         if (formDirty() && !formSubmitting && !window.__formSubmitting) {
-            e.preventDefault();
-            e.returnValue = '';
+            e.preventDefault(); e.returnValue = '';
         }
     });
 
-    /* 2. Tombol "Kembali": SweetAlert2 / Fallback Confirm */
     var backLink = document.querySelector('.back-link');
     if (backLink) {
         backLink.addEventListener('click', function (e) {
-            if (!formDirty()) return; /* Jika belum ada perubahan, langsung berpindah halaman */
-
+            if (!formDirty()) return;
             e.preventDefault();
             var tujuan = backLink.getAttribute('href');
-
-            /* Cek apakah library SweetAlert2 tersedia */
             if (typeof Swal !== 'undefined') {
                 Swal.fire({
                     title: 'Tinggalkan halaman?',
                     html: 'Data yang sudah diinput <strong>akan hilang</strong> karena belum disimpan.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc2626',
-                    cancelButtonColor: '#64748b',
-                    confirmButtonText: 'Ya, Tinggalkan',
-                    cancelButtonText: 'Tetap di Sini',
-                    reverseButtons: true,
+                    icon: 'warning', showCancelButton: true,
+                    confirmButtonColor: '#dc2626', cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, Tinggalkan', cancelButtonText: 'Tetap di Sini', reverseButtons: true,
                 }).then(function (result) {
-                    if (result.isConfirmed) {
-                        formSubmitting = true; /* Matikan guard sebelum navigasi */
-                        window.location.href = tujuan;
-                    }
+                    if (result.isConfirmed) { window.__formSubmitting = true; window.location.href = tujuan; }
                 });
             } else {
-                /* Fallback menggunakan konfirmasi bawaan browser jika SweetAlert2 belum di-import */
-                if (confirm('Data yang sudah diinput akan hilang karena belum disimpan. Yakin ingin meninggalkan halaman?')) {
-                    formSubmitting = true;
-                    window.location.href = tujuan;
+                if (confirm('Data belum disimpan. Yakin meninggalkan halaman?')) {
+                    window.__formSubmitting = true; window.location.href = tujuan;
                 }
             }
         });
     }
+})();
+
 })();
 </script>
 @endpush

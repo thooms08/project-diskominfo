@@ -89,7 +89,7 @@
     }
 
     /* ── M3 Action Bar ── */
-    :root { --sidebar-w: 256px; }
+    :root { --sidebar-w: 0px; }
     .action-bar-container {
         position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
         background-color: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
@@ -338,7 +338,7 @@
 'use strict';
 
 /* ============================================================
-   PREVIEW
+   DIMENSI KERTAS
    ============================================================ */
 var SHEET_H   = 791;
 var PAD_TOP   = 13;
@@ -349,15 +349,17 @@ function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* ============================================================
+   UPDATE MEASURE
+   ============================================================ */
 function updateMeasure() {
     var tbody = document.getElementById('prevKoranTable');
     if (!tbody) return;
     tbody.innerHTML = '';
 
     document.querySelectorAll('.baris-item').forEach(function (card, i) {
-        var media    = (card.querySelector('.baris-media')?.value  || '').trim();
-        var news     = (card.querySelector('.baris-news')?.value   || '').trim();
-        /* Kumpulkan semua preview gambar dalam baris ini */
+        var media = (card.querySelector('.baris-media')?.value || '').trim();
+        var news  = (card.querySelector('.baris-news')?.value  || '').trim();
         var allPreviews = Array.from(card.querySelectorAll('.img-preview-wrap.show img'))
             .map(function (img) { return img.src; })
             .filter(function (src) { return src && !src.endsWith('/'); });
@@ -378,15 +380,20 @@ function updateMeasure() {
     });
 }
 
+/* ============================================================
+   PAGINASI KERTAS
+   ============================================================ */
 function getPageOffsets() {
     var measure = document.getElementById('paperMeasure');
     if (!measure) return [0];
     var totalH = measure.scrollHeight;
     if (totalH <= CONTENT_H) return [0];
-    var selectors   = 'tr, p, .tbl-title, .tbl-subtitle';
-    var breakElems  = measure.querySelectorAll(selectors);
+
+    var selectors  = 'tr, p, .tbl-title, .tbl-subtitle';
+    var breakElems = measure.querySelectorAll(selectors);
     var measureRect = measure.getBoundingClientRect();
     var offsets = [0], currentY = 0;
+
     while (currentY + CONTENT_H < totalH - 5) {
         var targetY = currentY + CONTENT_H, breakY = targetY;
         for (var i = 0; i < breakElems.length; i++) {
@@ -399,37 +406,47 @@ function getPageOffsets() {
             }
         }
         if (breakY <= currentY) breakY = targetY;
-        offsets.push(breakY); currentY = breakY;
+        offsets.push(breakY);
+        currentY = breakY;
     }
     return offsets;
 }
 
+/* ============================================================
+   RENDER HALAMAN KERTAS
+   ============================================================ */
 function renderPages() {
     updateMeasure();
     var measure   = document.getElementById('paperMeasure');
     var container = document.getElementById('previewPages');
     if (!measure || !container) return;
     void measure.offsetHeight;
+
     var offsets  = getPageOffsets();
     var numPages = offsets.length;
     container.innerHTML = '';
+
     for (var p = 0; p < numPages; p++) {
         var label = document.createElement('div');
         label.className   = 'preview-page-label';
         label.textContent = 'Halaman ' + (p + 1) + ' dari ' + numPages;
         container.appendChild(label);
-        var sheet    = document.createElement('div');
-        sheet.className = 'preview-sheet';
+
+        var sheet = document.createElement('div');
+        sheet.className   = 'preview-sheet';
         sheet.style.height = SHEET_H + 'px';
+
         var viewport = document.createElement('div');
         viewport.className = 'preview-sheet-viewport';
         var pageH = (p < numPages - 1) ? (offsets[p+1] - offsets[p]) : CONTENT_H;
         viewport.style.height = pageH + 'px';
+
         var inner = measure.cloneNode(true);
         inner.removeAttribute('id');
         inner.querySelectorAll('[id]').forEach(function(e){ e.removeAttribute('id'); });
         inner.className = 'preview-sheet-content';
         inner.style.cssText = 'position:absolute;top:' + (-offsets[p]) + 'px;left:0;width:100%;pointer-events:none;';
+
         viewport.appendChild(inner);
         sheet.appendChild(viewport);
         container.appendChild(sheet);
@@ -437,7 +454,10 @@ function renderPages() {
 }
 
 var renderTimer;
-function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(renderPages, 150); }
+function scheduleRender() {
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(renderPages, 150);
+}
 
 /* ============================================================
    BARIS ITEMS
@@ -451,7 +471,7 @@ function renumberBaris() {
         card.querySelectorAll('.baris-image').forEach(function (inp) {
             inp.name = 'rows[' + i + '][images][]';
         });
-        card.querySelector('.baris-news').name  = 'rows[' + i + '][news]';
+        card.querySelector('.baris-news').name = 'rows[' + i + '][news]';
     });
 }
 
@@ -483,8 +503,8 @@ function bindImageItem(imageItem, card) {
 
     if (btnRemove) {
         btnRemove.addEventListener('click', function () {
-            var container = card.querySelector('.images-container');
-            var allItems  = container.querySelectorAll('.image-item');
+            var cont     = card.querySelector('.images-container');
+            var allItems = cont.querySelectorAll('.image-item');
             if (allItems.length > 1) {
                 imageItem.remove();
             } else {
@@ -591,7 +611,7 @@ function submitViaAjax(action) {
     document.getElementById('formAction').value = action;
     bsModal.hide();
 
-    var formData = new FormData(form);
+    var formData  = new FormData(form);
     var btnSimpan = document.getElementById('btnSimpanSaja');
     var btnCetak  = document.getElementById('btnCetakSurat');
     var btnOpen   = document.getElementById('btnOpenModal');
@@ -629,23 +649,17 @@ function submitViaAjax(action) {
 document.getElementById('btnSimpanSaja').addEventListener('click', function () { submitViaAjax('save'); });
 document.getElementById('btnCetakSurat').addEventListener('click', function () { submitViaAjax('print'); });
 
+/* ============================================================
+   RENDER AWAL & RESIZE
+   ============================================================ */
 if (document.readyState === 'complete') { renderPages(); }
 else { window.addEventListener('load', renderPages); }
 
-/* Sidebar sync */
-(function () {
-    var sidebarToggle = document.getElementById('sidebarToggle');
-    var sidebar       = document.getElementById('sidebar');
-    if (!sidebarToggle || !sidebar) return;
-    sidebarToggle.addEventListener('click', function () {
-        setTimeout(function () {
-            var isCollapsed = sidebar.classList.contains('collapsed');
-            document.documentElement.style.setProperty('--sidebar-w', isCollapsed ? '0px' : '260px');
-        }, 0);
-    });
-})();
+window.addEventListener('resize', function () { clearTimeout(renderTimer); renderTimer = setTimeout(renderPages, 300); });
 
-/* Guard beforeunload */
+/* ============================================================
+   GUARD: cegah kehilangan data
+   ============================================================ */
 (function () {
     var formSubmitting = false;
     function getFormSnapshot() {
@@ -685,8 +699,6 @@ else { window.addEventListener('load', renderPages); }
         });
     }
 })();
-
-window.addEventListener('resize', function () { clearTimeout(renderTimer); renderTimer = setTimeout(renderPages, 300); });
 
 })();
 </script>

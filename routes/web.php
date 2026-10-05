@@ -8,6 +8,7 @@ use App\Http\Controllers\DRecomendationController;
 use App\Http\Controllers\DSocmedController;
 use App\Http\Controllers\DNewspaperController;
 use App\Http\Controllers\TrackController;
+use App\Http\Controllers\ProfileController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -82,5 +83,13 @@ Route::middleware('auth')->group(function () {
     Route::prefix('track')->name('track.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
         Route::get('/',     [TrackController::class, 'index'])->name('index');
         Route::get('/list', [TrackController::class, 'list'])->name('list');
+    });
+
+    // ============================================================
+    // Profil Admin (admin only)
+    // ============================================================
+    Route::prefix('profile')->name('profile.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
+        Route::get('/',  [ProfileController::class, 'show'])->name('show');
+        Route::put('/',  [ProfileController::class, 'update'])->name('update');
     });
 });

@@ -1,5 +1,18 @@
 @import 'tailwindcss';
 
+@import './dashboard/index.css';
+@import './dashboard/profile.css';
+@import './dashboard/document/index.css';
+@import './dashboard/document/action/rekomendasi.css';
+@import './dashboard/document/action/medsos.css';
+@import './dashboard/document/action/koran.css';
+@import './dashboard/document/partials/history-list.css';
+@import './dashboard/layouts/app.css';
+@import './dashboard/staff/index.css';
+@import './dashboard/staff/partials/staff-table.css';
+@import './dashboard/track/index.css';
+@import './dashboard/track/partials/list.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
