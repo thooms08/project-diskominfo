@@ -1,30 +1,33 @@
 (function () {
 
+    // Guard: hanya jalan di halaman document index
+    if (!document.querySelector('.history-row, #searchInput')) return;
+
     /* ---- Flash: simpan berhasil ---- */
-    @if(session('success'))
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil Disimpan',
-        text: '{{ session('success') }}',
-        confirmButtonColor: '#2563eb',
-        confirmButtonText: 'Oke',
-        timer: 4000,
-        timerProgressBar: true,
-    });
-    @endif
+    if (window.__SIPENDO_DOC_FLASH_SUCCESS__) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Disimpan',
+            text: window.__SIPENDO_DOC_FLASH_SUCCESS__,
+            confirmButtonColor: '#2563eb',
+            confirmButtonText: 'Oke',
+            timer: 4000,
+            timerProgressBar: true,
+        });
+    }
 
     /* ---- Flash: hapus berhasil ---- */
-    @if(session('success_delete'))
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil Dihapus',
-        text: '{{ session('success_delete') }}',
-        confirmButtonColor: '#2563eb',
-        confirmButtonText: 'Oke',
-        timer: 3000,
-        timerProgressBar: true,
-    });
-    @endif
+    if (window.__SIPENDO_DOC_FLASH_DELETE__) {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Dihapus',
+            text: window.__SIPENDO_DOC_FLASH_DELETE__,
+            confirmButtonColor: '#2563eb',
+            confirmButtonText: 'Oke',
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    }
 
     /* ---- Animasi baris slide dari kanan (setelah flash, delay sedikit) ---- */
     function animateRows() {
@@ -35,12 +38,12 @@
         });
     }
 
-    @if(session('success') || session('success_delete'))
-    /* Beri waktu SweetAlert muncul dulu, baru animasi baris */
-    setTimeout(animateRows, 400);
-    @else
-    animateRows();
-    @endif
+    if (window.__SIPENDO_DOC_FLASH_SUCCESS__ || window.__SIPENDO_DOC_FLASH_DELETE__) {
+        /* Beri waktu SweetAlert muncul dulu, baru animasi baris */
+        setTimeout(animateRows, 400);
+    } else {
+        animateRows();
+    }
 
     /* ---- Pencarian live di tabel ---- */
     var searchInput = document.getElementById('searchInput');

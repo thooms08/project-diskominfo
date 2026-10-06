@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     // URL Tujuan setelah loading selesai
-    const redirectUrl = "{{ route('login') }}";
+    const redirectUrl = window.__SIPENDO_INDEX_URL__ || "/";
 
     // Total waktu loading: 10.000 milidetik = 10 Detik
     const duration = 5000;

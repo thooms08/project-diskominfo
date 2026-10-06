@@ -8,7 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    @vite['resource/css/index.css', 'resource/js/index.js']
+    <script>window.__SIPENDO_INDEX_URL__ = "{{ route('login') }}";</script>
+    @vite(['resources/css/index.css', 'resources/js/index.js'])
 </head>
 <body>
 

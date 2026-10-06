@@ -6,14 +6,18 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css',
-                    'resource/css/index.css',
-                    'resource/css/auth/login.css',
-                    'resources/js/app.js',
-                    'resource/js/index.js',
-                    'resource/js/loading.js',
-                    'resource/js/auth/login.js'
-                ],
+            input: [
+                'resources/css/app.css',
+                'resources/css/index.css',
+                'resources/css/auth/login.css',
+                'resources/css/dashboard/document/generate/pdf-all.css',
+                'resources/css/dashboard/document/generate/pdf-koran.css',
+                'resources/css/dashboard/document/generate/pdf-medsos.css',
+                'resources/css/dashboard/document/generate/pdf-rekomendasi.css',
+                'resources/js/app.js',
+                'resources/js/index.js',
+                'resources/js/auth/login.js',
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {

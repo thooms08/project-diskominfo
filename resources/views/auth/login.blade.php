@@ -12,7 +12,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    @vite['resource/css/auth/login.css', 'resource/js/auth/login.js']
+    <script>window.__SIPENDO_LOGIN_ERROR__ = @json(session('error'));</script>
+    @vite(['resources/css/auth/login.css', 'resources/js/auth/login.js'])
 </head>
 <body>
 

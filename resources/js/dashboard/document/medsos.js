@@ -1,6 +1,9 @@
 (function () {
     "use strict";
 
+    // Guard: hanya jalan di halaman medsos
+    if (!document.getElementById("formMedsos")) return;
+
     /* ============================================================
    PREVIEW — dimensi sama dengan p-rekomendasi
    ============================================================ */
@@ -428,7 +431,7 @@
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formMedsos");
-    var indexUrl = "{{ route('documents.index') }}";
+    var indexUrl = window.__SIPENDO_INDEX_URL__ || "/";
 
     document
         .getElementById("btnOpenModal")

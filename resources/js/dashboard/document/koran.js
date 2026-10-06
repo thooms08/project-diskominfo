@@ -1,6 +1,9 @@
 (function () {
     "use strict";
 
+    // Guard: hanya jalan di halaman koran
+    if (!document.getElementById("formKoran")) return;
+
     /* ============================================================
    DIMENSI KERTAS
    ============================================================ */
@@ -340,7 +343,7 @@
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formKoran");
-    var indexUrl = "{{ route('documents.index') }}";
+    var indexUrl = window.__SIPENDO_INDEX_URL__ || "/";
 
     document
         .getElementById("btnOpenModal")

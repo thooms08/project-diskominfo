@@ -303,5 +303,6 @@
 @endsection
 
 @push('scripts')
+<script>window.__SIPENDO_INDEX_URL__ = "{{ route('documents.index') }}";</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endpush

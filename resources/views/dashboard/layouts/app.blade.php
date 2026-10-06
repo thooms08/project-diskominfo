@@ -15,7 +15,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-    @vite['resource/css/app.css', 'resource/js/app.js']
+    {{-- CSS dari Vite di head, JS dipindah ke bawah body agar Bootstrap & Swal sudah tersedia --}}
+    @vite(['resources/css/app.css'])
 
     @stack('styles')
 </head>
@@ -157,6 +158,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{{-- JS dari Vite setelah Bootstrap & SweetAlert2 agar semua library tersedia --}}
+@vite(['resources/js/app.js'])
 
 @stack('scripts')
 </body>

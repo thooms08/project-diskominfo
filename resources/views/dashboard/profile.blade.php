@@ -131,3 +131,16 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+window.__SIPENDO_PROFILE__ = {
+    urlUpdate:        "{{ route('profile.update') }}",
+    urlCheckUsername: "{{ route('staff.checkUsername') }}",
+    urlCheckEmail:    "{{ route('staff.checkEmail') }}",
+    userId:           "{{ $user->id }}",
+    username:         @json($user->username),
+    email:            @json($user->email)
+};
+</script>
+@endpush

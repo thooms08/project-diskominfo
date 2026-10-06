@@ -1,12 +1,15 @@
 (function () {
     'use strict';
 
+    // Guard: hanya jalan di halaman profile
+    if (!window.__SIPENDO_PROFILE__ || !document.getElementById('formProfile')) return;
+
     /* ── URL helpers ── */
-    const urlUpdate        = "{{ route('profile.update') }}";
-    const urlCheckUsername = "{{ route('staff.checkUsername') }}";
-    const urlCheckEmail    = "{{ route('staff.checkEmail') }}";
+    const urlUpdate        = window.__SIPENDO_PROFILE__.urlUpdate;
+    const urlCheckUsername = window.__SIPENDO_PROFILE__.urlCheckUsername;
+    const urlCheckEmail    = window.__SIPENDO_PROFILE__.urlCheckEmail;
     const csrfToken        = document.querySelector('meta[name="csrf-token"]').content;
-    const currentUserId    = "{{ $user->id }}";
+    const currentUserId    = window.__SIPENDO_PROFILE__.userId;
 
     /* ── Elemen ── */
     const form             = document.getElementById('formProfile');
@@ -84,7 +87,7 @@
         }
 
         // Jika sama dengan nilai awal, langsung ok tanpa polling
-        if (val === "{{ $user->username }}") {
+        if (val === window.__SIPENDO_PROFILE__.username) {
             setFieldFeedback(this, feedbackEl, 'ok', 'Username tersedia.');
             statusUsername = true;
             return;
@@ -131,7 +134,7 @@
             return;
         }
 
-        if (val === "{{ $user->email }}") {
+        if (val === window.__SIPENDO_PROFILE__.email) {
             setFieldFeedback(this, feedbackEl, 'ok', 'Email tersedia.');
             statusEmail = true;
             return;

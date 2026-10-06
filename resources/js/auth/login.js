@@ -1,4 +1,3 @@
-  
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('password');
     const eyeIcon = document.getElementById('eyeIcon');
@@ -17,13 +16,12 @@
         }
     });
 
-    
-    @if(session('error'))
+    if (window.__SIPENDO_LOGIN_ERROR__) {
         Swal.fire({
             icon: 'error',
             title: 'Gagal Login!',
-            text: '{{ session('error') }}',
+            text: window.__SIPENDO_LOGIN_ERROR__,
             confirmButtonColor: '#1A6EE8',
             confirmButtonText: 'Coba Lagi'
         });
-    @endif
+    }

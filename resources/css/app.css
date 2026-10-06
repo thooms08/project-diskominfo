@@ -3,13 +3,15 @@
 @import './dashboard/index.css';
 @import './dashboard/profile.css';
 @import './dashboard/document/index.css';
+@import './dashboard/document/partials/history-list.css';
 @import './dashboard/document/action/rekomendasi.css';
 @import './dashboard/document/action/medsos.css';
 @import './dashboard/document/action/koran.css';
-@import './dashboard/document/partials/history-list.css';
+@import './dashboard/document/action/preview/p-koran.css';
+@import './dashboard/document/action/preview/p-medsos.css';
+@import './dashboard/document/action/preview/p-rekomendasi.css';
 @import './dashboard/layouts/app.css';
 @import './dashboard/staff/index.css';
-@import './dashboard/staff/partials/staff-table.css';
 @import './dashboard/track/index.css';
 @import './dashboard/track/partials/list.css';
 

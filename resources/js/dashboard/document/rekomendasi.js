@@ -1,6 +1,9 @@
 (function () {
     "use strict";
 
+    // Guard: hanya jalan di halaman rekomendasi
+    if (!document.getElementById("formRekomendasi")) return;
+
     /* ============================================================
    DIMENSI KERTAS A4 (sama dengan medsos)
    ============================================================ */
@@ -567,7 +570,7 @@
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formRekomendasi");
-    var indexUrl = "{{ route('documents.index') }}";
+    var indexUrl = window.__SIPENDO_INDEX_URL__ || "/";
 
     document
         .getElementById("btnOpenModal")
