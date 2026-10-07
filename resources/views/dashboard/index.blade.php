@@ -2,17 +2,13 @@
 
 @section('title', 'Beranda')
 
-
 @section('content')
 <div class="row justify-content-center">
     <div class="col-12 col-xl-10">
-
-        {{-- ── Welcome Card ── --}}
         <div class="welcome-card mb-4">
             <div class="welcome-icon-wrap">
                 <i class="fa-solid fa-building-columns"></i>
             </div>
-
             @if(Auth::user()->role === 'admin')
                 <h2 class="welcome-title">Selamat Datang, Admin!</h2>
                 <p class="welcome-body">
@@ -24,9 +20,7 @@
                     Silakan lanjutkan tugas pelayanan publik Anda hari ini. Pastikan seluruh dokumen yang dibuat sesuai dengan Standar Operasional Prosedur (SOP).
                 </p>
             @endif
-
             <div class="welcome-divider"></div>
-
             <div class="welcome-meta">
                 <div class="welcome-meta-item">
                     <i class="fa-regular fa-clock"></i>
@@ -38,8 +32,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- ── Stat Cards — hanya tampil untuk admin ── --}}
         @if(Auth::user()->role === 'admin')
         <div class="row g-3">
             <div class="col-12 col-md-4">
@@ -71,7 +63,6 @@
             </div>
         </div>
         @endif
-
     </div>
 </div>
 @endsection

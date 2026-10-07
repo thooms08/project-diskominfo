@@ -1,6 +1,3 @@
-{{-- ============================================================
-     KANAN: PRATINJAU
-     ============================================================ --}}
 <div class="split-preview">
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white border-bottom py-2 d-flex align-items-center justify-content-between">
@@ -16,20 +13,12 @@
         </div>
     </div>
 </div>
-
-{{-- ============================================================
-     KONTEN LAMPIRAN — tersembunyi, diukur & di-clone oleh JS
-     ============================================================ --}}
 <div id="paperMeasure">
-
-    {{-- Judul (2 baris + tanggal, tanpa kop surat) --}}
     <div class="tbl-title">TABEL PEMBERITAAN REKOMENDASI KOMUNIKASI</div>
     <div class="tbl-title">PADA MEDIA CETAK LOKAL KARAWANG</div>
     <div class="tbl-subtitle">
         <span id="prevTanggal">{{ mb_strtoupper(\Carbon\Carbon::now()->translatedFormat('l, d F Y')) }}</span>
     </div>
-
-    {{-- Tabel Data --}}
     <table class="tbl-koran">
         <tbody>
             <tr>
@@ -48,5 +37,4 @@
             </tbody>
         </tbody>
     </table>
-
 </div>

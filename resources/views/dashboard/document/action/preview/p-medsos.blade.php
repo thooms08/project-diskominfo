@@ -1,7 +1,4 @@
 
-{{-- ============================================================
-     KANAN: PRATINJAU
-     ============================================================ --}}
 <div class="split-preview">
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white border-bottom py-2 d-flex align-items-center justify-content-between">
@@ -17,22 +14,13 @@
         </div>
     </div>
 </div>
-
-{{-- ============================================================
-     KONTEN LAMPIRAN — tersembunyi, diukur & di-clone oleh JS
-     ============================================================ --}}
 <div id="paperMeasure">
-
-    {{-- Judul (tanpa kop surat) --}}
     <div class="tbl-title">TABEL ASPIRASI MASYARAKAT DAN TRENDING TOPIK PADA MEDIA SOSIAL</div>
     <div class="tbl-subtitle">
         <span id="prevTanggal">{{ mb_strtoupper(\Carbon\Carbon::now()->translatedFormat('l, d F Y')) }}</span>
     </div>
-
-    {{-- Tabel Data --}}
     <table class="tbl-medsos">
         <tbody>
-            {{-- Header baris (tidak pakai thead agar tidak repeat di halaman baru) --}}
             <tr>
                 <th style="width:20px;">No.</th>
                 <th style="width:15%;">Akun Medsos</th>
@@ -40,7 +28,6 @@
                 <th>Isi Berita</th>
                 <th style="width:20%;">Instansi</th>
             </tr>
-            {{-- Data rows diisi JS --}}
             <tbody id="prevMedsosTable">
                 <tr>
                     <td class="col-no">1</td>
@@ -52,5 +39,4 @@
             </tbody>
         </tbody>
     </table>
-
 </div>

@@ -7,15 +7,13 @@
 <style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-koran.css')) !!}</style>
 </head>
 <body>
-
-    {{-- ===== JUDUL (tanpa kop surat) ===== --}}
+    <!-- Judul -->
     <div class="tbl-title">TABEL PEMBERITAAN REKOMENDASI KOMUNIKASI</div>
     <div class="tbl-title">PADA MEDIA CETAK LOKAL KARAWANG</div>
     <div class="tbl-subtitle">
         {{ mb_strtoupper($newspaper->created_at->translatedFormat('l, d F Y')) }}
     </div>
-
-    {{-- ===== TABEL DATA ===== --}}
+    <!-- Tabel -->
     <table class="tbl-koran">
         <tbody>
             {{-- Header — tidak pakai thead agar tidak repeat di halaman baru --}}

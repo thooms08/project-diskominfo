@@ -7,14 +7,12 @@
 <style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-medsos.css')) !!}</style>
 </head>
 <body>
-
-    {{-- ===== JUDUL (tanpa kop surat) ===== --}}
+    <!-- Judul -->
     <div class="tbl-title">TABEL ASPIRASI MASYARAKAT DAN TRENDING TOPIK PADA MEDIA SOSIAL</div>
         <div class="tbl-subtitle">
             {{ mb_strtoupper($socmed->created_at->translatedFormat('l, d F Y')) }}
         </div>
-
-    {{-- ===== TABEL DATA ===== --}}
+    <!-- Tabel -->
     <table class="tbl-medsos">
         <tbody>
             {{-- Header (tidak pakai thead agar tidak repeat di halaman berikutnya) --}}
@@ -50,6 +48,5 @@
             @endforeach
         </tbody>
     </table>
-
 </body>
 </html>

@@ -29,16 +29,15 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // ============================================================
+    
     // Penerbitan Dokumen
-    // ============================================================
     Route::prefix('documents')->name('documents.')->group(function () {
 
-        // --- Halaman utama & download gabungan ---
+        // Halaman utama
         Route::get('/',                        [DocumentController::class, 'index'])->name('index');
         Route::get('/download-all/{bundle}',   [DocumentController::class, 'downloadPdfAll'])->name('download-all');
 
-        // --- Surat Rekomendasi ---
+        // Surat Rekomendasi
         Route::get('/recommendation',                          [DRecomendationController::class, 'create'])->name('recommendation');
         Route::post('/recommendation',                         [DRecomendationController::class, 'store'])->name('recommendation.store');
         Route::get('/recommendation/{recomendation}/edit',     [DRecomendationController::class, 'edit'])->name('recommendation.edit');
@@ -46,7 +45,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/recommendation/{recomendation}/download-pdf', [DRecomendationController::class, 'downloadPdf'])->name('recommendation.download-pdf');
         Route::delete('/recommendation/{recomendation}',       [DRecomendationController::class, 'destroy'])->name('recommendation.destroy');
 
-        // --- Lampiran Media Sosial ---
+        // Lampiran Media Sosial
         Route::get('/social-media',                        [DSocmedController::class, 'create'])->name('social-media');
         Route::post('/social-media',                       [DSocmedController::class, 'store'])->name('social-media.store');
         Route::get('/social-media/{socmed}/edit',          [DSocmedController::class, 'edit'])->name('social-media.edit');
@@ -54,7 +53,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/social-media/{socmed}/download-pdf',  [DSocmedController::class, 'downloadPdf'])->name('social-media.download-pdf');
         Route::delete('/social-media/{socmed}',            [DSocmedController::class, 'destroy'])->name('social-media.destroy');
 
-        // --- Lampiran Koran ---
+        // Lampiran Koran
         Route::get('/newspaper',                           [DNewspaperController::class, 'create'])->name('newspaper');
         Route::post('/newspaper',                          [DNewspaperController::class, 'store'])->name('newspaper.store');
         Route::get('/newspaper/{newspaper}/edit',          [DNewspaperController::class, 'edit'])->name('newspaper.edit');
@@ -63,9 +62,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/newspaper/{newspaper}',            [DNewspaperController::class, 'destroy'])->name('newspaper.destroy');
     });
 
-    // ============================================================
     // Manajemen Akun Staff
-    // ============================================================
     Route::prefix('staff')->name('staff.')->group(function () {
         Route::get('/',               [StaffAccountController::class, 'index'])->name('index');
         Route::get('/search',         [StaffAccountController::class, 'search'])->name('search');
@@ -77,17 +74,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{user}',      [StaffAccountController::class, 'destroy'])->name('destroy');
     });
 
-    // ============================================================
     // Track / Riwayat Aktivitas (admin only)
-    // ============================================================
     Route::prefix('track')->name('track.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
         Route::get('/',     [TrackController::class, 'index'])->name('index');
         Route::get('/list', [TrackController::class, 'list'])->name('list');
     });
 
-    // ============================================================
     // Profil Admin (admin only)
-    // ============================================================
     Route::prefix('profile')->name('profile.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
         Route::get('/',  [ProfileController::class, 'show'])->name('show');
         Route::put('/',  [ProfileController::class, 'update'])->name('update');

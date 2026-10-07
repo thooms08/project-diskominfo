@@ -11,26 +11,18 @@
         </p>
     </div>
 </div>
-
-{{-- ===== FILTER CARD ===== --}}
 <div class="filter-card mb-4">
     <div class="row g-3 align-items-end">
-
-        {{-- Dari Tanggal --}}
         <div class="col-12 col-sm-6 col-lg-3">
             <div class="filter-label">Dari Tanggal</div>
             <input type="date" id="filterFrom" class="form-control"
                    value="{{ request('from') }}">
         </div>
-
-        {{-- Sampai Tanggal --}}
         <div class="col-12 col-sm-6 col-lg-3">
             <div class="filter-label">Sampai Tanggal</div>
             <input type="date" id="filterTo" class="form-control"
                    value="{{ request('to') }}">
         </div>
-
-        {{-- Jenis Dokumen --}}
         <div class="col-12 col-sm-6 col-lg-2">
             <div class="filter-label">Jenis Dokumen</div>
             <select id="filterType" class="form-select">
@@ -40,8 +32,6 @@
                 <option value="koran">Koran</option>
             </select>
         </div>
-
-        {{-- Jenis Aksi --}}
         <div class="col-12 col-sm-6 col-lg-2">
             <div class="filter-label">Aksi</div>
             <select id="filterAction" class="form-select">
@@ -51,8 +41,6 @@
                 <option value="delete">Menghapus</option>
             </select>
         </div>
-
-        {{-- Tombol --}}
         <div class="col-12 col-lg-2 d-flex gap-2">
             <button class="btn-filter-apply w-100" id="btnApply">
                 <i class="fa-solid fa-magnifying-glass me-1"></i> Filter
@@ -64,8 +52,6 @@
 
     </div>
 </div>
-
-{{-- ===== LIST WRAPPER ===== --}}
 <div class="track-wrapper">
     <div class="track-header">
         <span class="fw-semibold text-dark" style="font-size:0.95rem;">

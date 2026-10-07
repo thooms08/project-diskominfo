@@ -3,7 +3,6 @@
 @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 @endpush
-
 @section('content')
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
@@ -15,8 +14,6 @@
         <i class="fa-solid fa-plus"></i> <span>Penerbitan Dokumen</span>
     </button>
 </div>
-
-<!-- Statistik ringkas -->
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-lg-3">
         <div class="stat-card h-100 shadow-sm">
@@ -71,8 +68,6 @@
         </div>
     </div>
 </div>
-
-<!-- Tabel riwayat dokumen -->
 <div class="table-container shadow-sm mb-5">
     <div class="border-bottom d-flex align-items-center justify-content-between px-4 py-3 bg-white">
         <span class="fw-semibold text-dark">Riwayat Penerbitan</span>
@@ -100,8 +95,6 @@
         @endif
     </div>
 </div>
-
-<!-- Modal Pilih Jenis Dokumen -->
 <div class="modal fade" id="modalPilihDokumen" tabindex="-1" aria-labelledby="modalPilihDokumenLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow" style="border-radius: 16px; overflow: hidden;">
@@ -150,7 +143,6 @@
     </div>
 </div>
 @endsection
-
 @push('scripts')
 <script>
 window.__SIPENDO_DOC_FLASH_SUCCESS__ = @json(session('success'));

@@ -1,6 +1,4 @@
-
 @php $limit = 20; $rowNum = 0; @endphp
-
 <table class="table history-table mb-0">
     <thead>
         <tr>
@@ -13,15 +11,12 @@
     </thead>
     <tbody>
         @foreach($bundles as $index => $bundle)
-        {{-- Skip paket yang sama sekali kosong --}}
         @if(!$bundle->recomendation && !$bundle->socmed && !$bundle->newspaper)
             @continue
         @endif
         @php $bid = 'b-' . $bundle->id; $rowNum++; @endphp
         <tr class="history-row {{ $rowNum > $limit ? 'history-row-hidden' : '' }}" data-id="{{ $bundle->id }}">
             <td class="text-secondary">{{ $rowNum }}</td>
-
-            {{-- Badge dokumen yang ada di bundle ini --}}
             <td>
                 <div class="d-flex flex-wrap align-items-center">
                     @if($bundle->recomendation)
@@ -44,18 +39,14 @@
                     @endif
                 </div>
             </td>
-
-            {{-- No. Surat dari rekomendasi jika ada --}}
             <td>
                 <span class="{{ $bundle->recomendation ? 'fw-medium' : 'text-secondary' }}">
                     {{ $bundle->recomendation?->reference_number ?: '-' }}
                 </span>
             </td>
-
             <td class="text-secondary" style="font-size:0.85rem;">
                 {{ $bundle->created_at->format('d M Y, H:i') }}
             </td>
-
             <td>
                 <div class="d-flex gap-1">
                     <button type="button" class="btn-aksi btn-aksi-edit"
@@ -74,9 +65,7 @@
             </td>
         </tr>
 
-        {{-- ======================================================
-             MODAL EDIT — 3 pilihan: edit yg ada, buat yg belum ada
-             ====================================================== --}}
+       <!-- Modal Edit dan buat -->
         <div class="modal fade" id="modalEdit-{{ $bid }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
@@ -91,8 +80,6 @@
                             Pilih dokumen yang ingin diedit atau dibuat.
                         </p>
                         <div class="d-flex flex-column gap-3">
-
-                            {{-- Surat Rekomendasi --}}
                             @if($bundle->recomendation)
                                 <a href="{{ route('documents.recommendation.edit', $bundle->recomendation->uuid) }}"
                                    class="modal-action-item">
@@ -117,8 +104,6 @@
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
                             @endif
-
-                            {{-- Lampiran Media Sosial --}}
                             @if($bundle->socmed)
                                 <a href="{{ route('documents.social-media.edit', $bundle->socmed->uuid) }}"
                                    class="modal-action-item">
@@ -143,8 +128,6 @@
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
                             @endif
-
-                            {{-- Lampiran Koran --}}
                             @if($bundle->newspaper)
                                 <a href="{{ route('documents.newspaper.edit', $bundle->newspaper->uuid) }}"
                                    class="modal-action-item">
@@ -169,16 +152,13 @@
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
                             @endif
-
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        {{-- ======================================================
-             MODAL HAPUS
-             ====================================================== --}}
+        
+        <!-- Modal Hapus -->
         <div class="modal fade" id="modalHapus-{{ $bid }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
@@ -191,8 +171,6 @@
                     <div class="modal-body px-4 py-4">
                         <p class="text-secondary mb-4" style="font-size:0.88rem;">Pilih dokumen yang ingin dihapus. Tindakan tidak dapat dibatalkan.</p>
                         <div class="d-flex flex-column gap-3">
-
-                            {{-- Hapus Rekomendasi --}}
                             @if($bundle->recomendation)
                                 <button type="button"
                                         class="modal-action-item danger btn-konfirmasi-hapus"
@@ -218,8 +196,6 @@
                                     <span class="dev-badge ms-auto">Belum dibuat</span>
                                 </div>
                             @endif
-
-                            {{-- Hapus Medsos --}}
                             @if($bundle->socmed)
                                 <button type="button"
                                         class="modal-action-item danger btn-konfirmasi-hapus"
@@ -245,8 +221,6 @@
                                     <span class="dev-badge ms-auto">Belum dibuat</span>
                                 </div>
                             @endif
-
-                            {{-- Hapus Koran --}}
                             @if($bundle->newspaper)
                                 <button type="button"
                                         class="modal-action-item danger btn-konfirmasi-hapus"
@@ -279,9 +253,7 @@
             </div>
         </div>
 
-        {{-- ======================================================
-             MODAL UNDUH — 3 tombol download terpisah
-             ====================================================== --}}
+        <!-- Modal Unduh -->
         <div class="modal fade" id="modalUnduh-{{ $bid }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow" style="border-radius:16px;overflow:hidden;">
@@ -294,8 +266,6 @@
                     <div class="modal-body px-4 py-4">
                         <p class="text-secondary mb-4" style="font-size:0.88rem;">Pilih dokumen yang ingin diunduh dalam format PDF.</p>
                         <div class="d-flex flex-column gap-3">
-
-                            {{-- Unduh Semua (Surat Siap Jadi) --}}
                             <a href="{{ route('documents.download-all', $bundle->uuid) }}"
                                class="modal-action-item" target="_blank"
                                style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#86efac;">
@@ -308,10 +278,7 @@
                                 </div>
                                 <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                             </a>
-
                             <hr style="margin:4px 0;border-color:#e2e8f0;">
-
-                            {{-- Unduh Rekomendasi --}}
                             @if($bundle->recomendation)
                                 <a href="{{ route('documents.recommendation.download-pdf', $bundle->recomendation->uuid) }}"
                                    class="modal-action-item" target="_blank">
@@ -330,8 +297,6 @@
                                     <span class="dev-badge ms-auto">Belum dibuat</span>
                                 </div>
                             @endif
-
-                            {{-- Unduh Medsos --}}
                             @if($bundle->socmed)
                                 <a href="{{ route('documents.social-media.download-pdf', $bundle->socmed->uuid) }}"
                                    class="modal-action-item" target="_blank">
@@ -350,8 +315,6 @@
                                     <span class="dev-badge ms-auto">Belum dibuat</span>
                                 </div>
                             @endif
-
-                            {{-- Unduh Koran --}}
                             @if($bundle->newspaper)
                                 <a href="{{ route('documents.newspaper.download-pdf', $bundle->newspaper->uuid) }}"
                                    class="modal-action-item" target="_blank">
@@ -370,17 +333,14 @@
                                     <span class="dev-badge ms-auto">Belum dibuat</span>
                                 </div>
                             @endif
-
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
         @endforeach
     </tbody>
 </table>
-
 @if($rowNum > $limit)
 <button type="button" class="btn-lihat-semua" id="btnLihatSemua">
     <i class="fa-solid fa-chevron-down"></i>

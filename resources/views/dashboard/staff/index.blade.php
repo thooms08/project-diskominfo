@@ -38,7 +38,7 @@
     </div>
 </div>
 
-<!-- Area Tabel (diisi via AJAX) -->
+<!-- Area Tabel -->
 <div id="tabelStaff">
     <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status">
@@ -48,7 +48,7 @@
 </div>
 
 
-{{-- ===================== MODAL TAMBAH AKUN ===================== --}}
+<!-- Modal Tambah Akun -->
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-labelledby="labelModalTambah" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -118,8 +118,7 @@
     </div>
 </div>
 
-
-{{-- ===================== MODAL EDIT AKUN ===================== --}}
+<!-- Modal Edit Akun -->
 <div class="modal fade" id="modalEdit" tabindex="-1" aria-labelledby="labelModalEdit" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -134,7 +133,6 @@
                 @method('PUT')
                 <input type="hidden" id="editUserId">
                 <div class="modal-body">
-                    <!-- Preview info akun -->
                     <div class="alert alert-light border d-flex align-items-center gap-3 mb-4 p-3">
                         <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                              style="width: 44px; height: 44px; font-size: 1.3rem;">
@@ -145,7 +143,6 @@
                             <div class="text-muted" style="font-size:0.85rem;" id="previewEmail">-</div>
                         </div>
                     </div>
-
                     <div class="mb-3">
                         <label for="editNama" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="editNama" name="name">
@@ -226,7 +223,6 @@ window.__SIPENDO_STAFF_URLS__ = {
     checkEmail:    "{{ route('staff.checkEmail') }}"
 };
 </script>
-<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 @endpush

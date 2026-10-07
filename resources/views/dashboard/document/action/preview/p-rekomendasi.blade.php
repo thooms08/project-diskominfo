@@ -1,6 +1,3 @@
-{{-- ============================================================
-     KANAN: PRATINJAU
-     ============================================================ --}}
 <div class="split-preview">
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white border-bottom py-2 d-flex align-items-center justify-content-between">
@@ -17,13 +14,7 @@
         </div>
     </div>
 </div>
-
-{{-- ============================================================
-     KONTEN SURAT — tersembunyi (off-screen), diukur & di-clone oleh JS.
-     ============================================================ --}}
 <div id="paperMeasure">
-
-    {{-- Kop --}}
     <table class="kop">
         <tr>
             <td style="width:60px; vertical-align:middle; text-align:left;">
@@ -37,8 +28,6 @@
             </td>
         </tr>
     </table>
-
-    {{-- Meta --}}
     <div class="meta-wrap">
         <div class="meta-left">
             <table>
@@ -56,15 +45,11 @@
             Karawang, <span id="prevTanggal">{{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</span>
         </div>
     </div>
-
-    {{-- Yth --}}
     <div class="yth-wrap">
         <table id="prevDears" class="yth-table"></table>
         <div class="yth-di">di -</div>
         <div class="yth-kota">KARAWANG</div>
     </div>
-
-    {{-- Body --}}
     <div class="surat-body">
         <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode <span id="prevPeriode">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span> per pukul 12.00 WIB.</p>
 
@@ -89,7 +74,6 @@
                 <li> Menyusun rekomendasi komunikasi</li>
             </ol>
         </div>
-
         <div class="surat-title"><span class="st-point">B.</span><span class="st-text">HASIL PEMANTAUAN ISU PUBLIK DAN ADUAN MASYARAKAT</span></div>
         <div class="surat-section-body">
             <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh <span id="prevDominasi" class="ph">...</span> dengan rekapitulasi sebagai berikut:</p>
@@ -117,22 +101,18 @@
             </table>
             <p><em>Data terlampir.</em></p>
         </div>
-
         <div class="surat-title"><span class="st-point">C.</span><span class="st-text">REKOMENDASI KOMUNIKASI</span></div>
         <div class="surat-section-body">
             <ol id="prevRekkom" class="surat-list">
                 <li class="ph">Belum diisi...</li>
             </ol>
         </div>
-
         <div class="surat-title"><span class="st-point">D.</span><span class="st-text">KESIMPULAN DAN PENUTUP</span></div>
         <div class="surat-section-body">
             <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
             <p id="prevConclusion" class="ph text-conclusion">Belum diisi...</p>
             <p class="alenia" >Demikian laporan hasil pemantauan isu publik dan aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan terima kasih.</p>
         </div>
-
-        {{-- TTD --}}
         <div style="margin-top:18px;">
             <table class="ttd">
                 <tr>
@@ -159,8 +139,6 @@
                 </tr>
             </table>
         </div>
-
-        {{-- Tembusan --}}
         <div style="margin-top:18px; font-size:11px;">
             <div>Tembusan:</div>
             <ol class="surat-list" style="margin-top:2px;">

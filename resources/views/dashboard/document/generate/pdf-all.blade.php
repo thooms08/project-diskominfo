@@ -7,14 +7,10 @@
 <style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-all.css')) !!}</style>
 </head>
 <body>
-
-{{-- ============================================================
-     BAGIAN 1: SURAT REKOMENDASI
-     ============================================================ --}}
 @if($bundle->recomendation)
 @php $recomendation = $bundle->recomendation; @endphp
 
-    {{-- KOP SURAT --}}
+    <!-- SURAT REKOMENDASI -->
     <table class="kop-table">
         <tr>
             <td class="kop-logo-cell">
@@ -31,8 +27,6 @@
     </table>
     <div class="line-thick"></div>
     <div class="line-thin"></div>
-
-    {{-- META SURAT --}}
     <table class="meta-table">
         <tr>
             <td class="meta-left">
@@ -50,8 +44,6 @@
             <td class="meta-right">Karawang, {{ $recomendation->created_at->translatedFormat('d F Y') }}</td>
         </tr>
     </table>
-
-    {{-- YTH --}}
     <div class="yth-section">
         <table class="yth-table">
             @foreach($recomendation->dears as $i => $dear)
@@ -67,11 +59,8 @@
             <tr><td colspan="2" class="yth-kota">K A R A W A N G</td></tr>
         </table>
     </div>
-
-    {{-- BODY SURAT --}}
     <div class="surat-body">
         <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ $recomendation->created_at->translatedFormat('l, d F Y') }} per pukul 12.00 WIB.</p>
-
         <div class="section-title"><table class="section-title-table"><tr><td class="st-point">A.</td><td>PENDAHULUAN</td></tr></table></div>
         <div class="section-body">
             <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia Nomor 4 Tahun 2024 tentang Penyelenggaraan Urusan Pemerintahan Konkuren Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan bahwa Sub Kegiatan Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya adalah melakukan pemantauan isu publik serta pemantauan aduan masyarakat.</p>
@@ -88,7 +77,6 @@
                 <li>Menyusun rekomendasi komunikasi</li>
             </ol>
         </div>
-
         <div class="section-title"><table class="section-title-table"><tr><td class="st-point">B.</td><td>HASIL PEMANTAUAN ISU PUBLIK DAN ADUAN MASYARAKAT</td></tr></table></div>
         <div class="section-body">
             <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh {{ $recomendation->domination }} dengan rekapitulasi sebagai berikut:</p>
@@ -120,7 +108,6 @@
             </table>
             <p><em>Data terlampir.</em></p>
         </div>
-
         <div class="section-title"><table class="section-title-table"><tr><td class="st-point">C.</td><td>REKOMENDASI KOMUNIKASI</td></tr></table></div>
         <div class="section-body">
             <ol class="surat-list">
@@ -129,15 +116,12 @@
                 @endforeach
             </ol>
         </div>
-
         <div class="section-title"><table class="section-title-table"><tr><td class="st-point">D.</td><td>KESIMPULAN DAN PENUTUP</td></tr></table></div>
         <div class="section-body">
             <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
             <p style="white-space:pre-line;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ $recomendation->conclusion }}</p>
             <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan terima kasih.</p>
         </div>
-
-        {{-- TTD --}}
         <div class="ttd-wrap">
             <table class="ttd-inner">
                 <tr><td class="ttd-label-cell">KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG</td></tr>
@@ -158,8 +142,6 @@
                 </tr>
             </table>
         </div>
-
-        {{-- TEMBUSAN --}}
         <div class="tembusan-wrap">
             <div>Tembusan:</div>
             <ol class="surat-list" style="margin-top:2pt;">
@@ -169,18 +151,12 @@
             </ol>
         </div>
     </div>
-
 @endif
-
-{{-- ============================================================
-     BAGIAN 2: LAMPIRAN MEDIA SOSIAL
-     ============================================================ --}}
 @if($bundle->socmed && !empty($medsosRows))
+<!-- LAMPIRAN SOSMED -->
 <div class="{{ $bundle->recomendation ? 'page-break' : '' }}">
-
     <div class="lamp-title">TABEL ASPIRASI MASYARAKAT DAN TRENDING TOPIK PADA MEDIA SOSIAL</div>
     <div class="lamp-subtitle">{{ mb_strtoupper($bundle->socmed->created_at->translatedFormat('l, d F Y')) }}</div>
-
     <table class="tbl-medsos">
         <tbody>
             <tr>
@@ -212,20 +188,15 @@
             @endforeach
         </tbody>
     </table>
-
 </div>
 @endif
 
-{{-- ============================================================
-     BAGIAN 3: LAMPIRAN KORAN
-     ============================================================ --}}
 @if($bundle->newspaper && !empty($koranRows))
+<!-- LAMPIRAN KORAN -->
 <div class="{{ ($bundle->recomendation || $bundle->socmed) ? 'page-break' : '' }}">
-
     <div class="lamp-title">TABEL PEMBERITAAN REKOMENDASI KOMUNIKASI</div>
     <div class="lamp-title">PADA MEDIA CETAK LOKAL KARAWANG</div>
     <div class="lamp-subtitle">{{ mb_strtoupper($bundle->newspaper->created_at->translatedFormat('l, d F Y')) }}</div>
-
     <table class="tbl-koran">
         <tbody>
             <tr>
@@ -251,9 +222,7 @@
             @endforeach
         </tbody>
     </table>
-
 </div>
 @endif
-
 </body>
 </html>

@@ -13,7 +13,6 @@
     <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Surat Rekomendasi' : 'Buat Surat Rekomendasi' }}</h4>
     <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
 </div>
-
 @if($errors->any())
 <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
     <strong>Terdapat kesalahan pada formulir:</strong>
@@ -23,22 +22,16 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
 @endif
-
 <form id="formRekomendasi"
       action="{{ $isEdit ? route('documents.recommendation.update', $recomendation->uuid) : route('documents.recommendation.store') }}"
       method="POST">
 @csrf
 @if($isEdit) @method('PUT') @endif
 <input type="hidden" name="_action" id="formAction" value="save">
-
 <div class="split-wrapper">
 
-{{-- ============================================================
-     KIRI: FORM
-     ============================================================ --}}
+<!-- FORM INPUT -->
 <div class="split-form">
-
-    {{-- 1. Data Utama --}}
     <div class="form-section-card">
         <div class="form-section-header">
             <div class="d-flex align-items-center gap-3">
@@ -58,8 +51,6 @@
                        placeholder="Contoh: 005/123/DISKOMINFO/IX/2026">
                 @error('reference_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-
-            {{-- Yang Terhormat (masuk kontainer 1) --}}
             <div class="mb-4">
                 <label class="form-label fw-semibold text-dark d-flex align-items-center justify-content-between">
                     <span>Yang Terhormat <span class="text-danger">*</span></span>
@@ -87,7 +78,6 @@
                     @endforeach
                 </div>
             </div>
-
             <div class="mb-0">
                 <label for="domination" class="form-label fw-semibold text-dark">
                     Di Dominasikan <span class="text-danger">*</span>
@@ -99,8 +89,6 @@
             </div>
         </div>
     </div>
-
-    {{-- 2. Data Isu --}}
     <div class="form-section-card">
         <div class="form-section-header">
             <div class="d-flex align-items-center gap-3">
@@ -197,8 +185,6 @@
             </div>
         </div>
     </div>
-
-    {{-- 3. Rekomendasi Komunikasi --}}
     <div class="form-section-card">
         <div class="form-section-header">
             <div class="d-flex align-items-center gap-3">
@@ -231,8 +217,6 @@
             </div>
         </div>
     </div>
-
-    {{-- 4. Kesimpulan dan Penutup --}}
     <div class="form-section-card">
         <div class="form-section-header">
             <div class="d-flex align-items-center gap-3">
@@ -247,13 +231,10 @@
             @error('conclusion')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
     </div>
-
 </div>
-{{-- /KIRI --}}
 
-{{-- INCLUDE PRATINJAU --}}
+<!-- KANAN: PRATINJAU-->
 @include('dashboard.document.action.preview.p-rekomendasi')
-
 </div>{{-- /split-wrapper --}}
 <div class="action-bar-container">
     <button type="button" id="btnOpenModal" class="btn-save">
@@ -262,22 +243,16 @@
 </div>
 </form>
 
-<!-- ============================================================
-     MODAL SIMPAN / DOWNLOAD BARU
-     ============================================================ -->
+<!-- MODAL SIMPAN/DOWNLOAD -->
 <div class="modal fade" id="modalSimpan" tabindex="-1" aria-labelledby="modalSimpanLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow" style="border-radius: 20px; overflow: hidden;">
-            
-            <!-- Header Modal -->
             <div class="modal-header bg-light border-bottom-0 px-4 pt-4 pb-2">
                 <h5 class="modal-title fw-bold text-dark" id="modalSimpanLabel">
                     <i class="fa-solid fa-file-signature text-primary me-2"></i>Pilih Aksi
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            
-            <!-- Body Modal -->
             <div class="modal-body px-4 py-4 text-center">
                 <div class="mb-3">
                     <i class="fa-regular fa-circle-question text-primary opacity-75" style="font-size: 4rem;"></i>
@@ -286,8 +261,6 @@
                     Pilih apakah surat akan <strong>disimpan</strong> ke daftar dokumen, atau langsung <strong>Download PDF</strong>.
                 </p>
             </div>
-            
-            <!-- Footer Modal -->
             <div class="modal-footer border-top-0 d-flex justify-content-center gap-3 px-4 pb-4">
                 <button type="button" id="btnSimpanSaja" class="btn btn-outline-primary px-4 py-2 fw-bold" style="border-radius: 8px;">
                     <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Saja
@@ -301,7 +274,6 @@
     </div>
 </div>
 @endsection
-
 @push('scripts')
 <script>window.__SIPENDO_INDEX_URL__ = "{{ route('documents.index') }}";</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

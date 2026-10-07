@@ -5,18 +5,13 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-12 col-md-8 col-lg-6 col-xl-5">
-
-        {{-- Alert dari flash session (non-AJAX fallback) --}}
         @if(session('success'))
         <div class="alert-m3 success mb-4">
             <i class="fa-solid fa-circle-check"></i>
             <span>{{ session('success') }}</span>
         </div>
         @endif
-
-        {{-- Alert AJAX --}}
         <div id="alertBox" style="display:none;"></div>
-
         <div class="profile-card">
             {{-- Header strip --}}
             <div class="profile-card-header">
@@ -26,8 +21,6 @@
                     </div>
                 </div>
             </div>
-
-            {{-- Body --}}
             <div class="profile-card-body">
                 <div class="profile-name" id="displayName">{{ $user->name }}</div>
                 <div class="profile-role-chip">
@@ -40,11 +33,7 @@
                 <form id="formProfile" novalidate>
                     @csrf
                     @method('PUT')
-
-                    {{-- ── Informasi Akun ── --}}
                     <div class="section-label">Informasi Akun</div>
-
-                    {{-- Nama --}}
                     <div class="m3-field">
                         <label for="inputName">Nama Lengkap <span style="color:var(--md-error)">*</span></label>
                         <div class="field-wrap">
@@ -55,8 +44,6 @@
                         </div>
                         <div class="field-feedback error" id="errName" style="display:none;"></div>
                     </div>
-
-                    {{-- Username --}}
                     <div class="m3-field">
                         <label for="inputUsername">Username <span style="color:var(--md-error)">*</span></label>
                         <div class="field-wrap">
@@ -68,8 +55,6 @@
                         <div class="field-feedback" id="feedbackUsername"></div>
                         <div class="field-feedback error" id="errUsername" style="display:none;"></div>
                     </div>
-
-                    {{-- Email --}}
                     <div class="m3-field">
                         <label for="inputEmail">Email <span style="color:var(--md-error)">*</span></label>
                         <div class="field-wrap">
@@ -81,13 +66,8 @@
                         <div class="field-feedback" id="feedbackEmail"></div>
                         <div class="field-feedback error" id="errEmail" style="display:none;"></div>
                     </div>
-
                     <div class="profile-divider" style="margin-top:24px;"></div>
-
-                    {{-- ── Ganti Password ── --}}
                     <div class="section-label">Ganti Password <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.74rem;">(kosongkan jika tidak ingin mengubah)</span></div>
-
-                    {{-- Password baru --}}
                     <div class="m3-field">
                         <label for="inputPassword">Password Baru</label>
                         <div class="field-wrap">
@@ -101,8 +81,6 @@
                         </div>
                         <div class="field-feedback error" id="errPassword" style="display:none;"></div>
                     </div>
-
-                    {{-- Konfirmasi password --}}
                     <div class="m3-field">
                         <label for="inputPasswordConfirm">Konfirmasi Password Baru</label>
                         <div class="field-wrap">
@@ -114,7 +92,6 @@
                                 <i class="fa-regular fa-eye" id="eyeIconConfirm"></i>
                             </button>
                         </div>
-                        {{-- Real-time feedback konfirmasi --}}
                         <div class="field-feedback" id="feedbackConfirm"></div>
                     </div>
 

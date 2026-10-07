@@ -24,8 +24,6 @@
                     <td class="text-secondary" style="font-size:0.82rem;">
                         {{ ($logs->currentPage() - 1) * $logs->perPage() + $index + 1 }}
                     </td>
-
-                    {{-- Staff --}}
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <div class="staff-avatar">
@@ -41,8 +39,6 @@
                             </div>
                         </div>
                     </td>
-
-                    {{-- Aksi --}}
                     <td>
                         @if($log->action === 'create')
                             <span class="badge-action badge-create">
@@ -58,8 +54,6 @@
                             </span>
                         @endif
                     </td>
-
-                    {{-- Tipe Dokumen --}}
                     <td>
                         @if($log->document_type === 'rekomendasi')
                             <span class="badge-doc badge-rek">
@@ -78,15 +72,11 @@
                             </span>
                         @endif
                     </td>
-
-                    {{-- Label / Identitas dokumen --}}
                     <td>
                         <span class="{{ $log->document_label ? 'fw-medium' : 'text-secondary fst-italic' }}">
                             {{ $log->document_label ?: '(tidak ada label)' }}
                         </span>
                     </td>
-
-                    {{-- Waktu --}}
                     <td style="white-space:nowrap;">
                         <div style="font-size:0.87rem;">
                             {{ $log->created_at->format('d M Y') }}
@@ -100,8 +90,6 @@
             </tbody>
         </table>
     </div>
-
-    {{-- Paginasi --}}
     @if($logs->hasPages())
     <div class="pagination-wrap">
         <div class="pagination-info">
@@ -110,7 +98,6 @@
         </div>
         <nav>
             <ul class="pagination mb-0">
-                {{-- Prev --}}
                 @if($logs->onFirstPage())
                     <li class="page-item disabled">
                         <span class="page-link"><i class="fa-solid fa-chevron-left" style="font-size:.7rem;"></i></span>
@@ -122,15 +109,11 @@
                         </a>
                     </li>
                 @endif
-
-                {{-- Angka halaman --}}
                 @foreach($logs->getUrlRange(max(1, $logs->currentPage() - 2), min($logs->lastPage(), $logs->currentPage() + 2)) as $page => $url)
                     <li class="page-item {{ $page == $logs->currentPage() ? 'active' : '' }}">
                         <a class="page-link" href="#" data-page="{{ $page }}">{{ $page }}</a>
                     </li>
                 @endforeach
-
-                {{-- Next --}}
                 @if($logs->hasMorePages())
                     <li class="page-item">
                         <a class="page-link" href="#" data-page="{{ $logs->currentPage() + 1 }}">

@@ -7,8 +7,7 @@
 <style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-rekomendasi.css')) !!}</style>
 </head>
 <body>
-
-    {{-- ===== KOP SURAT ===== --}}
+    <!-- Kop Surat -->
     <table class="kop-table">
         <tr>
             <td class="kop-logo-cell">
@@ -22,14 +21,12 @@
                 <div class="k-alamat1">Jl. Jenderal Ahmad Yani Nomor 1 Karawang, Kode Pos 41312</div>
                 <div class="k-alamat2">Laman: https://diskominfo.karawangkab.go.id &nbsp;&nbsp; Pos-El: diskominfo@karawangkab.go.id</div>
             </td>
-            {{-- Spacer mirror: sama lebar dengan kop-logo-cell agar teks center terhadap halaman --}}
             <td class="kop-spacer-cell"></td>
         </tr>
     </table>
     <div class="line-thick"></div>
     <div class="line-thin"></div>
-
-    {{-- ===== META SURAT ===== --}}
+    <!-- Meta Surat -->
     <table class="meta-table">
         <tr>
             <td class="meta-left">
@@ -61,8 +58,7 @@
             </td>
         </tr>
     </table>
-
-   {{-- ===== YANG TERHORMAT ===== --}}
+   <!-- Yang Terhormat -->
     <div class="yth-section">
         <table class="yth-table">
             @foreach($recomendation->dears as $i => $dear)
@@ -82,10 +78,8 @@
             </tr>
         </table>
     </div>
-
-    {{-- ===== BODY SURAT ===== --}}
+    <!-- Body Surat -->
     <div class="surat-body">
-
         <p> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ $recomendation->created_at->translatedFormat('l, d F Y') }} per pukul 12.00 WIB. </p>
         <div class="section-title">
             <table class="section-title-table"><tr>
@@ -175,8 +169,7 @@
             <p> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan terima kasih.
             </p>
         </div>
-
-        {{-- ===== TTD / TTE ===== --}}
+        <!-- TTE -->
         <div class="ttd-wrap">
             <table class="ttd-inner">
                 <tr>
@@ -208,8 +201,7 @@
                 </tr>
             </table>
         </div>
-
-        {{-- ===== TEMBUSAN ===== --}}
+        <!-- Tembusan -->
         <div class="tembusan-wrap">
             <div>Tembusan:</div>
             <ol class="surat-list" style="margin-top:2pt;">
@@ -218,7 +210,6 @@
                 <li>Sekretaris Daerah Kabupaten Karawang.</li>
             </ol>
         </div>
-
     </div>
 </body>
 </html>

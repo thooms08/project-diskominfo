@@ -13,7 +13,6 @@
     <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Lampiran Koran' : 'Buat Lampiran Koran' }}</h4>
     <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
 </div>
-
 @if($errors->any())
 <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
     <strong>Terdapat kesalahan pada formulir:</strong>
@@ -23,7 +22,6 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
 @endif
-
 <form id="formKoran"
       action="{{ $isEdit ? route('documents.newspaper.update', $newspaper->uuid) : route('documents.newspaper.store') }}"
       method="POST"
@@ -34,10 +32,7 @@
 <input type="hidden" name="bundle_uuid" value="{{ $bundleUuid ?? '' }}">
 
 <div class="split-wrapper">
-
-{{-- ============================================================
-     KIRI: FORM
-     ============================================================ --}}
+<!-- FORM INPUT -->
 <div class="split-form">
     <div class="form-section-card">
         <div class="form-section-header">
@@ -74,8 +69,6 @@
                             <i class="fa-solid fa-xmark fs-6"></i>
                         </button>
                     </div>
-
-                    {{-- Nama Media --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
                             Nama Media <span class="text-danger">*</span>
@@ -85,8 +78,6 @@
                                value="{{ $baris['media_name'] ?? '' }}"
                                placeholder="Contoh: Radar Karawang">
                     </div>
-
-                    {{-- Gambar (multiple) --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
                             Gambar <span class="text-secondary fw-normal">(maks. 2 MB per file, JPG/PNG/WEBP)</span>
@@ -120,8 +111,6 @@
                             <i class="fa-solid fa-plus me-1"></i> Tambah Gambar
                         </button>
                     </div>
-
-                    {{-- Inti Berita --}}
                     <div class="mb-0">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
                             Inti Berita <span class="text-danger">*</span>
@@ -137,13 +126,10 @@
         </div>
     </div>
 </div>
-{{-- /KIRI --}}
-
-{{-- INCLUDE PRATINJAU --}}
+<!-- PRATINJAU -->
 @include('dashboard.document.action.preview.p-koran')
 
 </div>{{-- /split-wrapper --}}
-
 <div class="action-bar-container">
     <button type="button" id="btnOpenModal" class="btn-save">
         <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Lampiran
@@ -182,7 +168,6 @@
     </div>
 </div>
 @endsection
-
 @push('scripts')
 <script>window.__SIPENDO_INDEX_URL__ = "{{ route('documents.index') }}";</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

@@ -13,7 +13,6 @@
     <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Lampiran Media Sosial' : 'Buat Lampiran Media Sosial' }}</h4>
     <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
 </div>
-
 @if($errors->any())
 <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
     <strong>Terdapat kesalahan pada formulir:</strong>
@@ -23,7 +22,6 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
 @endif
-
 <form id="formMedsos"
       action="{{ $isEdit ? route('documents.social-media.update', $socmed->uuid) : route('documents.social-media.store') }}"
       method="POST"
@@ -34,13 +32,8 @@
 <input type="hidden" name="bundle_uuid" value="{{ $bundleUuid ?? '' }}">
 
 <div class="split-wrapper">
-
-{{-- ============================================================
-     KIRI: FORM
-     ============================================================ --}}
+<!-- FORM INPUT  -->
 <div class="split-form">
-
-    {{-- Satu baris = satu entri medsos --}}
     <div class="form-section-card">
         <div class="form-section-header">
             <div class="d-flex align-items-center gap-3">
@@ -77,8 +70,6 @@
                             <i class="fa-solid fa-xmark fs-6"></i>
                         </button>
                     </div>
-
-                    {{-- Akun Medsos --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
                             Akun Medsos <span class="text-danger">*</span>
@@ -88,8 +79,6 @@
                                value="{{ $baris['socmed_account'] ?? '' }}"
                                placeholder="Contoh: @diskominfo_karawang">
                     </div>
-
-                    {{-- Gambar (multiple) --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
                             Gambar <span class="text-secondary fw-normal">(maks. 2 MB per file, JPG/PNG/WEBP)</span>
@@ -123,8 +112,6 @@
                             <i class="fa-solid fa-plus me-1"></i> Tambah Gambar
                         </button>
                     </div>
-
-                    {{-- Isi Berita --}}
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark" style="font-size:.85rem;">
                             Isi Berita <span class="text-danger">*</span>
@@ -134,8 +121,6 @@
                                   rows="4"
                                   placeholder="Tulis isi berita / konten media sosial...">{{ $baris['news'] ?? '' }}</textarea>
                     </div>
-
-                    {{-- Instansi (multiple) --}}
                     <div class="p-3 bg-white rounded-3 border">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <label class="form-label fw-semibold text-dark mb-0" style="font-size:.85rem;">
@@ -169,13 +154,10 @@
     </div>
 
 </div>
-{{-- /KIRI --}}
 
-{{-- INCLUDE PRATINJAU --}}
+<!-- PRATINJAU -->
 @include('dashboard.document.action.preview.p-medsos')
-
-</div>{{-- /split-wrapper --}}
-
+</div>
 <div class="action-bar-container">
     <button type="button" id="btnOpenModal" class="btn-save">
         <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Lampiran
@@ -183,9 +165,7 @@
 </div>
 </form>
 
-<!-- ============================================================
-     MODAL SIMPAN / DOWNLOAD
-     ============================================================ -->
+<!-- MODAL SIMPAN/DOWNLOAD -->
 <div class="modal fade" id="modalSimpan" tabindex="-1" aria-labelledby="modalSimpanLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow" style="border-radius:20px;overflow:hidden;">
@@ -216,7 +196,6 @@
     </div>
 </div>
 @endsection
-
 @push('scripts')
 <script>window.__SIPENDO_INDEX_URL__ = "{{ route('documents.index') }}";</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
