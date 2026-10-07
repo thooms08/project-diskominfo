@@ -14,14 +14,13 @@ use Mpdf\Mpdf;
 
 class DNewspaperController extends Controller
 {
-    /** Halaman form buat Lampiran Koran. */
+
     public function create(Request $request)
     {
         $bundleUuid = $request->query('bundle_uuid');
         return view('dashboard.document.action.koran', compact('bundleUuid'));
     }
 
-    /** Simpan Lampiran Koran. */
     public function store(Request $request)
     {
         $request->validate([
@@ -98,7 +97,6 @@ class DNewspaperController extends Controller
         return redirect()->route('documents.index')->with('success', 'Lampiran Koran berhasil disimpan.');
     }
 
-    /** Download PDF Lampiran Koran. */
     public function downloadPdf(Newspaper $newspaper)
     {
         if ($newspaper->group_uuid) {
@@ -154,7 +152,6 @@ class DNewspaperController extends Controller
         );
     }
 
-    /** Halaman form edit Lampiran Koran. */
     public function edit(Newspaper $newspaper)
     {
         if ($newspaper->group_uuid) {
@@ -169,7 +166,6 @@ class DNewspaperController extends Controller
         return view('dashboard.document.action.koran', compact('newspaper', 'allRows'));
     }
 
-    /** Update Lampiran Koran. */
     public function update(Request $request, Newspaper $newspaper)
     {
         $request->validate([
@@ -186,7 +182,6 @@ class DNewspaperController extends Controller
             'rows.*.news.required'       => 'Inti berita wajib diisi.',
         ]);
 
-        // Simpan referensi bundle SEBELUM hapus record lama (nullOnDelete)
         $bundleToUpdate = DocumentBundle::where('newspaper_id', $newspaper->id)->first();
 
         $groupUuid = $newspaper->group_uuid ?? (string) Str::uuid();
@@ -259,7 +254,6 @@ class DNewspaperController extends Controller
         return redirect()->route('documents.index')->with('success', 'Lampiran Koran berhasil diperbarui.');
     }
 
-    /** Hapus Lampiran Koran. */
     public function destroy(Newspaper $newspaper)
     {
         $label = $newspaper->media_name;

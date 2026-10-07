@@ -16,18 +16,11 @@ class Recomendation extends Model
         'conclusion',
     ];
 
-    /**
-     * Beritahu Laravel untuk resolve route model binding via kolom uuid,
-     * bukan id. Sehingga {recomendation} di route akan dicari berdasarkan uuid.
-     */
     public function getRouteKeyName(): string
     {
         return 'uuid';
     }
-
-    /**
-     * Auto-generate uuid saat record baru dibuat.
-     */
+    
     protected static function boot(): void
     {
         parent::boot();

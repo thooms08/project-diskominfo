@@ -1,58 +1,46 @@
 (function () {
     "use strict";
-
-    // Guard: hanya jalan di halaman staff
     if (!document.getElementById("inputSearch")) return;
-
-    // --- State ---
     let activeTab = "active";
     let searchTimer = null;
-
-    const urlSearch        = window.__SIPENDO_STAFF_URLS__.search;
-    const urlStore         = window.__SIPENDO_STAFF_URLS__.store;
+    const urlSearch = window.__SIPENDO_STAFF_URLS__.search;
+    const urlStore = window.__SIPENDO_STAFF_URLS__.store;
     const urlCheckUsername = window.__SIPENDO_STAFF_URLS__.checkUsername;
-    const urlCheckEmail    = window.__SIPENDO_STAFF_URLS__.checkEmail;
+    const urlCheckEmail = window.__SIPENDO_STAFF_URLS__.checkEmail;
     const csrfToken =
         document.querySelector('meta[name="csrf-token"]')?.content ?? "";
-
-    // Timer untuk debounce polling
     let timerTambahUsername = null;
     let timerTambahEmail = null;
     let timerEditUsername = null;
     let timerEditEmail = null;
-
-    // Flag valid hasil polling (mencegah submit jika masih konflik)
-    let statusTambahUsername = null; // null = belum dicek, true = available, false = conflict
+    let statusTambahUsername = null;
     let statusTambahEmail = null;
     let statusEditUsername = null;
     let statusEditEmail = null;
 
-    // --- Helpers URL ---
     function urlShow(id) {
         return `/staff/${id}`;
     }
+
     function urlUpdate(id) {
         return `/staff/${id}`;
     }
+
     function urlDestroy(id) {
         return `/staff/${id}`;
     }
 
-    // --- Helper: tampilkan feedback inline ---
     function setFieldFeedback(inputId, ikonId, feedbackId, available, message) {
         const input = document.getElementById(inputId);
         const ikon = document.getElementById(ikonId);
         const feedback = document.getElementById(feedbackId);
-
         if (!input) return;
-
         input.classList.remove("is-valid", "is-invalid");
         if (ikon) ikon.innerHTML = "";
         if (feedback) {
             feedback.textContent = "";
             feedback.classList.add("d-none");
         }
-
         if (available === true) {
             input.classList.add("is-valid");
             if (ikon)
@@ -72,7 +60,6 @@
                 feedback.className = "form-text text-danger";
             }
         } else {
-            // Sedang memuat
             if (ikon)
                 ikon.innerHTML =
                     '<span class="spinner-border spinner-border-sm text-secondary"></span>';
@@ -91,7 +78,6 @@
         }
     }
 
-    // --- Helper: polling check ke server ---
     function pollingCheck(url, params, inputId, ikonId, feedbackId, onResult) {
         setFieldFeedback(inputId, ikonId, feedbackId, null, "");
         const query = new URLSearchParams(params);
@@ -118,21 +104,16 @@
             });
     }
 
-    // --- Helper: cek konfirmasi password real-time ---
     function cekKonfirmasiPassword(passwordId, confirmId, feedbackId) {
         const pwd = document.getElementById(passwordId)?.value ?? "";
         const confirm = document.getElementById(confirmId);
         const feedback = document.getElementById(feedbackId);
         if (!confirm || !feedback) return;
-
         const confirmVal = confirm.value;
-
         confirm.classList.remove("is-valid", "is-invalid");
         feedback.classList.add("d-none");
         feedback.textContent = "";
-
-        if (confirmVal === "") return; // belum diisi, tidak perlu feedback
-
+        if (confirmVal === "") return;
         if (pwd === confirmVal) {
             confirm.classList.add("is-valid");
             feedback.textContent = "Password cocok.";
@@ -144,7 +125,6 @@
         }
     }
 
-    // --- Helpers error form ---
     function clearErrors(formId) {
         document
             .querySelectorAll(
@@ -153,9 +133,7 @@
             .forEach((el) => {
                 el.classList.remove("is-invalid", "is-valid");
             });
-        document
-            .querySelectorAll(`#${formId} .invalid-feedback`)
-            .forEach((el) => {
+        document.querySelectorAll(`#${formId} .invalid-feedback`).forEach((el) => {
                 el.textContent = "";
             });
     }
@@ -176,7 +154,6 @@
         });
     }
 
-    // --- Muat Tabel ---
     function muatTabel() {
         const keyword = document.getElementById("inputSearch").value;
         const params = new URLSearchParams({ tab: activeTab, search: keyword });
@@ -208,7 +185,6 @@
         });
     }
 
-    // --- Tab ---
     document.querySelectorAll("#tabStatus .nav-link").forEach((tab) => {
         tab.addEventListener("click", function () {
             document
@@ -220,21 +196,12 @@
         });
     });
 
-    // --- Pencarian dengan debounce ---
-    document
-        .getElementById("inputSearch")
-        .addEventListener("input", function () {
+    document.getElementById("inputSearch").addEventListener("input", function () {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(muatTabel, 350);
         });
 
-    // =========================================================
-    // MODAL TAMBAH
-    // =========================================================
-
-    document
-        .getElementById("btnTambahAkun")
-        .addEventListener("click", function () {
+    document.getElementById("btnTambahAkun").addEventListener("click", function () {
             clearErrors("formTambah");
             clearFieldFeedback(
                 "tambahUsername",
@@ -257,10 +224,7 @@
             new bootstrap.Modal(document.getElementById("modalTambah")).show();
         });
 
-    // Polling username - modal tambah
-    document
-        .getElementById("tambahUsername")
-        .addEventListener("input", function () {
+    document.getElementById("tambahUsername").addEventListener("input", function () {
             clearTimeout(timerTambahUsername);
             const val = this.value.trim();
             if (val === "") {
@@ -286,10 +250,7 @@
             }, 500);
         });
 
-    // Polling email - modal tambah
-    document
-        .getElementById("tambahEmail")
-        .addEventListener("input", function () {
+    document.getElementById("tambahEmail").addEventListener("input", function () {
             clearTimeout(timerTambahEmail);
             const val = this.value.trim();
             if (val === "") {
@@ -314,8 +275,6 @@
                 );
             }, 500);
         });
-
-    // Real-time konfirmasi password - modal tambah
     ["tambahPassword", "tambahPasswordConfirm"].forEach((id) => {
         document.getElementById(id)?.addEventListener("input", function () {
             cekKonfirmasiPassword(
@@ -326,14 +285,9 @@
         });
     });
 
-    // Submit Tambah
-    document
-        .getElementById("formTambah")
-        .addEventListener("submit", function (e) {
+    document.getElementById("formTambah").addEventListener("submit", function (e) {
             e.preventDefault();
             clearErrors("formTambah");
-
-            // Blokir jika hasil polling konflik
             if (statusTambahUsername === false) {
                 document
                     .getElementById("tambahUsername")
@@ -350,14 +304,11 @@
                     "Email sudah digunakan.";
                 return;
             }
-
             const spinner = document.getElementById("spinnerTambah");
             const btnSimpan = document.getElementById("btnSimpanTambah");
             spinner.classList.remove("d-none");
             btnSimpan.disabled = true;
-
             const formData = new FormData(this);
-
             fetch(urlStore, {
                 method: "POST",
                 headers: {
@@ -398,10 +349,6 @@
                 });
         });
 
-    // =========================================================
-    // MODAL EDIT
-    // =========================================================
-
     function bukaModalEdit(userId) {
         clearErrors("formEdit");
         clearFieldFeedback(
@@ -418,7 +365,6 @@
         statusEditUsername = null;
         statusEditEmail = null;
         document.getElementById("formEdit").reset();
-
         fetch(urlShow(userId), {
             headers: {
                 "X-Requested-With": "XMLHttpRequest",
@@ -457,10 +403,7 @@
             });
     }
 
-    // Polling username - modal edit
-    document
-        .getElementById("editUsername")
-        .addEventListener("input", function () {
+    document.getElementById("editUsername").addEventListener("input", function () {
             clearTimeout(timerEditUsername);
             const val = this.value.trim();
             const excludeId = document.getElementById("editUserId").value;
@@ -487,7 +430,6 @@
             }, 500);
         });
 
-    // Polling email - modal edit
     document.getElementById("editEmail").addEventListener("input", function () {
         clearTimeout(timerEditEmail);
         const val = this.value.trim();
@@ -515,10 +457,8 @@
         }, 500);
     });
 
-    // Real-time konfirmasi password - modal edit
     ["editPassword", "editPasswordConfirm"].forEach((id) => {
         document.getElementById(id)?.addEventListener("input", function () {
-            // Hanya cek jika field password diisi
             if (document.getElementById("editPassword").value !== "") {
                 cekKonfirmasiPassword(
                     "editPassword",
@@ -535,13 +475,9 @@
         });
     });
 
-    // Submit Edit
-    document
-        .getElementById("formEdit")
-        .addEventListener("submit", function (e) {
+    document.getElementById("formEdit").addEventListener("submit", function (e) {
             e.preventDefault();
             clearErrors("formEdit");
-
             if (statusEditUsername === false) {
                 document
                     .getElementById("editUsername")
@@ -558,16 +494,13 @@
                     "Email sudah digunakan.";
                 return;
             }
-
             const userId = document.getElementById("editUserId").value;
             const spinner = document.getElementById("spinnerEdit");
             const btnSimpan = document.getElementById("btnSimpanEdit");
             spinner.classList.remove("d-none");
             btnSimpan.disabled = true;
-
             const formData = new FormData(this);
             formData.append("_method", "PUT");
-
             fetch(urlUpdate(userId), {
                 method: "POST",
                 headers: {
@@ -608,10 +541,6 @@
                 });
         });
 
-    // =========================================================
-    // HAPUS
-    // =========================================================
-
     function konfirmasiHapus(userId, namaSta) {
         Swal.fire({
             icon: "warning",
@@ -624,7 +553,6 @@
             cancelButtonText: "Batal",
         }).then((result) => {
             if (!result.isConfirmed) return;
-
             fetch(urlDestroy(userId), {
                 method: "POST",
                 headers: {
@@ -663,10 +591,6 @@
         });
     }
 
-    // =========================================================
-    // TOGGLE LIHAT PASSWORD
-    // =========================================================
-
     document.querySelectorAll(".toggle-password").forEach((btn) => {
         btn.addEventListener("click", function () {
             const input = document.getElementById(this.dataset.target);
@@ -680,7 +604,5 @@
             }
         });
     });
-
-    // --- Init ---
     muatTabel();
 })();

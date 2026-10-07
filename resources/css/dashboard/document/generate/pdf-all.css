@@ -7,14 +7,10 @@ body {
     padding: 0;
 }
 
-/* ===== PAGE BREAK ===== */
 .page-break {
     page-break-before: always;
 }
 
-/* ============================================================
-       SURAT REKOMENDASI
-       ============================================================ */
 .kop-table {
     width: 100%;
     border-collapse: collapse;
@@ -286,9 +282,6 @@ body {
     display: block;
 }
 
-/* ============================================================
-       LAMPIRAN MEDIA SOSIAL & KORAN — judul & tabel
-       ============================================================ */
 .lamp-title {
     font-size: 18px;
     font-weight: bold;
@@ -304,7 +297,6 @@ body {
     margin: 0 0 10pt 0;
 }
 
-/* Tabel medsos */
 .tbl-medsos {
     width: 100%;
     border-collapse: collapse;
@@ -351,7 +343,6 @@ body {
     width: 20%;
 }
 
-/* Tabel koran */
 .tbl-koran {
     width: 100%;
     border-collapse: collapse;

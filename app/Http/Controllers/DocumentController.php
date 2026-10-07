@@ -10,9 +10,7 @@ use Mpdf\Mpdf;
 
 class DocumentController extends Controller
 {
-    /**
-     * Halaman daftar penerbitan dokumen.
-     */
+   
     public function index()
     {
         $bundles = DocumentBundle::with(['recomendation', 'socmed', 'newspaper'])
@@ -26,9 +24,7 @@ class DocumentController extends Controller
         return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers'));
     }
 
-    /**
-     * Download semua dokumen dalam satu bundle sebagai satu file PDF (Surat Siap Jadi).
-     */
+   
     public function downloadPdfAll(DocumentBundle $bundle)
     {
         $bundle->load([
@@ -39,7 +35,6 @@ class DocumentController extends Controller
             'newspaper',
         ]);
 
-        // Susun rows medsos
         $medsosRows = [];
         if ($bundle->socmed) {
             $allMedsos = $bundle->socmed->group_uuid
@@ -64,7 +59,6 @@ class DocumentController extends Controller
             })->toArray();
         }
 
-        // Susun rows koran
         $koranRows = [];
         if ($bundle->newspaper) {
             $allKoran = $bundle->newspaper->group_uuid

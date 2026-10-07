@@ -15,14 +15,13 @@ use Mpdf\Mpdf;
 
 class DSocmedController extends Controller
 {
-    /** Halaman form buat Lampiran Media Sosial. */
+
     public function create(Request $request)
     {
         $bundleUuid = $request->query('bundle_uuid');
         return view('dashboard.document.action.medsos', compact('bundleUuid'));
     }
 
-    /** Simpan Lampiran Media Sosial. */
     public function store(Request $request)
     {
         $request->validate([
@@ -107,7 +106,6 @@ class DSocmedController extends Controller
         return redirect()->route('documents.index')->with('success', 'Lampiran Media Sosial berhasil disimpan.');
     }
 
-    /** Download PDF Lampiran Media Sosial. */
     public function downloadPdf(Socmed $socmed)
     {
         if ($socmed->group_uuid) {
@@ -164,7 +162,6 @@ class DSocmedController extends Controller
         );
     }
 
-    /** Halaman form edit Lampiran Media Sosial. */
     public function edit(Socmed $socmed)
     {
         if ($socmed->group_uuid) {
@@ -179,7 +176,6 @@ class DSocmedController extends Controller
         return view('dashboard.document.action.medsos', compact('socmed', 'allRows'));
     }
 
-    /** Update Lampiran Media Sosial. */
     public function update(Request $request, Socmed $socmed)
     {
         $request->validate([
@@ -201,7 +197,6 @@ class DSocmedController extends Controller
             'rows.*.instations.*.required'   => 'Nama instansi tidak boleh kosong.',
         ]);
 
-        // Simpan referensi bundle SEBELUM hapus record lama (nullOnDelete)
         $bundleToUpdate = DocumentBundle::where('socmed_id', $socmed->id)->first();
 
         $groupUuid = $socmed->group_uuid ?? (string) Str::uuid();
@@ -279,7 +274,6 @@ class DSocmedController extends Controller
         return redirect()->route('documents.index')->with('success', 'Lampiran Media Sosial berhasil diperbarui.');
     }
 
-    /** Hapus Lampiran Media Sosial. */
     public function destroy(Socmed $socmed)
     {
         $label = $socmed->socmed_account;

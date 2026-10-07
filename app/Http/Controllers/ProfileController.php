@@ -9,17 +9,15 @@ use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
-    /** Tampilkan halaman profil admin. */
+
     public function show()
     {
         return view('dashboard.profile', ['user' => Auth::user()]);
     }
 
-    /** Perbarui data profil admin. */
     public function update(Request $request)
     {
         $user = Auth::user();
-
         $request->validate([
             'name'     => 'required|string|max:255',
             'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
@@ -35,19 +33,15 @@ class ProfileController extends Controller
             'password.min'       => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
-
         $data = [
             'name'     => $request->name,
             'username' => $request->username,
             'email'    => $request->email,
         ];
-
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
-
         $user->update($data);
-
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -55,7 +49,6 @@ class ProfileController extends Controller
                 'name'    => $user->fresh()->name,
             ]);
         }
-
         return redirect()->route('profile.show')->with('success', 'Profil berhasil diperbarui.');
     }
 }

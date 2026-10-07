@@ -3,29 +3,21 @@
     --md-on-primary: #ffffff;
     --md-primary-container: #d8e6ff;
     --md-on-primary-container: #001946;
-
     --md-secondary: #545e71;
     --md-on-secondary: #ffffff;
     --md-secondary-container: #d8e2f8;
     --md-on-secondary-container: #111c2b;
-
     --md-surface: #f7f9fc;
     --md-surface-container: #eaeef5;
     --md-surface-container-high: #e0e4ec;
     --md-on-surface: #1a1c1e;
     --md-on-surface-variant: #43474e;
-
     --md-outline: #73777f;
     --md-outline-variant: #c3c7cf;
-
     --md-error: #ba1a1a;
     --md-on-error: #ffffff;
     --md-error-container: #ffdad6;
-
-    /* M3 elevation tonal overlay — primary mixed into surface */
     --md-surface-tint: rgba(26, 110, 232, 0.08);
-
-    /* M3 Shape scale */
     --md-shape-extra-large: 28px;
     --md-shape-large: 16px;
     --md-shape-medium: 12px;
@@ -49,13 +41,11 @@ html {
     color: var(--md-on-surface);
 }
 
-/* ── LAYOUT ── */
 .page-wrapper {
     display: flex;
     min-height: 100vh;
 }
 
-/* ── LEFT PANEL — M3 Primary, fixed 42% width ── */
 .panel-left {
     width: 42%;
     flex-shrink: 0;
@@ -65,7 +55,6 @@ html {
     justify-content: center;
     text-align: center;
     padding: 3rem 2.5rem;
-    /* Deep blue background agar partikel kontras */
     background-color: #0d47a1;
     color: #ffffff;
     position: relative;
@@ -78,7 +67,6 @@ html {
     }
 }
 
-/* ── Animated floating particles ── */
 .particles {
     position: absolute;
     inset: 0;
@@ -92,7 +80,6 @@ html {
     animation: floatUp linear infinite;
 }
 
-/* Diamond shape via rotate */
 .particle.diamond {
     width: 10px;
     height: 10px;
@@ -101,7 +88,6 @@ html {
     border-radius: 2px;
 }
 
-/* Hollow ring */
 .particle.ring {
     width: 14px;
     height: 14px;
@@ -110,7 +96,6 @@ html {
     background: transparent;
 }
 
-/* Small square */
 .particle.square {
     width: 7px;
     height: 7px;
@@ -118,7 +103,6 @@ html {
     border-radius: 2px;
 }
 
-/* Cross / plus */
 .particle.cross::before,
 .particle.cross::after {
     content: "";
@@ -161,7 +145,6 @@ html {
     }
 }
 
-/* Individual particle positions & timings */
 .p1 {
     left: 8%;
     animation-duration: 9s;
@@ -268,7 +251,6 @@ html {
     height: 7px;
 }
 
-/* Subtle top-to-bottom gradient overlay for depth */
 .panel-left::after {
     content: "";
     position: absolute;
@@ -294,7 +276,6 @@ html {
     filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.3)) brightness(1.05);
 }
 
-/* M3 Display Small */
 .panel-left h1 {
     font-size: 1.875rem;
     font-weight: 700;
@@ -304,7 +285,6 @@ html {
     line-height: 1.25;
 }
 
-/* M3 Body Large */
 .panel-left p {
     font-size: 0.9rem;
     font-weight: 400;
@@ -313,7 +293,6 @@ html {
     color: rgba(255, 255, 255, 0.8);
 }
 
-/* ── RIGHT PANEL — M3 Surface, mengisi sisa ruang ── */
 .panel-right {
     flex: 1;
     display: flex;
@@ -321,10 +300,9 @@ html {
     justify-content: center;
     padding: 2.5rem 2rem;
     background-color: var(--md-surface);
-    min-width: 0; /* cegah overflow di flex child */
+    min-width: 0;
 }
 
-/* ── M3 Card — Surface Container + elevation level 1 (tonal) ── */
 .login-card {
     width: 100%;
     max-width: 420px;
@@ -336,7 +314,6 @@ html {
         0 2px 6px rgba(0, 0, 0, 0.07);
 }
 
-/* M3 Headline Small */
 .login-card h2 {
     font-size: 1.375rem;
     font-weight: 600;
@@ -345,14 +322,12 @@ html {
     margin-bottom: 0.35rem;
 }
 
-/* M3 Body Medium subtitle */
 .login-card .card-subtitle {
     font-size: 0.875rem;
     color: var(--md-on-surface-variant);
     margin-bottom: 2rem;
 }
 
-/* ── M3 Outlined Text Field ── */
 .m3-field {
     position: relative;
     margin-bottom: 1.25rem;
@@ -402,7 +377,6 @@ html {
     background-color: #ffffff;
 }
 
-/* trailing icon slot (password toggle) */
 .m3-field input.has-trailing {
     padding-right: 48px;
 }
@@ -430,7 +404,6 @@ html {
     background-color: var(--md-surface-container-high);
 }
 
-/* ── Captcha row ── */
 .captcha-row {
     display: flex;
     align-items: center;
@@ -458,7 +431,6 @@ html {
     min-width: 0;
 }
 
-/* ── M3 Checkbox ── */
 .m3-checkbox-row {
     display: flex;
     align-items: center;
@@ -481,7 +453,6 @@ html {
     line-height: 1.4;
 }
 
-/* ── M3 Filled Button ── */
 .m3-btn-filled {
     display: block;
     width: 100%;
@@ -499,12 +470,10 @@ html {
     transition:
         background-color 0.18s ease,
         box-shadow 0.18s ease;
-    /* M3 state layer + elevation level 0 */
     box-shadow: none;
 }
 
 .m3-btn-filled:hover {
-    /* elevation level 1 on hover */
     background-color: #1562d4;
     box-shadow:
         0 1px 3px rgba(0, 0, 0, 0.18),
@@ -516,14 +485,12 @@ html {
     box-shadow: none;
 }
 
-/* ── Divider ── */
 .m3-divider {
     height: 1px;
     background-color: var(--md-outline-variant);
     margin: 1.5rem 0 1.25rem;
 }
 
-/* ── Brand mark di bawah card ── */
 .brand-mark {
     text-align: center;
     margin-top: 1.5rem;

@@ -1,4 +1,3 @@
-/* ── M3 Back link ── */
 .page-title {
     font-size: 1.2rem;
     font-weight: 700;
@@ -24,7 +23,6 @@
     transform: translateX(-3px);
 }
 
-/* ── Split layout ── */
 .split-wrapper {
     display: flex;
     gap: 1.5rem;
@@ -54,7 +52,6 @@
     }
 }
 
-/* ── M3 Outlined Text Field ── */
 .form-control,
 .form-select {
     border: 1.5px solid #c3c7cf;
@@ -82,7 +79,6 @@ textarea {
     resize: none !important;
 }
 
-/* ── M3 Card ── */
 .form-section-card {
     background-color: #ffffff;
     border: 1px solid #c3c7cf;
@@ -139,7 +135,6 @@ textarea {
     color: #001946;
 }
 
-/* ── Preview ── */
 .paper-wrap {
     background: #1a1c1e;
     border-radius: 16px;
@@ -169,7 +164,6 @@ textarea {
     text-transform: uppercase;
 }
 
-/* ── M3 Action Bar ── */
 :root {
     --sidebar-w: 0px;
 }
@@ -249,8 +243,6 @@ textarea {
     align-items: center;
     justify-content: center;
 }
-
-/* Multi-image */
 .images-container {
     display: flex;
     flex-direction: column;

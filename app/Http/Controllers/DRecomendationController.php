@@ -15,13 +15,12 @@ use Mpdf\Mpdf;
 
 class DRecomendationController extends Controller
 {
-    /** Halaman form buat Surat Rekomendasi. */
+
     public function create()
     {
         return view('dashboard.document.action.rekomendasi');
     }
 
-    /** Simpan Surat Rekomendasi. */
     public function store(Request $request)
     {
         $request->validate([
@@ -108,7 +107,6 @@ class DRecomendationController extends Controller
         return redirect()->route('documents.index')->with('success', 'Surat Rekomendasi berhasil disimpan.');
     }
 
-    /** Download PDF Surat Rekomendasi. */
     public function downloadPdf(Recomendation $recomendation)
     {
         $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
@@ -144,14 +142,12 @@ class DRecomendationController extends Controller
         );
     }
 
-    /** Halaman form edit Surat Rekomendasi. */
     public function edit(Recomendation $recomendation)
     {
         $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
         return view('dashboard.document.action.rekomendasi', compact('recomendation'));
     }
 
-    /** Update Surat Rekomendasi. */
     public function update(Request $request, Recomendation $recomendation)
     {
         $request->validate([
@@ -242,7 +238,6 @@ class DRecomendationController extends Controller
         return redirect()->route('documents.index')->with('success', 'Surat Rekomendasi berhasil diperbarui.');
     }
 
-    /** Hapus Surat Rekomendasi. */
     public function destroy(Recomendation $recomendation)
     {
         $label = $recomendation->reference_number;

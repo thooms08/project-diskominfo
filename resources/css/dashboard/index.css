@@ -1,4 +1,3 @@
-/* ── Welcome card ── */
 .welcome-card {
     background-color: #ffffff;
     border-radius: 20px;
@@ -27,7 +26,6 @@
     color: var(--md-on-primary-container);
 }
 
-/* M3 Headline Medium */
 .welcome-title {
     font-size: 1.5rem;
     font-weight: 700;
@@ -36,7 +34,6 @@
     letter-spacing: 0.1px;
 }
 
-/* M3 Body Large */
 .welcome-body {
     font-size: 0.9375rem;
     color: var(--md-on-surface-variant);
@@ -74,7 +71,6 @@
     font-size: 0.85rem;
 }
 
-/* ── Stat cards ── */
 .stat-card {
     border-radius: 16px;
     padding: 1.5rem 1.375rem;
@@ -117,7 +113,6 @@
     opacity: 0.3;
 }
 
-/* Card colour variants — M3 tonal containers */
 .stat-card.primary {
     background-color: var(--md-primary);
     color: var(--md-on-primary);

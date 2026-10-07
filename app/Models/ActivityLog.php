@@ -14,7 +14,6 @@ class ActivityLog extends Model
         'document_label',
     ];
 
-    /** Label aksi dalam Bahasa Indonesia. */
     public function getActionLabelAttribute(): string
     {
         return match ($this->action) {
@@ -25,7 +24,6 @@ class ActivityLog extends Model
         };
     }
 
-    /** Label tipe dokumen dalam Bahasa Indonesia. */
     public function getDocumentTypeLabelAttribute(): string
     {
         return match ($this->document_type) {

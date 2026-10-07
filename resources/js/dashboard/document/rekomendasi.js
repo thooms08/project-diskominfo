@@ -1,18 +1,11 @@
 (function () {
     "use strict";
-
-    // Guard: hanya jalan di halaman rekomendasi
     if (!document.getElementById("formRekomendasi")) return;
-
-    /* ============================================================
-   DIMENSI KERTAS A4 (sama dengan medsos)
-   ============================================================ */
     var SHEET_H = 791;
     var PAD_TOP = 13;
     var PAD_BOT = 56;
     var CONTENT_H = SHEET_H - PAD_TOP - PAD_BOT;
 
-    /* ── Escape HTML ── */
     function esc(s) {
         return String(s)
             .replace(/&/g, "&amp;")
@@ -21,11 +14,7 @@
             .replace(/"/g, "&quot;");
     }
 
-    /* ============================================================
-   UPDATE MEASURE — isi elemen #paperMeasure dari nilai form
-   ============================================================ */
     function updateMeasure() {
-        /* Nomor surat */
         var nomor = document.getElementById("reference_number");
         var elNomor = document.getElementById("prevNomor");
         if (elNomor) {
@@ -33,8 +22,6 @@
             elNomor.textContent = v || "Belum diisi";
             elNomor.className = v ? "" : "ph";
         }
-
-        /* Yang Terhormat */
         var prevDears = document.getElementById("prevDears");
         if (prevDears) {
             var dearInputs = document.querySelectorAll(".dear-input");
@@ -56,8 +43,6 @@
             });
             prevDears.innerHTML = rows.join("");
         }
-
-        /* Dominasi */
         var domEl = document.getElementById("domination");
         var prevDom = document.getElementById("prevDominasi");
         if (prevDom) {
@@ -65,8 +50,6 @@
             prevDom.textContent = dv || "...";
             prevDom.className = dv ? "" : "ph";
         }
-
-        /* Tabel Isu */
         var tbody = document.getElementById("prevIsuTable");
         if (tbody) {
             tbody.innerHTML = "";
@@ -91,7 +74,6 @@
                         return e.value.trim();
                     })
                     .filter(Boolean);
-
                 var agencyHtml = agencies.length
                     ? agencies
                           .map(function (a, ai) {
@@ -105,7 +87,6 @@
                           })
                           .join("")
                     : '<span class="ph">-</span>';
-
                 var tr = document.createElement("tr");
                 tr.innerHTML =
                     "<td>" +
@@ -129,8 +110,6 @@
                 tbody.appendChild(tr);
             });
         }
-
-        /* Rekomendasi Komunikasi */
         var rekkomList = document.getElementById("prevRekkom");
         if (rekkomList) {
             var rekkomInputs = document.querySelectorAll(".rekkom-input");
@@ -148,8 +127,6 @@
                 ? items.join("")
                 : '<li class="ph">Belum diisi...</li>';
         }
-
-        /* Kesimpulan */
         var concEl = document.getElementById("conclusion");
         var prevConc = document.getElementById("prevConclusion");
         if (prevConc) {
@@ -159,21 +136,16 @@
         }
     }
 
-    /* ============================================================
-   PAGINASI KERTAS
-   ============================================================ */
     function getPageOffsets() {
         var measure = document.getElementById("paperMeasure");
         if (!measure) return [0];
         var totalH = measure.scrollHeight;
         if (totalH <= CONTENT_H) return [0];
-
         var selectors = "tr, p, li, .surat-title, .ttd-wrap, .footer-qr";
         var breakElems = measure.querySelectorAll(selectors);
         var measureRect = measure.getBoundingClientRect();
         var offsets = [0],
             currentY = 0;
-
         while (currentY + CONTENT_H < totalH - 5) {
             var targetY = currentY + CONTENT_H,
                 breakY = targetY;
@@ -211,36 +183,28 @@
         return offsets;
     }
 
-    /* ============================================================
-   RENDER HALAMAN KERTAS
-   ============================================================ */
     function renderPages() {
         updateMeasure();
         var measure = document.getElementById("paperMeasure");
         var container = document.getElementById("previewPages");
         if (!measure || !container) return;
         void measure.offsetHeight;
-
         var offsets = getPageOffsets();
         var numPages = offsets.length;
         container.innerHTML = "";
-
         for (var p = 0; p < numPages; p++) {
             var label = document.createElement("div");
             label.className = "preview-page-label";
             label.textContent = "Halaman " + (p + 1) + " dari " + numPages;
             container.appendChild(label);
-
             var sheet = document.createElement("div");
             sheet.className = "preview-sheet";
             sheet.style.height = SHEET_H + "px";
-
             var viewport = document.createElement("div");
             viewport.className = "preview-sheet-viewport";
             var pageH =
                 p < numPages - 1 ? offsets[p + 1] - offsets[p] : CONTENT_H;
             viewport.style.height = pageH + "px";
-
             var inner = measure.cloneNode(true);
             inner.removeAttribute("id");
             inner.querySelectorAll("[id]").forEach(function (e) {
@@ -251,22 +215,17 @@
                 "position:absolute;top:" +
                 -offsets[p] +
                 "px;left:0;width:100%;pointer-events:none;";
-
             viewport.appendChild(inner);
             sheet.appendChild(viewport);
             container.appendChild(sheet);
         }
     }
-
     var renderTimer;
     function scheduleRender() {
         clearTimeout(renderTimer);
         renderTimer = setTimeout(renderPages, 150);
     }
 
-    /* ============================================================
-   DEAR ITEMS — tambah/hapus penerima
-   ============================================================ */
     function renumberDears() {
         document.querySelectorAll(".dear-item").forEach(function (card, i) {
             card.querySelector(".form-label").textContent =
@@ -323,9 +282,6 @@
             });
         });
 
-    /* ============================================================
-   ISU ITEMS — tambah/hapus isu
-   ============================================================ */
     var sources = [
         "instagram",
         "facebook",
@@ -378,15 +334,12 @@
                 scheduleRender();
             },
         );
-
         card.querySelectorAll(
             ".isu-category,.isu-topic,.isu-complaints,.isu-source,.instansi-input",
         ).forEach(function (el) {
             el.addEventListener("input", scheduleRender);
             el.addEventListener("change", scheduleRender);
         });
-
-        /* Tambah instansi */
         card.querySelector(".btn-tambah-instansi").addEventListener(
             "click",
             function () {
@@ -417,8 +370,6 @@
                 renumberIsus();
             },
         );
-
-        /* Remove instansi existing */
         card.querySelectorAll(".btn-remove-instansi").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 btn.closest(".instansi-item").remove();
@@ -446,7 +397,6 @@
                     );
                 })
                 .join("");
-
             var div = document.createElement("div");
             div.className = "item-card isu-item";
             div.innerHTML =
@@ -496,9 +446,6 @@
             scheduleRender();
         });
 
-    /* ============================================================
-   REKKOM ITEMS
-   ============================================================ */
     function renumberRekkoms() {
         document.querySelectorAll(".rekkom-item").forEach(function (card, i) {
             card.querySelector(".form-label").textContent =
@@ -554,19 +501,11 @@
                 scheduleRender();
             });
         });
-
-    /* ============================================================
-   BIND FIELD UTAMA
-   ============================================================ */
     var fieldIds = ["reference_number", "domination", "conclusion"];
     fieldIds.forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener("input", scheduleRender);
     });
-
-    /* ============================================================
-   MODAL & AJAX SUBMIT
-   ============================================================ */
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formRekomendasi");
@@ -581,7 +520,6 @@
     function submitViaAjax(action) {
         document.getElementById("formAction").value = action;
         bsModal.hide();
-
         var formData = new FormData(form);
         var btnSimpan = document.getElementById("btnSimpanSaja");
         var btnCetak = document.getElementById("btnCetakSurat");
@@ -589,7 +527,6 @@
         btnSimpan.disabled = true;
         btnCetak.disabled = true;
         btnOpen.disabled = true;
-
         fetch(form.action, {
             method: "POST",
             headers: {
@@ -648,10 +585,6 @@
         .addEventListener("click", function () {
             submitViaAjax("print");
         });
-
-    /* ============================================================
-   RENDER AWAL & RESIZE
-   ============================================================ */
     if (document.readyState === "complete") {
         renderPages();
     } else {
@@ -662,9 +595,6 @@
         renderTimer = setTimeout(renderPages, 300);
     });
 
-    /* ============================================================
-   GUARD: cegah kehilangan data
-   ============================================================ */
     (function () {
         var formSubmitting = false;
 
@@ -678,7 +608,6 @@
             );
             return data.join("||");
         }
-
         var snapshotAwal = "";
         window.addEventListener("load", function () {
             setTimeout(function () {
@@ -689,18 +618,15 @@
         function formDirty() {
             return snapshotAwal !== "" && getFormSnapshot() !== snapshotAwal;
         }
-
         form.addEventListener("submit", function () {
             formSubmitting = true;
         });
-
         window.addEventListener("beforeunload", function (e) {
             if (formDirty() && !formSubmitting && !window.__formSubmitting) {
                 e.preventDefault();
                 e.returnValue = "";
             }
         });
-
         var backLink = document.querySelector(".back-link");
         if (backLink) {
             backLink.addEventListener("click", function (e) {

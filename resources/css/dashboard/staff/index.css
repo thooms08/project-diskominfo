@@ -17,7 +17,6 @@
         0 2px 6px rgba(26, 110, 232, 0.22);
 }
 
-/* ── M3 Nav Tabs ── */
 #tabStatus.nav-tabs {
     border-bottom: 2px solid #c3c7cf;
 }
@@ -47,7 +46,6 @@
     font-weight: 600;
 }
 
-/* ── M3 Search field ── */
 #inputSearch {
     border: 1.5px solid #c3c7cf;
     background-color: #eaeef5;
@@ -67,7 +65,6 @@
     outline: none;
 }
 
-/* ── M3 Table (tabel staff) ── */
 #tabelStaff .table thead th {
     background-color: #eaeef5;
     color: #43474e;
@@ -94,7 +91,6 @@
     background-color: #f7f9fc;
 }
 
-/* ── M3 Status chip ── */
 .badge-status-active {
     display: inline-flex;
     align-items: center;
@@ -122,7 +118,6 @@
     font-family: "Roboto", sans-serif;
 }
 
-/* ── M3 Avatar ── */
 .staff-avatar-sm {
     width: 34px;
     height: 34px;
@@ -136,7 +131,6 @@
     flex-shrink: 0;
 }
 
-/* ── M3 Icon buttons — edit/delete ── */
 .btn-edit-staff {
     background-color: #d8e6ff;
     color: #001946;
@@ -164,7 +158,6 @@
     color: #410002;
 }
 
-/* ── M3 Modal form controls ── */
 .modal .form-control,
 .modal .form-select {
     border: 1.5px solid #c3c7cf;
@@ -239,7 +232,6 @@
     padding: 16px 24px 20px !important;
 }
 
-/* username/email monospace chip */
 .username-chip {
     display: inline-block;
     background-color: #eaeef5;

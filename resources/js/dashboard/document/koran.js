@@ -1,12 +1,6 @@
 (function () {
     "use strict";
-
-    // Guard: hanya jalan di halaman koran
     if (!document.getElementById("formKoran")) return;
-
-    /* ============================================================
-   DIMENSI KERTAS
-   ============================================================ */
     var SHEET_H = 791;
     var PAD_TOP = 13;
     var PAD_BOT = 56;
@@ -20,14 +14,10 @@
             .replace(/"/g, "&quot;");
     }
 
-    /* ============================================================
-   UPDATE MEASURE
-   ============================================================ */
     function updateMeasure() {
         var tbody = document.getElementById("prevKoranTable");
         if (!tbody) return;
         tbody.innerHTML = "";
-
         document.querySelectorAll(".baris-item").forEach(function (card, i) {
             var media = (
                 card.querySelector(".baris-media")?.value || ""
@@ -42,7 +32,6 @@
                 .filter(function (src) {
                     return src && !src.endsWith("/");
                 });
-
             var imgHtml = allPreviews.length
                 ? allPreviews
                       .map(function (src) {
@@ -54,7 +43,6 @@
                       })
                       .join("")
                 : '<span class="ph">-</span>';
-
             var tr = document.createElement("tr");
             tr.innerHTML =
                 '<td class="col-no">' +
@@ -73,21 +61,16 @@
         });
     }
 
-    /* ============================================================
-   PAGINASI KERTAS
-   ============================================================ */
     function getPageOffsets() {
         var measure = document.getElementById("paperMeasure");
         if (!measure) return [0];
         var totalH = measure.scrollHeight;
         if (totalH <= CONTENT_H) return [0];
-
         var selectors = "tr, p, .tbl-title, .tbl-subtitle";
         var breakElems = measure.querySelectorAll(selectors);
         var measureRect = measure.getBoundingClientRect();
         var offsets = [0],
             currentY = 0;
-
         while (currentY + CONTENT_H < totalH - 5) {
             var targetY = currentY + CONTENT_H,
                 breakY = targetY;
@@ -112,36 +95,28 @@
         return offsets;
     }
 
-    /* ============================================================
-   RENDER HALAMAN KERTAS
-   ============================================================ */
     function renderPages() {
         updateMeasure();
         var measure = document.getElementById("paperMeasure");
         var container = document.getElementById("previewPages");
         if (!measure || !container) return;
         void measure.offsetHeight;
-
         var offsets = getPageOffsets();
         var numPages = offsets.length;
         container.innerHTML = "";
-
         for (var p = 0; p < numPages; p++) {
             var label = document.createElement("div");
             label.className = "preview-page-label";
             label.textContent = "Halaman " + (p + 1) + " dari " + numPages;
             container.appendChild(label);
-
             var sheet = document.createElement("div");
             sheet.className = "preview-sheet";
             sheet.style.height = SHEET_H + "px";
-
             var viewport = document.createElement("div");
             viewport.className = "preview-sheet-viewport";
             var pageH =
                 p < numPages - 1 ? offsets[p + 1] - offsets[p] : CONTENT_H;
             viewport.style.height = pageH + "px";
-
             var inner = measure.cloneNode(true);
             inner.removeAttribute("id");
             inner.querySelectorAll("[id]").forEach(function (e) {
@@ -152,22 +127,17 @@
                 "position:absolute;top:" +
                 -offsets[p] +
                 "px;left:0;width:100%;pointer-events:none;";
-
             viewport.appendChild(inner);
             sheet.appendChild(viewport);
             container.appendChild(sheet);
         }
     }
-
     var renderTimer;
     function scheduleRender() {
         clearTimeout(renderTimer);
         renderTimer = setTimeout(renderPages, 150);
     }
 
-    /* ============================================================
-   BARIS ITEMS
-   ============================================================ */
     function renumberBaris() {
         var items = document.querySelectorAll(".baris-item");
         items.forEach(function (card, i) {
@@ -191,7 +161,6 @@
         var previewWrap = imageItem.querySelector(".img-preview-wrap");
         var previewImg = imageItem.querySelector(".img-preview-wrap img");
         var btnRemove = imageItem.querySelector(".btn-remove-preview");
-
         if (imgInput) {
             imgInput.addEventListener("change", function () {
                 var file = imgInput.files[0];
@@ -218,7 +187,6 @@
                 reader.readAsDataURL(file);
             });
         }
-
         if (btnRemove) {
             btnRemove.addEventListener("click", function () {
                 var cont = card.querySelector(".images-container");
@@ -248,11 +216,9 @@
                 scheduleRender();
             },
         );
-
         card.querySelectorAll(".image-item").forEach(function (item) {
             bindImageItem(item, card);
         });
-
         var btnTambahGambar = card.querySelector(".btn-tambah-gambar");
         if (btnTambahGambar) {
             btnTambahGambar.addEventListener("click", function () {
@@ -278,7 +244,6 @@
                 renumberBaris();
             });
         }
-
         card.querySelectorAll(".baris-media,.baris-news").forEach(
             function (el) {
                 el.addEventListener("input", scheduleRender);
@@ -337,9 +302,6 @@
             scheduleRender();
         });
 
-    /* ============================================================
-   MODAL & AJAX SUBMIT
-   ============================================================ */
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formKoran");
@@ -354,7 +316,6 @@
     function submitViaAjax(action) {
         document.getElementById("formAction").value = action;
         bsModal.hide();
-
         var formData = new FormData(form);
         var btnSimpan = document.getElementById("btnSimpanSaja");
         var btnCetak = document.getElementById("btnCetakSurat");
@@ -362,7 +323,6 @@
         btnSimpan.disabled = true;
         btnCetak.disabled = true;
         btnOpen.disabled = true;
-
         fetch(form.action, {
             method: "POST",
             headers: {
@@ -421,24 +381,16 @@
         .addEventListener("click", function () {
             submitViaAjax("print");
         });
-
-    /* ============================================================
-   RENDER AWAL & RESIZE
-   ============================================================ */
     if (document.readyState === "complete") {
         renderPages();
     } else {
         window.addEventListener("load", renderPages);
     }
-
     window.addEventListener("resize", function () {
         clearTimeout(renderTimer);
         renderTimer = setTimeout(renderPages, 300);
     });
 
-    /* ============================================================
-   GUARD: cegah kehilangan data
-   ============================================================ */
     (function () {
         var formSubmitting = false;
         function getFormSnapshot() {

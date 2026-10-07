@@ -15,7 +15,6 @@
     font-family: "Roboto", sans-serif;
 }
 
-/* M3 form controls override (inside filter-card) */
 .filter-card .form-control,
 .filter-card .form-select {
     border: 1.5px solid #c3c7cf;
@@ -37,7 +36,6 @@
     outline: none;
 }
 
-/* M3 Tonal button — reset */
 .btn-filter-reset {
     background: #eaeef5;
     border: 1px solid #c3c7cf;
@@ -54,7 +52,6 @@
     color: #1a1c1e;
 }
 
-/* M3 Filled button — apply */
 .btn-filter-apply {
     background: #1a6ee8;
     border: none;
@@ -76,7 +73,6 @@
         0 2px 6px rgba(26, 110, 232, 0.22);
 }
 
-/* M3 Card wrapper */
 .track-wrapper {
     background: #ffffff;
     border: 1px solid #c3c7cf;

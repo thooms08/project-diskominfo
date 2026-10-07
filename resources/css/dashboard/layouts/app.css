@@ -1,6 +1,3 @@
-/* ══════════════════════════════════════
-           M3 COLOR TOKENS
-        ══════════════════════════════════════ */
 :root {
     --md-primary: #1a6ee8;
     --md-on-primary: #ffffff;
@@ -40,9 +37,6 @@ body {
     overflow-x: hidden;
 }
 
-/* ══════════════════════════════════════
-           LAYOUT — tanpa sidebar permanen
-        ══════════════════════════════════════ */
 #page-content-wrapper {
     display: flex;
     flex-direction: column;
@@ -55,9 +49,6 @@ body {
     background-color: var(--md-surface);
 }
 
-/* ══════════════════════════════════════
-           TOP APP BAR
-        ══════════════════════════════════════ */
 .top-app-bar {
     display: flex;
     align-items: center;
@@ -86,7 +77,6 @@ body {
     pointer-events: none;
 }
 
-/* Brand logo di topbar */
 .topbar-brand {
     display: flex;
     align-items: center;
@@ -114,7 +104,6 @@ body {
     letter-spacing: 0.3px;
 }
 
-/* ── M3 Icon Button (generic) ── */
 .icon-btn {
     width: 40px;
     height: 40px;
@@ -136,10 +125,6 @@ body {
     background-color: var(--md-surface-container);
 }
 
-/* ══════════════════════════════════════
-           AVATAR DROPDOWN (topbar kanan)
-        ══════════════════════════════════════ */
-/* User area — dorong ke ujung kanan */
 .topbar-user {
     display: flex;
     align-items: center;
@@ -175,7 +160,6 @@ body {
     color: #1a3461;
 }
 
-/* Avatar button */
 .avatar-btn {
     width: 40px;
     height: 40px;
@@ -201,7 +185,6 @@ body {
     box-shadow: 0 2px 6px rgba(26, 110, 232, 0.38);
 }
 
-/* Dropdown menu */
 .avatar-dropdown {
     position: absolute;
     top: calc(100% + 8px);
@@ -229,7 +212,6 @@ body {
     pointer-events: auto;
 }
 
-/* Dropdown header */
 .avatar-dropdown-header {
     padding: 14px 16px 10px;
     border-bottom: 1px solid var(--md-surface-container);
@@ -246,7 +228,6 @@ body {
     margin-top: 1px;
 }
 
-/* Dropdown item */
 .avatar-dropdown-item {
     display: flex;
     align-items: center;
@@ -284,11 +265,6 @@ body {
     background-color: #ffdad6;
 }
 
-/* ══════════════════════════════════════
-           FAB NAVIGATION (kiri bawah)
-        ══════════════════════════════════════ */
-
-/* Backdrop overlay saat menu FAB terbuka */
 #fabBackdrop {
     position: fixed;
     inset: 0;
@@ -303,7 +279,6 @@ body {
     pointer-events: auto;
 }
 
-/* FAB container */
 #fabNav {
     position: fixed;
     left: 20px;
@@ -315,7 +290,6 @@ body {
     gap: 12px;
 }
 
-/* Main FAB button */
 .fab-main {
     width: 56px;
     height: 56px;
@@ -349,7 +323,7 @@ body {
     transform: rotate(45deg);
     background-color: #1562d4;
 }
-/* Icon dalam FAB */
+
 .fab-main .fab-icon-open,
 .fab-main .fab-icon-close {
     position: absolute;
@@ -370,7 +344,6 @@ body {
     transform: rotate(0deg) scale(1);
 }
 
-/* FAB mini items (menu) */
 .fab-menu {
     display: flex;
     flex-direction: column-reverse;
@@ -391,7 +364,7 @@ body {
         transform 0.2s ease;
     text-decoration: none;
 }
-/* Staggered animation */
+
 .fab-item:nth-child(1) {
     transition-delay: 0s;
 }
@@ -423,7 +396,6 @@ body {
     transition-delay: 0s;
 }
 
-/* Mini FAB icon button */
 .fab-mini {
     width: 40px;
     height: 40px;
@@ -449,7 +421,6 @@ body {
     color: var(--md-on-primary);
 }
 
-/* Label — tinggi sama dengan icon (40px) agar sejajar */
 .fab-label {
     background-color: var(--md-inverse-surface);
     color: var(--md-inverse-on-surface);

@@ -1,9 +1,5 @@
 (function () {
     "use strict";
-
-    /* ══════════════════════════════════════
-       FAB NAVIGATION
-    ══════════════════════════════════════ */
     const fabMain = document.getElementById("fabMainBtn");
     const fabNav = document.getElementById("fabNav");
     const fabBackdrop = document.getElementById("fabBackdrop");
@@ -21,21 +17,14 @@
         fabBackdrop.classList.remove("show");
         fabMain.setAttribute("aria-expanded", "false");
     }
-
     fabMain.addEventListener("click", function () {
         fabNav.classList.contains("open") ? closeFab() : openFab();
     });
-
     fabBackdrop.addEventListener("click", closeFab);
 
-    // Tutup FAB saat item menu diklik
     document.querySelectorAll("#fabMenu .fab-mini").forEach(function (el) {
         el.addEventListener("click", closeFab);
     });
-
-    /* ══════════════════════════════════════
-       AVATAR DROPDOWN
-    ══════════════════════════════════════ */
     const avatarBtn = document.getElementById("avatarBtn");
     const avatarDropdown = document.getElementById("avatarDropdown");
 
@@ -50,7 +39,6 @@
         avatarBtn.classList.remove("open");
         avatarBtn.setAttribute("aria-expanded", "false");
     }
-
     avatarBtn.addEventListener("click", function (e) {
         e.stopPropagation();
         avatarDropdown.classList.contains("show")
@@ -58,7 +46,6 @@
             : openDropdown();
     });
 
-    // Klik di luar tutup dropdown
     document.addEventListener("click", function (e) {
         if (
             !avatarBtn.contains(e.target) &&
@@ -68,20 +55,14 @@
         }
     });
 
-    // Tutup dengan Escape
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
             closeDropdown();
             closeFab();
         }
     });
-
-    /* ══════════════════════════════════════
-       KONFIRMASI LOGOUT
-    ══════════════════════════════════════ */
     const btnLogout = document.getElementById("btnLogout");
     const formLogout = document.getElementById("formLogout");
-
     if (btnLogout && formLogout) {
         btnLogout.addEventListener("click", function () {
             closeDropdown();

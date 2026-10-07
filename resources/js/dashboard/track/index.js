@@ -1,11 +1,7 @@
 (function () {
     "use strict";
-
-    // Guard: hanya jalan di halaman track
     if (!document.getElementById("listContainer")) return;
-
     const urlList = window.__SIPENDO_TRACK_LIST_URL__ || "/";
-
     function buildParams() {
         const from = document.getElementById("filterFrom").value;
         const to = document.getElementById("filterTo").value;
@@ -75,8 +71,6 @@
             });
         });
     }
-
-    // Alias agar bisa dipakai di bindPagination closure
     const container = document.getElementById("listContainer");
 
     document.getElementById("btnApply").addEventListener("click", function () {
@@ -90,14 +84,10 @@
         document.getElementById("filterAction").value = "all";
         loadList(1);
     });
-
-    // Enter di date input langsung apply
     ["filterFrom", "filterTo"].forEach(function (id) {
         document.getElementById(id).addEventListener("keydown", function (e) {
             if (e.key === "Enter") loadList(1);
         });
     });
-
-    // Muat saat halaman pertama kali terbuka
     loadList(1);
 })();

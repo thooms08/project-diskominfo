@@ -7,7 +7,6 @@ body {
     padding: 0;
 }
 
-/* ===== JUDUL ===== */
 .tbl-title {
     font-size: 16px;
     font-weight: bold;
@@ -23,7 +22,6 @@ body {
     margin: 0 0 10pt 0;
 }
 
-/* ===== TABEL DATA ===== */
 .tbl-medsos {
     width: 100%;
     border-collapse: collapse;

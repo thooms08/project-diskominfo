@@ -1,23 +1,15 @@
 (function () {
     "use strict";
-
-    // Guard: hanya jalan di halaman medsos
     if (!document.getElementById("formMedsos")) return;
-
-    /* ============================================================
-   PREVIEW — dimensi sama dengan p-rekomendasi
-   ============================================================ */
     var SHEET_H = 791;
     var PAD_TOP = 13;
     var PAD_BOT = 56;
     var CONTENT_H = SHEET_H - PAD_TOP - PAD_BOT;
 
-    /* ---- Update konten #paperMeasure berdasarkan nilai form ---- */
     function updateMeasure() {
         var tbody = document.getElementById("prevMedsosTable");
         if (!tbody) return;
         tbody.innerHTML = "";
-
         document.querySelectorAll(".baris-item").forEach(function (card, i) {
             var account = (
                 card.querySelector(".baris-account")?.value || ""
@@ -29,7 +21,6 @@
                 })
                 .filter(Boolean);
             var imgEl = card.querySelector(".baris-image");
-            /* Kumpulkan semua preview gambar dalam baris ini */
             var allPreviews = Array.from(
                 card.querySelectorAll(".img-preview-wrap.show img"),
             )
@@ -39,7 +30,6 @@
                 .filter(function (src) {
                     return src && !src.endsWith("/");
                 });
-
             var instHtml = insts.length
                 ? insts
                       .map(function (n, idx) {
@@ -47,7 +37,6 @@
                       })
                       .join("")
                 : '<span class="ph">-</span>';
-
             var imgHtml = allPreviews.length
                 ? allPreviews
                       .map(function (src) {
@@ -59,7 +48,6 @@
                       })
                       .join("")
                 : '<span class="ph">-</span>';
-
             var tr = document.createElement("tr");
             tr.innerHTML =
                 '<td style="text-align:center;">' +
@@ -81,7 +69,6 @@
         });
     }
 
-    /* ---- Escape HTML ---- */
     function esc(s) {
         return String(s)
             .replace(/&/g, "&amp;")
@@ -90,23 +77,19 @@
             .replace(/"/g, "&quot;");
     }
 
-    /* ---- Paginasi kertas ---- */
     function getPageOffsets() {
         var measure = document.getElementById("paperMeasure");
         if (!measure) return [0];
         var totalH = measure.scrollHeight;
         if (totalH <= CONTENT_H) return [0];
-
         var selectors = "tr, p, li, .tbl-title, .ttd-wrap, .footer-qr";
         var breakElems = measure.querySelectorAll(selectors);
         var measureRect = measure.getBoundingClientRect();
         var offsets = [0];
         var currentY = 0;
-
         while (currentY + CONTENT_H < totalH - 5) {
             var targetY = currentY + CONTENT_H;
             var breakY = targetY;
-
             for (var i = 0; i < breakElems.length; i++) {
                 var el = breakElems[i];
                 var rect = el.getBoundingClientRect();
@@ -147,27 +130,22 @@
         var container = document.getElementById("previewPages");
         if (!measure || !container) return;
         void measure.offsetHeight;
-
         var offsets = getPageOffsets();
         var numPages = offsets.length;
         container.innerHTML = "";
-
         for (var p = 0; p < numPages; p++) {
             var label = document.createElement("div");
             label.className = "preview-page-label";
             label.textContent = "Halaman " + (p + 1) + " dari " + numPages;
             container.appendChild(label);
-
             var sheet = document.createElement("div");
             sheet.className = "preview-sheet";
             sheet.style.height = SHEET_H + "px";
-
             var viewport = document.createElement("div");
             viewport.className = "preview-sheet-viewport";
             var pageH =
                 p < numPages - 1 ? offsets[p + 1] - offsets[p] : CONTENT_H;
             viewport.style.height = pageH + "px";
-
             var inner = measure.cloneNode(true);
             inner.removeAttribute("id");
             inner.querySelectorAll("[id]").forEach(function (e) {
@@ -185,16 +163,12 @@
         }
     }
 
-    /* ---- Debounce ---- */
     var renderTimer;
     function scheduleRender() {
         clearTimeout(renderTimer);
         renderTimer = setTimeout(renderPages, 150);
     }
 
-    /* ============================================================
-   BARIS ITEMS
-   ============================================================ */
     function renumberBaris() {
         var items = document.querySelectorAll(".baris-item");
         items.forEach(function (card, i) {
@@ -204,7 +178,6 @@
                 "d-none",
                 items.length <= 1,
             );
-            /* Update name attributes */
             card.querySelector(".baris-account").name =
                 "rows[" + i + "][socmed_account]";
             card.querySelectorAll(".baris-image").forEach(function (inp) {
@@ -222,7 +195,6 @@
         var previewWrap = imageItem.querySelector(".img-preview-wrap");
         var previewImg = imageItem.querySelector(".img-preview-wrap img");
         var btnRemove = imageItem.querySelector(".btn-remove-preview");
-
         if (imgInput) {
             imgInput.addEventListener("change", function () {
                 var file = imgInput.files[0];
@@ -249,7 +221,6 @@
                 reader.readAsDataURL(file);
             });
         }
-
         if (btnRemove) {
             btnRemove.addEventListener("click", function () {
                 var container = card.querySelector(".images-container");
@@ -257,11 +228,9 @@
                 if (allItems.length > 1) {
                     imageItem.remove();
                 } else {
-                    /* Jika hanya 1 slot, kosongkan saja */
                     if (imgInput) imgInput.value = "";
                     if (previewImg) previewImg.src = "";
                     previewWrap.classList.remove("show");
-                    /* Hapus hidden existing_images jika ada */
                     var hiddenInput =
                         imageItem.querySelector("input[type=hidden]");
                     if (hiddenInput) hiddenInput.remove();
@@ -282,12 +251,9 @@
             },
         );
 
-        /* Bind semua image-item yang sudah ada */
         card.querySelectorAll(".image-item").forEach(function (item) {
             bindImageItem(item, card);
         });
-
-        /* Tombol tambah gambar */
         var btnTambahGambar = card.querySelector(".btn-tambah-gambar");
         if (btnTambahGambar) {
             btnTambahGambar.addEventListener("click", function () {
@@ -313,8 +279,6 @@
                 renumberBaris();
             });
         }
-
-        /* Instansi tambah */
         card.querySelector(".btn-tambah-instansi").addEventListener(
             "click",
             function () {
@@ -341,7 +305,6 @@
             },
         );
 
-        /* Remove instansi */
         card.querySelectorAll(".btn-remove-instansi").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 btn.closest(".instansi-item").remove();
@@ -349,7 +312,6 @@
                 scheduleRender();
             });
         });
-
         card.querySelectorAll(
             ".baris-account,.baris-news,.instansi-input",
         ).forEach(function (el) {
@@ -357,10 +319,8 @@
         });
     }
 
-    /* Bind existing baris items (server-rendered) */
     document.querySelectorAll(".baris-item").forEach(bindBarisEvents);
 
-    /* Tambah baris baru */
     document
         .getElementById("btnTambahBaris")
         .addEventListener("click", function () {
@@ -424,15 +384,10 @@
             renumberBaris();
             scheduleRender();
         });
-
-    /* ============================================================
-   MODAL & AJAX SUBMIT
-   ============================================================ */
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formMedsos");
     var indexUrl = window.__SIPENDO_INDEX_URL__ || "/";
-
     document
         .getElementById("btnOpenModal")
         .addEventListener("click", function () {
@@ -442,16 +397,13 @@
     function submitViaAjax(action) {
         document.getElementById("formAction").value = action;
         bsModal.hide();
-
         var formData = new FormData(form);
-
         var btnSimpan = document.getElementById("btnSimpanSaja");
         var btnCetak = document.getElementById("btnCetakSurat");
         var btnOpen = document.getElementById("btnOpenModal");
         btnSimpan.disabled = true;
         btnCetak.disabled = true;
         btnOpen.disabled = true;
-
         fetch(form.action, {
             method: "POST",
             headers: {
@@ -480,9 +432,7 @@
                     btnOpen.disabled = false;
                     return;
                 }
-
                 window.__formSubmitting = true;
-
                 Swal.fire({
                     icon: "success",
                     title: "Berhasil!",
@@ -520,27 +470,18 @@
             submitViaAjax("print");
         });
 
-    /* ============================================================
-   RENDER AWAL
-   ============================================================ */
     if (document.readyState === "complete") {
         renderPages();
     } else {
         window.addEventListener("load", renderPages);
     }
 
-    /* ============================================================
-   SIDEBAR SYNC
-   ============================================================ */
     (function () {
         var sidebarToggle = document.getElementById("sidebarToggle");
         var sidebar = document.getElementById("sidebar");
         if (!sidebarToggle || !sidebar) return;
     })();
 
-    /* ============================================================
-   GUARD: cegah kehilangan data
-   ============================================================ */
     (function () {
         var formSubmitting = false;
 
@@ -554,7 +495,6 @@
             });
             return data.join("||");
         }
-
         var snapshotAwal = "";
         window.addEventListener("load", function () {
             setTimeout(function () {
@@ -565,18 +505,15 @@
         function formDirty() {
             return snapshotAwal !== "" && getFormSnapshot() !== snapshotAwal;
         }
-
         form.addEventListener("submit", function () {
             formSubmitting = true;
         });
-
         window.addEventListener("beforeunload", function (e) {
             if (formDirty() && !formSubmitting && !window.__formSubmitting) {
                 e.preventDefault();
                 e.returnValue = "";
             }
         });
-
         var backLink = document.querySelector(".back-link");
         if (backLink) {
             backLink.addEventListener("click", function (e) {

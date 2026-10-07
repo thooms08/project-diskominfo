@@ -25,7 +25,6 @@
     background-color: #f7f9fc;
 }
 
-/* ── M3 Action badge chips ── */
 .badge-action {
     display: inline-flex;
     align-items: center;
@@ -53,7 +52,6 @@
     border: 1px solid #ffb4ab;
 }
 
-/* ── M3 Document type chips ── */
 .badge-doc {
     display: inline-flex;
     align-items: center;
@@ -80,7 +78,6 @@
     border: 1px solid #fcd34d;
 }
 
-/* ── Staff avatar ── */
 .staff-avatar {
     width: 32px;
     height: 32px;
@@ -95,7 +92,6 @@
     flex-shrink: 0;
 }
 
-/* ── Empty state ── */
 .empty-state {
     text-align: center;
     padding: 56px 24px;
@@ -107,7 +103,6 @@
     display: block;
 }
 
-/* ── Pagination ── */
 .pagination-wrap {
     padding: 12px 20px;
     border-top: 1px solid #eaeef5;
