@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <title>Lampiran Koran</title>
-@vite('resources/css/dashboard/document/generate/pdf-koran.css')
+<style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-koran.css')) !!}</style>
 </head>
 <body>
 

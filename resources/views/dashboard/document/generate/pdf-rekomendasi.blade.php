@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <title>Surat Rekomendasi {{ $recomendation->reference_number }}</title>
-@vite('resources/css/dashboard/document/generate/pdf-rekomendasi.css')
+<style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-rekomendasi.css')) !!}</style>
 </head>
 <body>
 
