@@ -111,7 +111,7 @@
 
 @push('scripts')
 <script>
-window.__SIPENDO_PROFILE__ = {
+window.__KOBIK_PROFILE__ = {
     urlUpdate:        "{{ route('profile.update') }}",
     urlCheckUsername: "{{ route('staff.checkUsername') }}",
     urlCheckEmail:    "{{ route('staff.checkEmail') }}",

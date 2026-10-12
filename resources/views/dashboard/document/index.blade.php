@@ -145,8 +145,8 @@
 @endsection
 @push('scripts')
 <script>
-window.__SIPENDO_DOC_FLASH_SUCCESS__ = @json(session('success'));
-window.__SIPENDO_DOC_FLASH_DELETE__  = @json(session('success_delete'));
+window.__KOBIK_DOC_FLASH_SUCCESS__ = @json(session('success'));
+window.__KOBIK_DOC_FLASH_DELETE__  = @json(session('success_delete'));
 </script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endpush

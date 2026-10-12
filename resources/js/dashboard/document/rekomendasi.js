@@ -14,6 +14,36 @@
             .replace(/"/g, "&quot;");
     }
 
+    var BULAN_ID = [
+        "Januari","Februari","Maret","April","Mei","Juni",
+        "Juli","Agustus","September","Oktober","November","Desember"
+    ];
+    var HARI_ID = [
+        "Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"
+    ];
+
+    function formatTanggalSurat(val) {
+        if (!val) return "Belum diisi";
+        var parts = val.split("-");
+        if (parts.length !== 3) return "Belum diisi";
+        var d = parseInt(parts[2], 10);
+        var m = parseInt(parts[1], 10) - 1;
+        var y = parseInt(parts[0], 10);
+        return d + " " + BULAN_ID[m] + " " + y;
+    }
+
+    function formatPeriodeSurat(val) {
+        if (!val) return "...";
+        var parts = val.split("-");
+        if (parts.length !== 3) return "...";
+        var d = parseInt(parts[2], 10);
+        var m = parseInt(parts[1], 10) - 1;
+        var y = parseInt(parts[0], 10);
+        var date = new Date(y, m, d);
+        var hari = HARI_ID[date.getDay()];
+        return hari + ", " + d + " " + BULAN_ID[m] + " " + y;
+    }
+
     function updateMeasure() {
         var nomor = document.getElementById("reference_number");
         var elNomor = document.getElementById("prevNomor");
@@ -21,6 +51,14 @@
             var v = nomor ? nomor.value.trim() : "";
             elNomor.textContent = v || "Belum diisi";
             elNomor.className = v ? "" : "ph";
+        }
+        var dateEl = document.getElementById("letter_date");
+        var elTanggal = document.getElementById("prevTanggal");
+        var elPeriode = document.getElementById("prevPeriode");
+        if (dateEl) {
+            var dv = dateEl.value.trim();
+            if (elTanggal) elTanggal.textContent = formatTanggalSurat(dv);
+            if (elPeriode) elPeriode.textContent = formatPeriodeSurat(dv);
         }
         var prevDears = document.getElementById("prevDears");
         if (prevDears) {
@@ -506,10 +544,12 @@
         var el = document.getElementById(id);
         if (el) el.addEventListener("input", scheduleRender);
     });
+    var dateInput = document.getElementById("letter_date");
+    if (dateInput) dateInput.addEventListener("change", scheduleRender);
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formRekomendasi");
-    var indexUrl = window.__SIPENDO_INDEX_URL__ || "/";
+    var indexUrl = window.__KOBIK_INDEX_URL__ || "/";
 
     document
         .getElementById("btnOpenModal")

@@ -25,6 +25,7 @@ class DRecomendationController extends Controller
     {
         $request->validate([
             'reference_number'              => 'required|string|max:255',
+            'letter_date'                   => 'required|date',
             'domination'                    => 'required|string',
             'conclusion'                    => 'required|string',
             'dears'                         => 'required|array|min:1',
@@ -40,6 +41,8 @@ class DRecomendationController extends Controller
             'issues.*.r_instations.*'       => 'required|string|max:255',
         ], [
             'reference_number.required'              => 'Nomor surat wajib diisi.',
+            'letter_date.required'                   => 'Tanggal surat wajib diisi.',
+            'letter_date.date'                       => 'Format tanggal surat tidak valid.',
             'domination.required'                    => 'Kolom dominasi wajib diisi.',
             'conclusion.required'                    => 'Kesimpulan dan penutup wajib diisi.',
             'dears.required'                         => 'Minimal satu penerima wajib diisi.',
@@ -58,6 +61,7 @@ class DRecomendationController extends Controller
 
         $recomendation = Recomendation::create([
             'reference_number' => $request->reference_number,
+            'letter_date'      => $request->letter_date,
             'domination'       => $request->domination,
             'conclusion'       => $request->conclusion,
         ]);
@@ -152,6 +156,7 @@ class DRecomendationController extends Controller
     {
         $request->validate([
             'reference_number'              => 'required|string|max:255',
+            'letter_date'                   => 'required|date',
             'domination'                    => 'required|string',
             'conclusion'                    => 'required|string',
             'dears'                         => 'required|array|min:1',
@@ -167,6 +172,8 @@ class DRecomendationController extends Controller
             'issues.*.r_instations.*'       => 'required|string|max:255',
         ], [
             'reference_number.required'              => 'Nomor surat wajib diisi.',
+            'letter_date.required'                   => 'Tanggal surat wajib diisi.',
+            'letter_date.date'                       => 'Format tanggal surat tidak valid.',
             'domination.required'                    => 'Kolom dominasi wajib diisi.',
             'conclusion.required'                    => 'Kesimpulan dan penutup wajib diisi.',
             'dears.required'                         => 'Minimal satu penerima wajib diisi.',
@@ -185,6 +192,7 @@ class DRecomendationController extends Controller
 
         $recomendation->update([
             'reference_number' => $request->reference_number,
+            'letter_date'      => $request->letter_date,
             'domination'       => $request->domination,
             'conclusion'       => $request->conclusion,
         ]);

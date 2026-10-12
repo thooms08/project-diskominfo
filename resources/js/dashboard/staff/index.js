@@ -3,10 +3,10 @@
     if (!document.getElementById("inputSearch")) return;
     let activeTab = "active";
     let searchTimer = null;
-    const urlSearch = window.__SIPENDO_STAFF_URLS__.search;
-    const urlStore = window.__SIPENDO_STAFF_URLS__.store;
-    const urlCheckUsername = window.__SIPENDO_STAFF_URLS__.checkUsername;
-    const urlCheckEmail = window.__SIPENDO_STAFF_URLS__.checkEmail;
+    const urlSearch = window.__KOBIK_STAFF_URLS__.search;
+    const urlStore = window.__KOBIK_STAFF_URLS__.store;
+    const urlCheckUsername = window.__KOBIK_STAFF_URLS__.checkUsername;
+    const urlCheckEmail = window.__KOBIK_STAFF_URLS__.checkEmail;
     const csrfToken =
         document.querySelector('meta[name="csrf-token"]')?.content ?? "";
     let timerTambahUsername = null;

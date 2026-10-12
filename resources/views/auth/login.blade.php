@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>window.__SIPENDO_LOGIN_ERROR__ = @json(session('error'));</script>
+    <script>window.__KOBIK_LOGIN_ERROR__ = @json(session('error'));</script>
     @vite(['resources/css/auth/login.css', 'resources/js/auth/login.js'])
 </head>
 <body>
@@ -34,7 +34,7 @@
         </div>
         <div class="panel-left-content">
             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg/300px-Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg.png" alt="Logo">
-            <h1>Portal SIPENDO</h1>
+            <h1>Portal KOBIK</h1>
             <p>Sistem Informasi Terpadu Administrasi Pemerintahan Daerah. Silakan masuk untuk mengakses layanan internal.</p>
         </div>
     </div>
@@ -90,7 +90,7 @@
                 <button type="submit" class="m3-btn-filled">Masuk</button>
             </form>
             <div class="brand-mark">
-                <strong>SIPENDO</strong> &mdash; Sistem Informasi Dokumen Pemerintahan
+                <strong>KOBIK</strong> &mdash; Sistem Informasi Dokumen Pemerintahan
             </div>
         </div>
     </div>

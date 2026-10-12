@@ -1,7 +1,7 @@
 (function () {
     "use strict";
     if (!document.getElementById("listContainer")) return;
-    const urlList = window.__SIPENDO_TRACK_LIST_URL__ || "/";
+    const urlList = window.__KOBIK_TRACK_LIST_URL__ || "/";
     function buildParams() {
         const from = document.getElementById("filterFrom").value;
         const to = document.getElementById("filterTo").value;

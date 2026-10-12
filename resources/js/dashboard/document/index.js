@@ -1,21 +1,21 @@
 (function () {
     if (!document.querySelector(".history-row, #searchInput")) return;
-    if (window.__SIPENDO_DOC_FLASH_SUCCESS__) {
+    if (window.__KOBIK_DOC_FLASH_SUCCESS__) {
         Swal.fire({
             icon: "success",
             title: "Berhasil Disimpan",
-            text: window.__SIPENDO_DOC_FLASH_SUCCESS__,
+            text: window.__KOBIK_DOC_FLASH_SUCCESS__,
             confirmButtonColor: "#2563eb",
             confirmButtonText: "Oke",
             timer: 4000,
             timerProgressBar: true,
         });
     }
-    if (window.__SIPENDO_DOC_FLASH_DELETE__) {
+    if (window.__KOBIK_DOC_FLASH_DELETE__) {
         Swal.fire({
             icon: "success",
             title: "Berhasil Dihapus",
-            text: window.__SIPENDO_DOC_FLASH_DELETE__,
+            text: window.__KOBIK_DOC_FLASH_DELETE__,
             confirmButtonColor: "#2563eb",
             confirmButtonText: "Oke",
             timer: 3000,
@@ -32,8 +32,8 @@
     }
 
     if (
-        window.__SIPENDO_DOC_FLASH_SUCCESS__ ||
-        window.__SIPENDO_DOC_FLASH_DELETE__
+        window.__KOBIK_DOC_FLASH_SUCCESS__ ||
+        window.__KOBIK_DOC_FLASH_DELETE__
     ) {
         setTimeout(animateRows, 400);
     } else {

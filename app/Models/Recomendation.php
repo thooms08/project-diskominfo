@@ -14,7 +14,15 @@ class Recomendation extends Model
         'reference_number',
         'domination',
         'conclusion',
+        'letter_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'letter_date' => 'date',
+        ];
+    }
 
     public function getRouteKeyName(): string
     {

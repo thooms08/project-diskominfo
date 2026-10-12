@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const redirectUrl = window.__SIPENDO_INDEX_URL__ || "/";
+    const redirectUrl = window.__KOBIK_INDEX_URL__ || "/";
     const duration = 5000;
     const intervalTime = 50;
     const totalSteps = duration / intervalTime;

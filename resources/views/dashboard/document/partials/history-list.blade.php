@@ -45,7 +45,11 @@
                 </span>
             </td>
             <td class="text-secondary" style="font-size:0.85rem;">
-                {{ $bundle->created_at->format('d M Y, H:i') }}
+                @if($bundle->recomendation && $bundle->recomendation->letter_date)
+                    {{ $bundle->recomendation->letter_date->translatedFormat('d M Y') }}
+                @else
+                    {{ $bundle->created_at->format('d M Y, H:i') }}
+                @endif
             </td>
             <td>
                 <div class="d-flex gap-1">

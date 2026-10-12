@@ -9,6 +9,9 @@ use App\Http\Controllers\DSocmedController;
 use App\Http\Controllers\DNewspaperController;
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\ProfileController;
+use App\Models\DocumentBundle;
+use App\Models\User;
+use App\Models\ActivityLog;
 
 // Halaman utama
 Route::get('/', function () {
@@ -24,7 +27,15 @@ Route::middleware('guest')->group(function () {
 // Auth
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-        return view('dashboard.index');
+        $summaryData = [];
+        if (auth()->user()->role === 'admin') {
+            $summaryData = [
+                'totalDokumen'   => DocumentBundle::count(),
+                'totalStaff'     => User::where('role', 'staff')->count(),
+                'totalAktivitas' => ActivityLog::count(),
+            ];
+        }
+        return view('dashboard.index', $summaryData);
     })->name('dashboard');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

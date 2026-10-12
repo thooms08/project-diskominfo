@@ -41,7 +41,7 @@
                     </tr>
                 </table>
             </td>
-            <td class="meta-right">Karawang, {{ $recomendation->created_at->translatedFormat('d F Y') }}</td>
+            <td class="meta-right">Karawang, {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('d F Y') }}</td>
         </tr>
     </table>
     <div class="yth-section">
@@ -60,7 +60,7 @@
         </table>
     </div>
     <div class="surat-body">
-        <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ $recomendation->created_at->translatedFormat('l, d F Y') }} per pukul 12.00 WIB.</p>
+        <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('l, d F Y') }} per pukul 12.00 WIB.</p>
         <div class="section-title"><table class="section-title-table"><tr><td class="st-point">A.</td><td>PENDAHULUAN</td></tr></table></div>
         <div class="section-body">
             <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia Nomor 4 Tahun 2024 tentang Penyelenggaraan Urusan Pemerintahan Konkuren Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan bahwa Sub Kegiatan Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya adalah melakukan pemantauan isu publik serta pemantauan aduan masyarakat.</p>

@@ -387,7 +387,7 @@
     var modalEl = document.getElementById("modalSimpan");
     var bsModal = new bootstrap.Modal(modalEl);
     var form = document.getElementById("formMedsos");
-    var indexUrl = window.__SIPENDO_INDEX_URL__ || "/";
+    var indexUrl = window.__KOBIK_INDEX_URL__ || "/";
     document
         .getElementById("btnOpenModal")
         .addEventListener("click", function () {

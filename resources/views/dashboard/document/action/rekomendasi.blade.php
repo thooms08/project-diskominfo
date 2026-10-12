@@ -52,6 +52,16 @@
                 @error('reference_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="mb-4">
+                <label for="letter_date" class="form-label fw-semibold text-dark">
+                    Tanggal Surat <span class="text-danger">*</span>
+                </label>
+                <input type="date"
+                       class="form-control @error('letter_date') is-invalid @enderror"
+                       id="letter_date" name="letter_date"
+                       value="{{ old('letter_date', $isEdit ? optional($recomendation->letter_date)->format('Y-m-d') : now()->format('Y-m-d')) }}">
+                @error('letter_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-4">
                 <label class="form-label fw-semibold text-dark d-flex align-items-center justify-content-between">
                     <span>Yang Terhormat <span class="text-danger">*</span></span>
                     <button type="button" class="btn btn-sm btn-soft-primary px-3" id="btnTambahDear">
@@ -275,6 +285,6 @@
 </div>
 @endsection
 @push('scripts')
-<script>window.__SIPENDO_INDEX_URL__ = "{{ route('documents.index') }}";</script>
+<script>window.__KOBIK_INDEX_URL__ = "{{ route('documents.index') }}";</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endpush

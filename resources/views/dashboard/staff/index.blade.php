@@ -216,7 +216,7 @@
 
 @push('scripts')
 <script>
-window.__SIPENDO_STAFF_URLS__ = {
+window.__KOBIK_STAFF_URLS__ = {
     search:        "{{ route('staff.search') }}",
     store:         "{{ route('staff.store') }}",
     checkUsername: "{{ route('staff.checkUsername') }}",

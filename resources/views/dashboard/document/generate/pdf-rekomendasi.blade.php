@@ -54,7 +54,7 @@
                 </table>
             </td>
             <td class="meta-right">
-                Karawang, {{ $recomendation->created_at->translatedFormat('d F Y') }}
+                Karawang, {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('d F Y') }}
             </td>
         </tr>
     </table>
@@ -80,7 +80,7 @@
     </div>
     <!-- Body Surat -->
     <div class="surat-body">
-        <p> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ $recomendation->created_at->translatedFormat('l, d F Y') }} per pukul 12.00 WIB. </p>
+        <p> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('l, d F Y') }} per pukul 12.00 WIB. </p>
         <div class="section-title">
             <table class="section-title-table"><tr>
                 <td class="st-point">A.</td><td>PENDAHULUAN</td>

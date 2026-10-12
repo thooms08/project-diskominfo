@@ -12,7 +12,7 @@
             @if(Auth::user()->role === 'admin')
                 <h2 class="welcome-title">Selamat Datang, Admin!</h2>
                 <p class="welcome-body">
-                    Anda memiliki kendali penuh atas sistem SIPENDO ini. Kelola dokumen, akun staff, dan pantau seluruh riwayat aktivitas secara menyeluruh.
+                    Anda memiliki kendali penuh atas sistem KOBIK ini. Kelola dokumen, akun staff, dan pantau seluruh riwayat aktivitas secara menyeluruh.
                 </p>
             @else
                 <h2 class="welcome-title">Selamat Datang, {{ Auth::user()->name }}!</h2>
@@ -38,7 +38,7 @@
                 <div class="stat-card primary">
                     <div class="stat-card-text">
                         <h6>Total Penerbitan Dokumen</h6>
-                        <h3>0</h3>
+                        <h3>{{ $totalDokumen }}</h3>
                     </div>
                     <i class="fa-solid fa-file-contract stat-card-icon"></i>
                 </div>
@@ -47,7 +47,7 @@
                 <div class="stat-card secondary-green">
                     <div class="stat-card-text">
                         <h6>Total Akun Staff</h6>
-                        <h3>0</h3>
+                        <h3>{{ $totalStaff }}</h3>
                     </div>
                     <i class="fa-solid fa-user-check stat-card-icon"></i>
                 </div>
@@ -56,7 +56,7 @@
                 <div class="stat-card tertiary">
                     <div class="stat-card-text">
                         <h6>Total Aktivitas Penerbitan</h6>
-                        <h3>0</h3>
+                        <h3>{{ $totalAktivitas }}</h3>
                     </div>
                     <i class="fa-solid fa-chart-line stat-card-icon"></i>
                 </div>

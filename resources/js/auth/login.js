@@ -13,11 +13,11 @@ togglePassword.addEventListener("click", function () {
         eyeIcon.classList.add("fa-eye-slash");
     }
 });
-if (window.__SIPENDO_LOGIN_ERROR__) {
+if (window.__KOBIK_LOGIN_ERROR__) {
     Swal.fire({
         icon: "error",
         title: "Gagal Login!",
-        text: window.__SIPENDO_LOGIN_ERROR__,
+        text: window.__KOBIK_LOGIN_ERROR__,
         confirmButtonColor: "#1A6EE8",
         confirmButtonText: "Coba Lagi",
     });

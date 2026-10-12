@@ -70,5 +70,5 @@
 @endsection
 
 @push('scripts')
-<script>window.__SIPENDO_TRACK_LIST_URL__ = "{{ route('track.list') }}";</script>
+<script>window.__KOBIK_TRACK_LIST_URL__ = "{{ route('track.list') }}";</script>
 @endpush

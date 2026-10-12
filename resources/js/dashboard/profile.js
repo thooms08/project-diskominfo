@@ -1,12 +1,12 @@
 (function () {
     "use strict";
-    if (!window.__SIPENDO_PROFILE__ || !document.getElementById("formProfile"))
+    if (!window.__KOBIK_PROFILE__ || !document.getElementById("formProfile"))
         return;
-    const urlUpdate = window.__SIPENDO_PROFILE__.urlUpdate;
-    const urlCheckUsername = window.__SIPENDO_PROFILE__.urlCheckUsername;
-    const urlCheckEmail = window.__SIPENDO_PROFILE__.urlCheckEmail;
+    const urlUpdate = window.__KOBIK_PROFILE__.urlUpdate;
+    const urlCheckUsername = window.__KOBIK_PROFILE__.urlCheckUsername;
+    const urlCheckEmail = window.__KOBIK_PROFILE__.urlCheckEmail;
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-    const currentUserId = window.__SIPENDO_PROFILE__.userId;
+    const currentUserId = window.__KOBIK_PROFILE__.userId;
     const form = document.getElementById("formProfile");
     const btnSave = document.getElementById("btnSave");
     const spinnerSave = document.getElementById("spinnerSave");
@@ -74,7 +74,7 @@
             statusUsername = null;
             return;
         }
-        if (val === window.__SIPENDO_PROFILE__.username) {
+        if (val === window.__KOBIK_PROFILE__.username) {
             setFieldFeedback(this, feedbackEl, "ok", "Username tersedia.");
             statusUsername = true;
             return;
@@ -119,7 +119,7 @@
             statusEmail = null;
             return;
         }
-        if (val === window.__SIPENDO_PROFILE__.email) {
+        if (val === window.__KOBIK_PROFILE__.email) {
             setFieldFeedback(this, feedbackEl, "ok", "Email tersedia.");
             statusEmail = true;
             return;
