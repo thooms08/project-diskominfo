@@ -34,7 +34,7 @@
         </div>
         <div class="panel-left-content">
             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg/300px-Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg.png" alt="Logo">
-            <h1>Portal e-Government</h1>
+            <h1>Portal SIPENDO</h1>
             <p>Sistem Informasi Terpadu Administrasi Pemerintahan Daerah. Silakan masuk untuk mengakses layanan internal.</p>
         </div>
     </div>

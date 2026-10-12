@@ -66,7 +66,7 @@
     <header class="top-app-bar">
         <a href="{{ route('dashboard') }}" class="topbar-brand">
             <div class="topbar-brand-icon"><i class="fa-solid fa-landmark"></i></div>
-            <span class="topbar-brand-name d-none d-sm-inline">SIPENDO</span>
+            <span class="topbar-brand-name d-none d-sm-inline">KOBIK</span>
         </a>
         <h1 class="top-app-bar-title">@yield('title', 'Dashboard')</h1>
         <div class="topbar-user">
@@ -89,14 +89,12 @@
                         <div class="avatar-dropdown-name">{{ Auth::user()->name }}</div>
                         <div class="avatar-dropdown-sub">{{ Auth::user()->email }}</div>
                     </div>
-                    @if(Auth::user()->role === 'admin')
                     <a href="{{ route('profile.show') }}"
                        class="avatar-dropdown-item {{ request()->routeIs('profile.*') ? 'fw-semibold' : '' }}"
                        role="menuitem">
                         <i class="fa-solid fa-circle-user"></i>
                         <span>Profil Saya</span>
                     </a>
-                    @endif
                     <button type="button" class="avatar-dropdown-item danger" id="btnLogout" role="menuitem">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         <span>Keluar</span>

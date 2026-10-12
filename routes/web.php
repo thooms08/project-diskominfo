@@ -81,7 +81,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // Profil Admin (admin only)
-    Route::prefix('profile')->name('profile.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
+    Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/',  [ProfileController::class, 'show'])->name('show');
         Route::put('/',  [ProfileController::class, 'update'])->name('update');
     });

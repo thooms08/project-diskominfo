@@ -12,7 +12,7 @@
             @if(Auth::user()->role === 'admin')
                 <h2 class="welcome-title">Selamat Datang, Admin!</h2>
                 <p class="welcome-body">
-                    Anda memiliki kendali penuh atas sistem e-Government ini. Kelola dokumen, akun staff, dan pantau seluruh riwayat aktivitas secara menyeluruh.
+                    Anda memiliki kendali penuh atas sistem SIPENDO ini. Kelola dokumen, akun staff, dan pantau seluruh riwayat aktivitas secara menyeluruh.
                 </p>
             @else
                 <h2 class="welcome-title">Selamat Datang, {{ Auth::user()->name }}!</h2>
