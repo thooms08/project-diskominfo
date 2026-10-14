@@ -60,7 +60,7 @@ class DocumentController extends Controller
         }
 
         $koranRows = [];
-        if ($bundle->newspaper) {
+        if ($bundle->newspaper) {-
             $allKoran = $bundle->newspaper->group_uuid
                 ? Newspaper::where('group_uuid', $bundle->newspaper->group_uuid)
                     ->orderBy('id')
