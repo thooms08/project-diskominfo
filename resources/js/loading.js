@@ -173,6 +173,7 @@
 
     function shouldIntercept(anchor) {
         if (!anchor) return false;
+        if (anchor.hasAttribute("data-no-loader")) return false;
         var href = anchor.getAttribute("href") || "";
         if (
             !href ||

@@ -516,6 +516,17 @@
         });
         var backLink = document.querySelector(".back-link");
         if (backLink) {
+            // Pasang data-no-loader saat form kotor agar loading.js tidak intercept
+            function syncBackLinkLoader() {
+                if (formDirty()) {
+                    backLink.setAttribute("data-no-loader", "");
+                } else {
+                    backLink.removeAttribute("data-no-loader");
+                }
+            }
+            document.addEventListener("input", syncBackLinkLoader);
+            document.addEventListener("change", syncBackLinkLoader);
+
             backLink.addEventListener("click", function (e) {
                 if (!formDirty()) return;
                 e.preventDefault();
@@ -534,6 +545,7 @@
                     }).then(function (result) {
                         if (result.isConfirmed) {
                             window.__formSubmitting = true;
+                            backLink.removeAttribute("data-no-loader");
                             window.location.href = tujuan;
                         }
                     });
@@ -544,6 +556,7 @@
                         )
                     ) {
                         window.__formSubmitting = true;
+                        backLink.removeAttribute("data-no-loader");
                         window.location.href = tujuan;
                     }
                 }

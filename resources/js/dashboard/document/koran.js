@@ -403,26 +403,49 @@
             });
             return data.join("||");
         }
-        var snapshotAwal = "";
-        window.addEventListener("load", function () {
-            setTimeout(function () {
+        
+        // Ambil snapshot awal segera setelah skrip dieksekusi atau DOM siap, 
+        // pastikan data dari server sudah ter-render di HTML-nya.
+        var snapshotAwal = getFormSnapshot();
+        
+        // Sebagai cadangan jika ada proses render dinamis di awal:
+        setTimeout(function () {
+            if (!snapshotAwal) {
                 snapshotAwal = getFormSnapshot();
-            }, 500);
-        });
+            }
+        }, 300);
+
         function formDirty() {
             return snapshotAwal !== "" && getFormSnapshot() !== snapshotAwal;
         }
+        
         form.addEventListener("submit", function () {
             formSubmitting = true;
         });
+        
         window.addEventListener("beforeunload", function (e) {
             if (formDirty() && !formSubmitting && !window.__formSubmitting) {
                 e.preventDefault();
                 e.returnValue = "";
             }
         });
+
         var backLink = document.querySelector(".back-link");
         if (backLink) {
+            function syncBackLinkLoader() {
+                if (formDirty()) {
+                    backLink.setAttribute("data-no-loader", "");
+                } else {
+                    backLink.removeAttribute("data-no-loader");
+                }
+            }
+            
+            // Jalankan sekali di awal untuk sinkronisasi state awal
+            syncBackLinkLoader();
+
+            document.addEventListener("input", syncBackLinkLoader);
+            document.addEventListener("change", syncBackLinkLoader);
+
             backLink.addEventListener("click", function (e) {
                 if (!formDirty()) return;
                 e.preventDefault();
@@ -430,7 +453,7 @@
                 if (typeof Swal !== "undefined") {
                     Swal.fire({
                         title: "Tinggalkan halaman?",
-                        html: "Data yang sudah diinput <strong>akan hilang</strong> karena belum disimpan.",
+                        html: "Data yang sudah diubah <strong>akan hilang</strong> karena belum disimpan.",
                         icon: "warning",
                         showCancelButton: true,
                         confirmButtonColor: "#dc2626",
@@ -441,6 +464,7 @@
                     }).then(function (result) {
                         if (result.isConfirmed) {
                             window.__formSubmitting = true;
+                            backLink.removeAttribute("data-no-loader");
                             window.location.href = tujuan;
                         }
                     });
@@ -451,6 +475,7 @@
                         )
                     ) {
                         window.__formSubmitting = true;
+                        backLink.removeAttribute("data-no-loader");
                         window.location.href = tujuan;
                     }
                 }
