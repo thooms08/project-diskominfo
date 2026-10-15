@@ -97,7 +97,7 @@
                                     <i class="fa-solid fa-chevron-right ms-auto text-secondary" style="font-size:0.75rem;"></i>
                                 </a>
                             @else
-                                <a href="{{ route('documents.recommendation') }}" class="modal-action-item">
+                                <a href="{{ route('documents.recommendation') }}?bundle_uuid={{ $bundle->uuid }}" class="modal-action-item">
                                     <div class="modal-action-icon" style="background-color:#f0fdf4;color:#16a34a;">
                                         <i class="fa-solid fa-file-signature"></i>
                                     </div>

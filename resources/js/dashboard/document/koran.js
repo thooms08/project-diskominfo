@@ -403,12 +403,7 @@
             });
             return data.join("||");
         }
-        
-        // Ambil snapshot awal segera setelah skrip dieksekusi atau DOM siap, 
-        // pastikan data dari server sudah ter-render di HTML-nya.
         var snapshotAwal = getFormSnapshot();
-        
-        // Sebagai cadangan jika ada proses render dinamis di awal:
         setTimeout(function () {
             if (!snapshotAwal) {
                 snapshotAwal = getFormSnapshot();
@@ -418,11 +413,11 @@
         function formDirty() {
             return snapshotAwal !== "" && getFormSnapshot() !== snapshotAwal;
         }
-        
+
         form.addEventListener("submit", function () {
             formSubmitting = true;
         });
-        
+
         window.addEventListener("beforeunload", function (e) {
             if (formDirty() && !formSubmitting && !window.__formSubmitting) {
                 e.preventDefault();
@@ -439,8 +434,7 @@
                     backLink.removeAttribute("data-no-loader");
                 }
             }
-            
-            // Jalankan sekali di awal untuk sinkronisasi state awal
+
             syncBackLinkLoader();
 
             document.addEventListener("input", syncBackLinkLoader);

@@ -21,7 +21,14 @@ class DocumentController extends Controller
         $socmeds        = $bundles->filter(fn($b) => $b->socmed_id !== null);
         $newspapers     = $bundles->filter(fn($b) => $b->newspaper_id !== null);
 
-        return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers'));
+        // Hanya bundle yang punya minimal 1 dokumen (tidak semua FK null)
+        $activeBundles  = $bundles->filter(
+            fn($b) => $b->recomendation_id !== null
+                   || $b->socmed_id !== null
+                   || $b->newspaper_id !== null
+        );
+
+        return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers', 'activeBundles'));
     }
 
    

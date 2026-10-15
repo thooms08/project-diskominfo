@@ -87,7 +87,17 @@ class DRecomendationController extends Controller
             }
         }
 
-        DocumentBundle::create(['recomendation_id' => $recomendation->id]);
+        $bundleUuid = $request->input('bundle_uuid');
+        if ($bundleUuid) {
+            $existingBundle = DocumentBundle::where('uuid', $bundleUuid)->first();
+            if ($existingBundle) {
+                $existingBundle->update(['recomendation_id' => $recomendation->id]);
+            } else {
+                DocumentBundle::create(['recomendation_id' => $recomendation->id]);
+            }
+        } else {
+            DocumentBundle::create(['recomendation_id' => $recomendation->id]);
+        }
 
         ActivityLog::create([
             'user_id'        => Auth::id(),

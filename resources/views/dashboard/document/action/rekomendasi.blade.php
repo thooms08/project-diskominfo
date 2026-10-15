@@ -28,6 +28,7 @@
 @csrf
 @if($isEdit) @method('PUT') @endif
 <input type="hidden" name="_action" id="formAction" value="save">
+<input type="hidden" name="bundle_uuid" value="{{ request('bundle_uuid') }}">
 <div class="split-wrapper">
 
 <!-- FORM INPUT -->
