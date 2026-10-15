@@ -9,6 +9,7 @@ use App\Http\Controllers\DSocmedController;
 use App\Http\Controllers\DNewspaperController;
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CompRecapController;
 use App\Models\DocumentBundle;
 use App\Models\User;
 use App\Models\ActivityLog;
@@ -95,5 +96,14 @@ Route::middleware('auth')->group(function () {
     Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/',  [ProfileController::class, 'show'])->name('show');
         Route::put('/',  [ProfileController::class, 'update'])->name('update');
+    });
+
+    // Rekapitulasi Pengaduan
+    Route::prefix('comp-recap')->name('comp-recap.')->group(function () {
+        Route::get('/',        [CompRecapController::class, 'index'])->name('index');
+        Route::get('/search',  [CompRecapController::class, 'search'])->name('search');
+        Route::get('/create',  [CompRecapController::class, 'create'])->name('create');
+        Route::get('/{report}',        [CompRecapController::class, 'show'])->name('show');
+        Route::delete('/{report}',     [CompRecapController::class, 'destroy'])->name('destroy');
     });
 });

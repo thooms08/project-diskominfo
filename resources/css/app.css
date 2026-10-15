@@ -14,6 +14,7 @@
 @import './dashboard/staff/index.css';
 @import './dashboard/track/index.css';
 @import './dashboard/track/partials/list.css';
+@import './dashboard/comp-recap/index.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

@@ -39,6 +39,14 @@
             </a>
             <span class="fab-label">Penerbitan Dokumen</span>
         </div>
+        <div class="fab-item">
+            <a href="{{ route('comp-recap.index') }}"
+               class="fab-mini {{ request()->routeIs('comp-recap.*') ? 'active' : '' }}"
+               aria-label="Rekapitulasi Pengaduan">
+                <i class="fa-solid fa-chart-column"></i>
+            </a>
+            <span class="fab-label">Rekapitulasi</span>
+        </div>
         @if(Auth::user()->role === 'admin')
         <div class="fab-item">
             <a href="{{ route('staff.index') }}"

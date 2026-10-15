@@ -8,3 +8,4 @@ import './dashboard/layouts/app.js';
 import './dashboard/staff/index.js';
 import './dashboard/track/index.js';
 import './dashboard/profile.js';
+import './dashboard/comp-recap/index.js';
