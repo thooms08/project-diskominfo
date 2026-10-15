@@ -18,7 +18,14 @@ class DNewspaperController extends Controller
     public function create(Request $request)
     {
         $bundleUuid = $request->query('bundle_uuid');
-        return view('dashboard.document.action.koran', compact('bundleUuid'));
+        $bundle     = $bundleUuid ? DocumentBundle::with(['recomendation', 'socmed'])->where('uuid', $bundleUuid)->first() : null;
+
+        return view('dashboard.document.action.koran', [
+            'bundleUuid'          => $bundleUuid,
+            'bundle'              => $bundle,
+            'bundleRecomendation' => $bundle?->recomendation,
+            'bundleSocmed'        => $bundle?->socmed,
+        ]);
     }
 
     public function store(Request $request)
@@ -83,10 +90,13 @@ class DNewspaperController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('newspaper_id', $firstNewspaper->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Lampiran Koran berhasil disimpan.',
-                'uuid'    => $firstNewspaper->uuid,
+                'success'    => true,
+                'message'    => 'Lampiran Koran berhasil disimpan.',
+                'uuid'       => $firstNewspaper->uuid,
+                'edit_url'   => route('documents.newspaper.edit', $firstNewspaper->uuid),
+                'bundle_uuid'=> $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.newspaper.download-pdf', $firstNewspaper->uuid);
@@ -94,7 +104,8 @@ class DNewspaperController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Lampiran Koran berhasil disimpan.');
+        return redirect()->route('documents.newspaper.edit', $firstNewspaper->uuid)
+            ->with('success', 'Lampiran Koran berhasil disimpan.');
     }
 
     public function downloadPdf(Newspaper $newspaper)
@@ -163,7 +174,18 @@ class DNewspaperController extends Controller
             $allRows = collect([$newspaper->load('n_images')]);
         }
 
-        return view('dashboard.document.action.koran', compact('newspaper', 'allRows'));
+        $bundle = DocumentBundle::with(['recomendation', 'socmed'])
+            ->where('newspaper_id', $newspaper->id)
+            ->first();
+
+        return view('dashboard.document.action.koran', [
+            'newspaper'           => $newspaper,
+            'allRows'             => $allRows,
+            'bundleUuid'          => $bundle?->uuid,
+            'bundle'              => $bundle,
+            'bundleRecomendation' => $bundle?->recomendation,
+            'bundleSocmed'        => $bundle?->socmed,
+        ]);
     }
 
     public function update(Request $request, Newspaper $newspaper)
@@ -240,10 +262,13 @@ class DNewspaperController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('newspaper_id', $firstNewspaper->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Lampiran Koran berhasil diperbarui.',
-                'uuid'    => $firstNewspaper->uuid,
+                'success'    => true,
+                'message'    => 'Lampiran Koran berhasil diperbarui.',
+                'uuid'       => $firstNewspaper->uuid,
+                'edit_url'   => route('documents.newspaper.edit', $firstNewspaper->uuid),
+                'bundle_uuid'=> $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.newspaper.download-pdf', $firstNewspaper->uuid);
@@ -251,7 +276,8 @@ class DNewspaperController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Lampiran Koran berhasil diperbarui.');
+        return redirect()->route('documents.newspaper.edit', $firstNewspaper->uuid)
+            ->with('success', 'Lampiran Koran berhasil diperbarui.');
     }
 
     public function destroy(Newspaper $newspaper)

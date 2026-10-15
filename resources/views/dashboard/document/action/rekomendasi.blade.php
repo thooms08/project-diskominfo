@@ -3,15 +3,48 @@
 @section('title', 'Surat Rekomendasi')
 
 @section('content')
-@php $isEdit = isset($recomendation); @endphp
-<div class="mb-4">
-    <a href="{{ route('documents.index') }}"
-       class="text-decoration-none back-link d-inline-flex align-items-center gap-2 mb-2"
-       style="font-size:.9rem;">
-        <i class="fa-solid fa-arrow-left"></i> Kembali ke Penerbitan Dokumen
-    </a>
-    <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Surat Rekomendasi' : 'Buat Surat Rekomendasi' }}</h4>
-    <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
+@php
+    $isEdit           = isset($recomendation);
+    $currentBundleUuid = $bundleUuid ?? null;
+
+    /* Tombol navigasi ke Lampiran Koran */
+    $hasKoran     = isset($bundleNewspaper) && $bundleNewspaper !== null;
+    $koranLabel   = $hasKoran ? 'EDIT LAMPIRAN KORAN' : 'BUAT LAMPIRAN KORAN';
+    $koranUrl     = $hasKoran
+        ? route('documents.newspaper.edit', $bundleNewspaper->uuid)
+        : ($currentBundleUuid ? route('documents.newspaper', ['bundle_uuid' => $currentBundleUuid]) : route('documents.newspaper'));
+
+    /* Tombol navigasi ke Lampiran Media Sosial */
+    $hasMedsos    = isset($bundleSocmed) && $bundleSocmed !== null;
+    $medsosLabel  = $hasMedsos ? 'EDIT LAMPIRAN MEDIA' : 'BUAT LAMPIRAN MEDIA';
+    $medsosUrl    = $hasMedsos
+        ? route('documents.social-media.edit', $bundleSocmed->uuid)
+        : ($currentBundleUuid ? route('documents.social-media', ['bundle_uuid' => $currentBundleUuid]) : route('documents.social-media'));
+@endphp
+<div class="mb-4 d-flex align-items-start justify-content-between flex-wrap gap-3">
+    <div>
+        <a href="{{ route('documents.index') }}"
+           class="text-decoration-none back-link d-inline-flex align-items-center gap-2 mb-2"
+           style="font-size:.9rem;">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Penerbitan Dokumen
+        </a>
+        <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Surat Rekomendasi' : 'Buat Surat Rekomendasi' }}</h4>
+        <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
+    </div>
+    @if($currentBundleUuid || $isEdit)
+    <div class="d-flex gap-2 flex-wrap" style="padding-top:.25rem;">
+        <a href="{{ $koranUrl }}"
+           class="btn btn-sm fw-semibold px-3"
+           style="border-radius:8px;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;font-size:.8rem;white-space:nowrap;">
+            <i class="fa-solid fa-newspaper me-1"></i>{{ $koranLabel }}
+        </a>
+        <a href="{{ $medsosUrl }}"
+           class="btn btn-sm fw-semibold px-3"
+           style="border-radius:8px;background:#EDE9FE;color:#4C1D95;border:1px solid #C4B5FD;font-size:.8rem;white-space:nowrap;">
+            <i class="fa-solid fa-hashtag me-1"></i>{{ $medsosLabel }}
+        </a>
+    </div>
+    @endif
 </div>
 @if($errors->any())
 <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
@@ -28,7 +61,7 @@
 @csrf
 @if($isEdit) @method('PUT') @endif
 <input type="hidden" name="_action" id="formAction" value="save">
-<input type="hidden" name="bundle_uuid" value="{{ request('bundle_uuid') }}">
+<input type="hidden" name="bundle_uuid" value="{{ $currentBundleUuid ?? '' }}">
 <div class="split-wrapper">
 
 <!-- FORM INPUT -->

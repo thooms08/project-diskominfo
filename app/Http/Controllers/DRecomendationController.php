@@ -16,9 +16,17 @@ use Mpdf\Mpdf;
 class DRecomendationController extends Controller
 {
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('dashboard.document.action.rekomendasi');
+        $bundleUuid = $request->query('bundle_uuid');
+        $bundle     = $bundleUuid ? DocumentBundle::with(['socmed', 'newspaper'])->where('uuid', $bundleUuid)->first() : null;
+
+        return view('dashboard.document.action.rekomendasi', [
+            'bundleUuid'  => $bundleUuid,
+            'bundle'      => $bundle,
+            'bundleSocmed'     => $bundle?->socmed,
+            'bundleNewspaper'  => $bundle?->newspaper,
+        ]);
     }
 
     public function store(Request $request)
@@ -107,10 +115,13 @@ class DRecomendationController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('recomendation_id', $recomendation->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Surat Rekomendasi berhasil disimpan.',
-                'uuid'    => $recomendation->uuid,
+                'success'    => true,
+                'message'    => 'Surat Rekomendasi berhasil disimpan.',
+                'uuid'       => $recomendation->uuid,
+                'edit_url'   => route('documents.recommendation.edit', $recomendation->uuid),
+                'bundle_uuid'=> $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.recommendation.download-pdf', $recomendation->uuid);
@@ -118,7 +129,8 @@ class DRecomendationController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Surat Rekomendasi berhasil disimpan.');
+        return redirect()->route('documents.recommendation.edit', $recomendation->uuid)
+            ->with('success', 'Surat Rekomendasi berhasil disimpan.');
     }
 
     public function downloadPdf(Recomendation $recomendation)
@@ -159,7 +171,18 @@ class DRecomendationController extends Controller
     public function edit(Recomendation $recomendation)
     {
         $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
-        return view('dashboard.document.action.rekomendasi', compact('recomendation'));
+
+        $bundle = DocumentBundle::with(['socmed', 'newspaper'])
+            ->where('recomendation_id', $recomendation->id)
+            ->first();
+
+        return view('dashboard.document.action.rekomendasi', [
+            'recomendation'    => $recomendation,
+            'bundleUuid'       => $bundle?->uuid,
+            'bundle'           => $bundle,
+            'bundleSocmed'     => $bundle?->socmed,
+            'bundleNewspaper'  => $bundle?->newspaper,
+        ]);
     }
 
     public function update(Request $request, Recomendation $recomendation)
@@ -242,10 +265,13 @@ class DRecomendationController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('recomendation_id', $recomendation->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Surat Rekomendasi berhasil diperbarui.',
-                'uuid'    => $recomendation->uuid,
+                'success'    => true,
+                'message'    => 'Surat Rekomendasi berhasil diperbarui.',
+                'uuid'       => $recomendation->uuid,
+                'edit_url'   => route('documents.recommendation.edit', $recomendation->uuid),
+                'bundle_uuid'=> $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.recommendation.download-pdf', $recomendation->uuid);
@@ -253,7 +279,8 @@ class DRecomendationController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Surat Rekomendasi berhasil diperbarui.');
+        return redirect()->route('documents.recommendation.edit', $recomendation->uuid)
+            ->with('success', 'Surat Rekomendasi berhasil diperbarui.');
     }
 
     public function destroy(Recomendation $recomendation)

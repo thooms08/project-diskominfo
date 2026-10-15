@@ -19,7 +19,14 @@ class DSocmedController extends Controller
     public function create(Request $request)
     {
         $bundleUuid = $request->query('bundle_uuid');
-        return view('dashboard.document.action.medsos', compact('bundleUuid'));
+        $bundle     = $bundleUuid ? DocumentBundle::with(['recomendation', 'newspaper'])->where('uuid', $bundleUuid)->first() : null;
+
+        return view('dashboard.document.action.medsos', [
+            'bundleUuid'           => $bundleUuid,
+            'bundle'               => $bundle,
+            'bundleRecomendation'  => $bundle?->recomendation,
+            'bundleNewspaper'      => $bundle?->newspaper,
+        ]);
     }
 
     public function store(Request $request)
@@ -92,10 +99,13 @@ class DSocmedController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('socmed_id', $firstSocmed->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Lampiran Media Sosial berhasil disimpan.',
-                'uuid'    => $firstSocmed->uuid,
+                'success'    => true,
+                'message'    => 'Lampiran Media Sosial berhasil disimpan.',
+                'uuid'       => $firstSocmed->uuid,
+                'edit_url'   => route('documents.social-media.edit', $firstSocmed->uuid),
+                'bundle_uuid'=> $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.social-media.download-pdf', $firstSocmed->uuid);
@@ -103,7 +113,8 @@ class DSocmedController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Lampiran Media Sosial berhasil disimpan.');
+        return redirect()->route('documents.social-media.edit', $firstSocmed->uuid)
+            ->with('success', 'Lampiran Media Sosial berhasil disimpan.');
     }
 
     public function downloadPdf(Socmed $socmed)
@@ -173,7 +184,18 @@ class DSocmedController extends Controller
             $allRows = collect([$socmed->load('s_instations', 's_images')]);
         }
 
-        return view('dashboard.document.action.medsos', compact('socmed', 'allRows'));
+        $bundle = DocumentBundle::with(['recomendation', 'newspaper'])
+            ->where('socmed_id', $socmed->id)
+            ->first();
+
+        return view('dashboard.document.action.medsos', [
+            'socmed'               => $socmed,
+            'allRows'              => $allRows,
+            'bundleUuid'           => $bundle?->uuid,
+            'bundle'               => $bundle,
+            'bundleRecomendation'  => $bundle?->recomendation,
+            'bundleNewspaper'      => $bundle?->newspaper,
+        ]);
     }
 
     public function update(Request $request, Socmed $socmed)
@@ -260,10 +282,13 @@ class DSocmedController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('socmed_id', $firstSocmed->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Lampiran Media Sosial berhasil diperbarui.',
-                'uuid'    => $firstSocmed->uuid,
+                'success'    => true,
+                'message'    => 'Lampiran Media Sosial berhasil diperbarui.',
+                'uuid'       => $firstSocmed->uuid,
+                'edit_url'   => route('documents.social-media.edit', $firstSocmed->uuid),
+                'bundle_uuid'=> $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.social-media.download-pdf', $firstSocmed->uuid);
@@ -271,7 +296,8 @@ class DSocmedController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Lampiran Media Sosial berhasil diperbarui.');
+        return redirect()->route('documents.social-media.edit', $firstSocmed->uuid)
+            ->with('success', 'Lampiran Media Sosial berhasil diperbarui.');
     }
 
     public function destroy(Socmed $socmed)
