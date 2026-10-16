@@ -7,6 +7,11 @@
 <style>{!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-rekomendasi.css')) !!}</style>
 </head>
 <body>
+
+{{-- ═══════════════════════════════════════════════════════
+     HALAMAN 1+ : PORTRAIT  (kop, meta, yth, pendahuluan, dominasi)
+     ═══════════════════════════════════════════════════════ --}}
+
     <!-- Kop Surat -->
     <table class="kop-table">
         <tr>
@@ -26,6 +31,7 @@
     </table>
     <div class="line-thick"></div>
     <div class="line-thin"></div>
+
     <!-- Meta Surat -->
     <table class="meta-table">
         <tr>
@@ -58,7 +64,8 @@
             </td>
         </tr>
     </table>
-   <!-- Yang Terhormat -->
+
+    <!-- Yang Terhormat -->
     <div class="yth-section">
         <table class="yth-table">
             @foreach($recomendation->dears as $i => $dear)
@@ -70,25 +77,22 @@
                 <td class="yth-name">{{ $dear->name }}</td>
             </tr>
             @endforeach
-            <tr>
-                <td colspan="2" class="yth-di">di -</td>
-            </tr>
-            <tr>
-                <td colspan="2" class="yth-kota">K A R A W A N G</td>
-            </tr>
+            <tr><td colspan="2" class="yth-di">di -</td></tr>
+            <tr><td colspan="2" class="yth-kota">K A R A W A N G</td></tr>
         </table>
     </div>
-    <!-- Body Surat -->
+
+    <!-- Body: pembuka + A. Pendahuluan -->
     <div class="surat-body">
-        <p> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('l, d F Y') }} per pukul 12.00 WIB. </p>
+        <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('l, d F Y') }} per pukul 12.00 WIB.</p>
+
         <div class="section-title">
             <table class="section-title-table"><tr>
                 <td class="st-point">A.</td><td>PENDAHULUAN</td>
             </tr></table>
         </div>
         <div class="section-body">
-            <p>
-                Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia
+            <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia
                 Nomor 4 Tahun 2024 tentang Penyelenggaraan Urusan Pemerintahan Konkuren
                 Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan bahwa Sub Kegiatan
                 Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya
@@ -96,79 +100,128 @@
             </p>
             <p>Pemantauan isu publik dilakukan dengan cara:</p>
             <ol class="surat-list">
-                <li> Mengumpulkan informasi dari media massa dan media sosial</li>
-                <li> Menganalisis informasi kebijakan</li>
-                <li> Menyusun rekomendasi komunikasi atas hasil analisis, termasuk isu terindikasikrisis.</li>
+                <li>Mengumpulkan informasi dari media massa dan media sosial</li>
+                <li>Menganalisis informasi kebijakan</li>
+                <li>Menyusun rekomendasi komunikasi atas hasil analisis, termasuk isu terindikasi krisis.</li>
             </ol>
             <p>Pemantauan aduan masyarakat dilakukan dengan cara:</p>
             <ol class="surat-list">
-                <li> Mengumpulkan data aduan masyarakat</li>
-                <li> Mengumpulkan data aduan masyarakat</li>
-                <li> Menyusun rekomendasi komunikasi</li>
+                <li>Mengumpulkan data aduan masyarakat</li>
+                <li>Menganalisis data aduan masyarakat</li>
+                <li>Menyusun rekomendasi komunikasi</li>
             </ol>
         </div>
+    </div>
+
+{{-- ═══════════════════════════════════════════════════════
+     HALAMAN LANDSCAPE : tabel isu
+     @page landscape rule diatur di CSS
+     ═══════════════════════════════════════════════════════ --}}
+<pagebreak orientation="landscape" margin-top="10" margin-right="15" margin-bottom="15" margin-left="15" />
+
+    <div class="surat-body">
         <div class="section-title">
             <table class="section-title-table"><tr>
-                <td class="st-point">B.</td><td>HASIL PEMANTAUAN ISU PUBLIK DAN ADUAN MASYARAKAT</td>
+                <td class="st-point">B.</td>
+                <td>HASIL PEMANTAUAN ISU PUBLIK DAN REKOMENDASI KOMUNIKASI</td>
             </tr></table>
         </div>
         <div class="section-body">
-            <p>
-                Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh
+            <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh
                 {{ $recomendation->domination }}
                 dengan rekapitulasi sebagai berikut:
             </p>
+
             <table class="tbl-isu">
+                <thead>
+                    <tr>
+                        <th class="th-no">No.</th>
+                        <th class="th-kategori">Kategori Isu</th>
+                        <th class="th-tanggal">Tanggal</th>
+                        <th class="th-berita">Judul Berita &amp; Sumber</th>
+                        <th class="th-aduan">Jml. Aduan</th>
+                        <th class="th-sumber">Sumber Platform</th>
+                        <th class="th-instansi">Instansi Terkait</th>
+                        <th class="th-rekkom">Rekomendasi Komunikasi</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    <tr>
-                        <th style="width:20pt;">No.</th>
-                        <th style="width:14%;">Kategori Isu</th>
-                        <th>Topik Utama</th>
-                        <th style="width:40pt;">Jumlah Aduan</th>
-                        <th style="width:50pt;">Sumber</th>
-                        <th style="width:22%;">Instansi Terkait</th>
-                    </tr>
                     @foreach($recomendation->issues as $i => $issue)
-                    <tr>
-                        <td>{{ $i + 1 }}</td>
-                        <td>{{ $issue->category }}</td>
-                        <td class="col-topik">{{ $issue->main_topic }}</td>
-                        <td>{{ number_format($issue->number_of_complaints) }}</td>
-                        <td>{{ ucfirst($issue->source) }}</td>
-                        <td class="col-instansi">
-                            @foreach($issue->r_instations as $instation)
-                                <div class="agency-list-item">{{ $loop->iteration }}. {{ $instation->name }}</div>
+                        @php
+                            $tittles   = $issue->r_tittles->filter(fn($t) => $t->tanggal || $t->long_tittle || $t->source || $t->r_source)->values();
+                            $rowCount  = $tittles->count() ?: 1;
+                            $instansiHtml = $issue->r_instations->map(fn($ins, $idx) =>
+                                ($idx + 1) . '. ' . $ins->name
+                            )->implode('<br>');
+                            $rekkomHtml = $issue->comunications->map(fn($c, $idx) =>
+                                ($idx + 1) . '. ' . $c->content
+                            )->implode('<br>');
+                        @endphp
+                        @if($tittles->count() > 0)
+                            @foreach($tittles as $tIdx => $tittle)
+                            <tr>
+                                @if($tIdx === 0)
+                                <td class="td-center" rowspan="{{ $rowCount }}">{{ $i + 1 }}</td>
+                                <td rowspan="{{ $rowCount }}">{{ $issue->category }}</td>
+                                @endif
+                                <td class="td-center">
+                                    @if($tittle->tanggal){{ $tittle->tanggal->format('d/m/Y') }}@else -@endif
+                                </td>
+                                <td class="col-berita">
+                                    @if($tittle->long_tittle)
+                                        <div class="berita-judul">{{ $tittle->long_tittle }}</div>
+                                    @endif
+                                    @if($tittle->source)
+                                        <a href="{{ $tittle->source }}" class="berita-source">{{ $tittle->source }}</a>
+                                    @endif
+                                    @if(!$tittle->long_tittle && !$tittle->source)-@endif
+                                </td>
+                                @if($tIdx === 0)
+                                <td class="td-center" rowspan="{{ $rowCount }}">{{ number_format($issue->number_of_complaints) }}</td>
+                                @endif
+                                <td class="td-center">{{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}</td>
+                                @if($tIdx === 0)
+                                <td class="col-instansi" rowspan="{{ $rowCount }}">{!! $instansiHtml !!}</td>
+                                <td class="col-rekkom" rowspan="{{ $rowCount }}">{!! $rekkomHtml !!}</td>
+                                @endif
+                            </tr>
                             @endforeach
-                        </td>
-                    </tr>
+                        @else
+                        <tr>
+                            <td class="td-center">{{ $i + 1 }}</td>
+                            <td>{{ $issue->category }}</td>
+                            <td class="td-center">-</td>
+                            <td class="col-berita">-</td>
+                            <td class="td-center">{{ number_format($issue->number_of_complaints) }}</td>
+                            <td class="td-center">-</td>
+                            <td class="col-instansi">{!! $instansiHtml !!}</td>
+                            <td class="col-rekkom">{!! $rekkomHtml !!}</td>
+                        </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
             <p><em>Data terlampir.</em></p>
         </div>
+    </div>
+
+{{-- ═══════════════════════════════════════════════════════
+     KEMBALI PORTRAIT : kesimpulan + ttd + tembusan
+     ═══════════════════════════════════════════════════════ --}}
+<pagebreak orientation="portrait" margin-top="5" margin-right="15" margin-bottom="21" margin-left="17.5" />
+
+    <div class="surat-body">
         <div class="section-title">
             <table class="section-title-table"><tr>
-                <td class="st-point">C.</td><td>REKOMENDASI KOMUNIKASI</td>
-            </tr></table>
-        </div>
-        <div class="section-body">
-            <ol class="surat-list">
-                @foreach($recomendation->comunications as $comm)
-                    <li>{{ $comm->content }}</li>
-                @endforeach
-            </ol>
-        </div>
-        <div class="section-title">
-            <table class="section-title-table"><tr>
-                <td class="st-point">D.</td><td>KESIMPULAN DAN PENUTUP</td>
+                <td class="st-point">C.</td><td>KESIMPULAN DAN PENUTUP</td>
             </tr></table>
         </div>
         <div class="section-body">
             <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
-            <p style="white-space:pre-line;"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ $recomendation->conclusion }}</p>
-            <p> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan terima kasih.
-            </p>
+            <p style="white-space:pre-line;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ $recomendation->conclusion }}</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan terima kasih.</p>
         </div>
+
         <!-- TTE -->
         <div class="ttd-wrap">
             <table class="ttd-inner">
@@ -188,11 +241,8 @@
                                 </td>
                                 <td class="tte-text-cell">
                                     <div>Ditandatangani secara elektronik oleh:</div>
-                                    
-                                    {{-- Spasi Kosong 2 Baris di mPDF --}}
                                     <br><br>
-
-                                    <div style="font-weight: bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
+                                    <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
                                     <div>Pembina Utama Muda</div>
                                 </td>
                             </tr>
@@ -201,6 +251,7 @@
                 </tr>
             </table>
         </div>
+
         <!-- Tembusan -->
         <div class="tembusan-wrap">
             <div>Tembusan:</div>
@@ -211,5 +262,6 @@
             </ol>
         </div>
     </div>
+
 </body>
 </html>

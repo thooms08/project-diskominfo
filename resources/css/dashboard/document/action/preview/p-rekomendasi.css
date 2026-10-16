@@ -1,11 +1,15 @@
-#paperMeasure,
+/* ─── Measure elements (hidden off-screen) ─────────────────── */
+.measure-portrait,
+.measure-landscape,
 .preview-sheet-content {
     font-family: Arial, Helvetica, sans-serif;
     font-size: 11px;
     line-height: 1.5;
     color: #000;
 }
-#paperMeasure {
+
+/* Portrait measure — A4 scale 473px wide */
+.measure-portrait {
     background: #fff;
     width: 473px;
     padding: 13px 40px 56px 47px;
@@ -16,6 +20,23 @@
     z-index: -1;
     box-sizing: border-box;
 }
+
+/* Landscape measure — A4 rotated scale ~669px wide
+   (A4 landscape ~297mm → at same DPI scale → ~669px)
+   padding: sama kiri-kanan, lebih tipis atas-bawah               */
+.measure-landscape {
+    background: #fff;
+    width: 669px;
+    padding: 13px 45px 40px 45px;
+    position: absolute;
+    top: -99999px;
+    left: 0;
+    pointer-events: none;
+    z-index: -1;
+    box-sizing: border-box;
+}
+
+/* ─── Sheet portrait ─────────────────────────────────────────── */
 .preview-sheet-viewport {
     position: absolute;
     top: 13px;
@@ -23,33 +44,21 @@
     right: 40px;
     overflow: hidden;
 }
+
+/* Sheet landscape viewport — offset sesuai measure-landscape padding */
+.preview-sheet-viewport.landscape {
+    top: 13px;
+    left: 45px;
+    right: 45px;
+}
+
 .preview-sheet-content {
     position: absolute;
     left: 0;
     width: 100%;
 }
 
-.surat-section-body p.alenia {
-    text-indent: 32px;
-    text-align: justify;
-}
-.text-conclusion {
-    text-indent: 32px;
-    text-align: justify;
-    white-space: pre-line;
-}
-.tbl-isu td.col-topik {
-    text-align: justify;
-    vertical-align: top;
-}
-.tbl-isu td.col-instansi {
-    text-align: left;
-    vertical-align: top;
-}
-.agency-list-item {
-    margin-bottom: 2px;
-    white-space: nowrap;
-}
+/* ─── Kop ─────────────────────────────────────────────────────── */
 .kop {
     width: 100%;
     border-collapse: collapse;
@@ -57,12 +66,16 @@
     margin-bottom: 9px;
     padding-bottom: 7px;
 }
+
+/* ─── TTD ─────────────────────────────────────────────────────── */
 .ttd {
     width: 275px;
     margin-left: auto;
     margin-right: 0;
     border-collapse: collapse;
 }
+
+/* ─── Meta ───────────────────────────────────────────────────── */
 .meta-wrap {
     display: flex;
     justify-content: space-between;
@@ -73,98 +86,117 @@
     padding: 1px 3px 1px 0;
     vertical-align: top;
 }
-.meta-left table td:nth-child(2) {
-    padding-right: 5px;
-}
-.meta-right {
-    text-align: right;
-    white-space: nowrap;
-    font-size: 11px;
-}
-.yth-wrap {
-    margin: 7px 0;
-    font-size: 11px;
-}
-.yth-table {
-    border-collapse: collapse;
-}
-.yth-table td {
-    padding: 1px 0;
-    vertical-align: top;
-}
-.yth-table .td-yth {
-    white-space: nowrap;
-    padding-right: 5px;
-}
-.yth-table .td-no {
-    padding-right: 3px;
-    white-space: nowrap;
-}
-.yth-di {
-    margin-left: 22px;
-    margin-top: 3px;
-}
-.yth-kota {
-    letter-spacing: 5px;
-    margin-left: 28px;
-}
-.surat-body {
-    font-size: 11px;
-    text-align: justify;
-}
-.surat-body p {
-    margin: 4px 0;
-}
-.surat-title {
-    font-weight: bold;
-    margin: 9px 0 0;
-    display: table;
-    width: 100%;
-}
-.surat-title .st-point {
-    display: table-cell;
-    white-space: nowrap;
-    padding-right: 4px;
-    vertical-align: top;
-    width: 16px;
-}
-.surat-title .st-text {
-    display: table-cell;
-    vertical-align: top;
-}
-.surat-section-body {
-    padding-left: 16px;
-    margin-bottom: 4px;
-}
-.surat-section-body p {
-    margin: 4px 0;
-}
-.surat-list {
-    margin: 3px 0;
-    padding-left: 16px;
-}
-.surat-list li {
-    margin-bottom: 2px;
-}
+.meta-left table td:nth-child(2) { padding-right: 5px; }
+.meta-right { text-align: right; white-space: nowrap; font-size: 11px; }
+
+/* ─── Yth ─────────────────────────────────────────────────────── */
+.yth-wrap { margin: 7px 0; font-size: 11px; }
+.yth-table { border-collapse: collapse; }
+.yth-table td { padding: 1px 0; vertical-align: top; }
+.yth-table .td-yth { white-space: nowrap; padding-right: 5px; }
+.yth-table .td-no  { padding-right: 3px; white-space: nowrap; }
+.yth-di   { margin-left: 22px; margin-top: 3px; }
+.yth-kota { letter-spacing: 5px; margin-left: 28px; }
+
+/* ─── Body surat ─────────────────────────────────────────────── */
+.surat-body            { font-size: 11px; text-align: justify; }
+.surat-body p          { margin: 4px 0; }
+.surat-title           { font-weight: bold; margin: 9px 0 0; display: table; width: 100%; }
+.surat-title .st-point { display: table-cell; white-space: nowrap; padding-right: 4px; vertical-align: top; width: 16px; }
+.surat-title .st-text  { display: table-cell; vertical-align: top; }
+.surat-section-body    { padding-left: 16px; margin-bottom: 4px; }
+.surat-section-body p  { margin: 4px 0; }
+.surat-list            { margin: 3px 0; padding-left: 16px; }
+.surat-list li         { margin-bottom: 2px; }
+
+.surat-section-body p.alenia { text-indent: 32px; text-align: justify; }
+.text-conclusion { text-indent: 32px; text-align: justify; white-space: pre-line; }
+
+/* ─── Tabel Isu ──────────────────────────────────────────────── */
 .tbl-isu {
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.5px;
+    font-size: 9px;
     margin: 5px 0;
+    table-layout: fixed;
 }
 .tbl-isu th,
 .tbl-isu td {
     border: 1px solid #000;
     padding: 2.5px 3.5px;
-    vertical-align: middle;
-    text-align: center;
+    vertical-align: top;
+    text-align: left;
     box-sizing: border-box;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 .tbl-isu th {
     background: #fff;
     font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 8.5px;
 }
-.ph {
-    color: #9ca3af;
-    font-style: italic;
+
+/* Lebar kolom landscape — total 669px - 90px padding = 579px konten */
+/* Lebar kolom landscape dengan tambahan kolom tanggal */
+.tbl-isu .th-no       { width: 22px;  text-align: center; }
+.tbl-isu .th-kategori { width: 12%; }
+.tbl-isu .th-tanggal  { width: 55px;  text-align: center; } /* Kolom Tanggal Berita */
+.tbl-isu .th-berita   { width: 22%; }
+.tbl-isu .th-aduan    { width: 38px;  text-align: center; }
+.tbl-isu .th-sumber   { width: 58px;  text-align: center; }
+.tbl-isu .th-instansi { width: 16%; }
+.tbl-isu .th-rekkom   { width: auto; }
+
+.tbl-isu td.col-topik   { text-align: left; vertical-align: top; }
+.tbl-isu td.col-instansi{ text-align: left; vertical-align: top; }
+.tbl-isu td.col-rekkom  { text-align: left; vertical-align: top; }
+.tbl-isu td.td-center   { text-align: center; vertical-align: middle; }
+
+.agency-list-item { margin-bottom: 2px; }
+
+/* ─── Nested table berita dalam sel tabel isu ────────────────── */
+/* Setiap entri berita = satu baris di dalam tbl-berita-nested     */
+.tbl-berita-nested {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5px;
 }
+.tbl-berita-nested tr + tr td {
+    border-top: 1px solid #d1d5db;
+}
+.tbl-berita-nested td {
+    padding: 2px 3px;
+    vertical-align: top;
+    border: none;
+}
+.berita-cell-tgl {
+    white-space: nowrap;
+    color: #555;
+    font-size: 8px;
+    padding-right: 4px;
+    width: 48px;
+}
+.berita-cell-judul {
+    word-break: break-word;
+}
+
+.berita-judul   { font-size: 8.5px; margin-bottom: 4px; }
+.berita-source  { font-style: italic; color: #1a56db; font-size: 7.5px; word-break: break-all; display: block; }
+.berita-source-wrap { margin-top: 2px; }
+
+/* Sumber URL di pratinjau — miring biru */
+.berita-tanggal { font-size: 8px; color: #555; margin-bottom: 1px; }
+/* Garis pemisah antar judul berita — muncul di bawah setiap entri */
+.berita-divider {
+    display: block;
+    border: none;
+    border-top: 1px solid #cbd5e1;
+    margin: 4px 0 3px;
+    height: 0;
+}
+.rekkom-item-pdf{ margin-bottom: 2px; font-size: 9px; }
+
+/* ─── Placeholder ────────────────────────────────────────────── */
+.ph { color: #9ca3af; font-style: italic; }

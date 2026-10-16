@@ -12,9 +12,7 @@ class Issue extends Model
     protected $fillable = [
         'recomendation_id',
         'category',
-        'main_topic',
         'number_of_complaints',
-        'source',
     ];
 
     public function recomendation(): BelongsTo
@@ -25,5 +23,15 @@ class Issue extends Model
     public function r_instations(): HasMany
     {
         return $this->hasMany(RInstation::class);
+    }
+
+    public function r_tittles(): HasMany
+    {
+        return $this->hasMany(RTittle::class);
+    }
+
+    public function comunications(): HasMany
+    {
+        return $this->hasMany(RComunication::class);
     }
 }
