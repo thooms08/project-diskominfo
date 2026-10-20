@@ -37,7 +37,8 @@ class DocumentController extends Controller
         $bundle->load([
             'recomendation.dears',
             'recomendation.issues.r_instations',
-            'recomendation.comunications',
+            'recomendation.issues.r_tittles.r_source',
+            'recomendation.issues.comunications',
             'socmed',
             'newspaper',
         ]);
@@ -67,7 +68,7 @@ class DocumentController extends Controller
         }
 
         $koranRows = [];
-        if ($bundle->newspaper) {-
+        if ($bundle->newspaper) {
             $allKoran = $bundle->newspaper->group_uuid
                 ? Newspaper::where('group_uuid', $bundle->newspaper->group_uuid)
                     ->orderBy('id')
