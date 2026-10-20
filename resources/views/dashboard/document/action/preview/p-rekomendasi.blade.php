@@ -61,15 +61,15 @@
             <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia Nomor 4 Tahun 2024 tentang Penyelenggaraan Urusan Pemerintahan Konkuren Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan bahwa Sub Kegiatan Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya adalah melakukan pemantauan isu publik serta pemantauan aduan masyarakat.</p>
             <p>Pemantauan isu publik dilakukan dengan cara:</p>
             <ol class="surat-list">
-                <li>Mengumpulkan informasi dari media massa dan media sosial</li>
-                <li>Menganalisis informasi kebijakan</li>
-                <li>Menyusun rekomendasi komunikasi atas hasil analisis, termasuk isu terindikasi krisis.</li>
+                <li>1. Mengumpulkan informasi dari media massa dan media sosial</li>
+                <li>2. Menganalisis informasi kebijakan</li>
+                <li>3. Menyusun rekomendasi komunikasi atas hasil analisis, termasuk isu terindikasi krisis.</li>
             </ol>
             <p>Pemantauan aduan masyarakat dilakukan dengan cara:</p>
             <ol class="surat-list">
-                <li>Mengumpulkan data aduan masyarakat</li>
-                <li>Menganalisis data aduan masyarakat</li>
-                <li>Menyusun rekomendasi komunikasi</li>
+                <li>1. Mengumpulkan data aduan masyarakat</li>
+                <li>2. Menganalisis data aduan masyarakat</li>
+                <li>3. Menyusun rekomendasi komunikasi</li>
             </ol>
         </div>
     </div>
@@ -96,14 +96,6 @@
                         <th class="th-rekkom">Rekomendasi Komunikasi</th>
                     </tr>
                 </thead>
-                {{--
-                    Struktur rowspan:
-                    - No, Kategori Isu, Jml. Aduan, Instansi Terkait, Rekomendasi Komunikasi
-                      → rowspan="n" (n = jumlah baris berita per isu)
-                    - Tanggal, Judul Berita & Sumber, Sumber Platform
-                      → TIDAK pakai rowspan, diulang per baris berita (1 berita = 1 platform)
-                    Baris dummy ini hanya ditampilkan sebelum JS berjalan.
-                --}}
                 <tbody id="prevIsuTable">
                     <tr>
                         <td class="td-center">1</td>

@@ -117,7 +117,7 @@
      HALAMAN LANDSCAPE : tabel isu
      @page landscape rule diatur di CSS
      ═══════════════════════════════════════════════════════ --}}
-<pagebreak orientation="landscape" margin-top="10" margin-right="15" margin-bottom="15" margin-left="15" />
+<pagebreak orientation="landscape" margin-top="25" margin-right="15" margin-bottom="15" margin-left="15" />
 
     <div class="surat-body">
         <div class="section-title">
@@ -161,10 +161,10 @@
                             @foreach($tittles as $tIdx => $tittle)
                             <tr>
                                 @if($tIdx === 0)
-                                <td class="td-center" rowspan="{{ $rowCount }}">{{ $i + 1 }}</td>
-                                <td rowspan="{{ $rowCount }}">{{ $issue->category }}</td>
+                                <td style="text-align:center; vertical-align:middle;" rowspan="{{ $rowCount }}">{{ $i + 1 }}</td>
+                                <td style="text-align:center; vertical-align:middle;" rowspan="{{ $rowCount }}">{{ $issue->category }}</td>
                                 @endif
-                                <td class="td-center">
+                                <td style="text-align:center; vertical-align:middle;">
                                     @if($tittle->tanggal){{ $tittle->tanggal->format('d/m/Y') }}@else -@endif
                                 </td>
                                 <td class="col-berita">
@@ -172,14 +172,16 @@
                                         <div class="berita-judul">{{ $tittle->long_tittle }}</div>
                                     @endif
                                     @if($tittle->source)
+                                        @if($tittle->long_tittle)<br>@endif
+                                        <div class="berita-sumber-label">Sumber:</div>
                                         <a href="{{ $tittle->source }}" class="berita-source">{{ $tittle->source }}</a>
                                     @endif
                                     @if(!$tittle->long_tittle && !$tittle->source)-@endif
                                 </td>
                                 @if($tIdx === 0)
-                                <td class="td-center" rowspan="{{ $rowCount }}">{{ number_format($issue->number_of_complaints) }}</td>
+                                <td style="text-align:center; vertical-align:middle;" rowspan="{{ $rowCount }}">{{ number_format($issue->number_of_complaints) }}</td>
                                 @endif
-                                <td class="td-center">{{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}</td>
+                                <td style="text-align:center; vertical-align:middle;">{{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}</td>
                                 @if($tIdx === 0)
                                 <td class="col-instansi" rowspan="{{ $rowCount }}">{!! $instansiHtml !!}</td>
                                 <td class="col-rekkom" rowspan="{{ $rowCount }}">{!! $rekkomHtml !!}</td>
@@ -188,12 +190,12 @@
                             @endforeach
                         @else
                         <tr>
-                            <td class="td-center">{{ $i + 1 }}</td>
+                            <td style="text-align:center; vertical-align:middle;">{{ $i + 1 }}</td>
                             <td>{{ $issue->category }}</td>
-                            <td class="td-center">-</td>
+                            <td style="text-align:center; vertical-align:middle;">-</td>
                             <td class="col-berita">-</td>
-                            <td class="td-center">{{ number_format($issue->number_of_complaints) }}</td>
-                            <td class="td-center">-</td>
+                            <td style="text-align:center; vertical-align:middle;">{{ number_format($issue->number_of_complaints) }}</td>
+                            <td style="text-align:center; vertical-align:middle;">-</td>
                             <td class="col-instansi">{!! $instansiHtml !!}</td>
                             <td class="col-rekkom">{!! $rekkomHtml !!}</td>
                         </tr>
@@ -208,7 +210,7 @@
 {{-- ═══════════════════════════════════════════════════════
      KEMBALI PORTRAIT : kesimpulan + ttd + tembusan
      ═══════════════════════════════════════════════════════ --}}
-<pagebreak orientation="portrait" margin-top="5" margin-right="15" margin-bottom="21" margin-left="17.5" />
+<pagebreak orientation="portrait" margin-top="20" margin-right="15" margin-bottom="21" margin-left="17.5" />
 
     <div class="surat-body">
         <div class="section-title">

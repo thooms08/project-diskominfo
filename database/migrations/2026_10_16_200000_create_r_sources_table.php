@@ -13,6 +13,8 @@ return new class extends Migration
             $table->foreignId('r_tittle_id')->constrained('r_tittle')->cascadeOnDelete();
             $table->enum('source', ['instagram', 'tiktok', 'facebook', 'x', 'youtube', 'threads', 'other']);
             $table->string('other_name')->nullable()->comment('Diisi jika source = other');
+            $table->string('update')->nullable();
+            $table->integer('qty');
             $table->timestamps();
         });
     }
