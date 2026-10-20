@@ -1,12 +1,12 @@
 /**
- * word.js — Halaman Buat Laporan Word (comp-word)
+ * word.js — Halaman Buat Laporan Word (word.blade.php)
  * Parse Excel di browser via SheetJS, render pratinjau HTML,
- * kirim ke server untuk generate .docx.
+ * kirim ke server untuk generate .docx via PhpWord.
  */
 (function () {
     if (!document.getElementById("btnPreview")) return;
 
-    /* ─── SheetJS CDN load ─── */
+    /* ─── SheetJS CDN ─── */
     function loadSheetJS(cb) {
         if (window.XLSX) { cb(); return; }
         var s = document.createElement("script");
@@ -17,37 +17,27 @@
 
     /* ─── State ─── */
     var state = {
-        tangkarData:        null,
-        laporData:          null,
-        tangkarDetailData:  [],
-        laporDetailData:    [],
-        // Periode
-        jenis:        "",   // "bulanan" | "semester1" | "semester2" | "tahunan"
-        periodeLabel: "",   // teks untuk judul laporan, misal "AGUSTUS 2025" / "SEMESTER I (JANUARI - JUNI) 2025"
-        periodeMeta:  {},   // { bulan?, tahun, bulanAwal, bulanAkhir, labelBulanAwal, labelBulanAkhir }
-        // Info
-        namaLaporan: "", namaTtd: "", nipTtd: "", pangkat: "",
+        tangkarData:       null,
+        laporData:         null,
+        tangkarDetailData: [],
+        laporDetailData:   [],
+        jenis:        "",
+        periodeLabel: "",
+        narasi:       "",
+        tahun:        "",
+        bulanLabel:   "",
+        namaLaporan:  "",
+        namaTtd:      "",
+        nipTtd:       "",
+        pangkat:      "",
     };
+
+    var tangkarDetailFiles = [];
+    var laporDetailFiles   = [];
 
     /* ─── Definisi periode ─── */
     var BULAN_LABEL = ["","Januari","Februari","Maret","April","Mei","Juni",
                        "Juli","Agustus","September","Oktober","November","Desember"];
-
-    var PERIODE_DEF = {
-        bulanan:   { bulanAwal: null, bulanAkhir: null }, // dinamis dari selectBulan
-        semester1: { bulanAwal: 1,    bulanAkhir: 6,
-                     labelRange: "Januari \u2013 Juni",
-                     label: "SEMESTER I" },
-        semester2: { bulanAwal: 7,    bulanAkhir: 12,
-                     labelRange: "Juli \u2013 Desember",
-                     label: "SEMESTER II" },
-        tahunan:   { bulanAwal: 1,    bulanAkhir: 12,
-                     label: "TAHUN" },
-    };
-
-    /* ─── Multi-file lists ─── */
-    var tangkarDetailFiles = [];  // File[]
-    var laporDetailFiles   = [];  // File[]
 
     /* ─── Elements ─── */
     var selJenis     = document.getElementById("selectJenis");
@@ -65,668 +55,640 @@
     var inpPangkat   = document.getElementById("inputPangkat");
     var fileTangkar  = document.getElementById("fileTangkar");
     var fileLapor    = document.getElementById("fileLapor");
-    var btnPreview   = document.getElementById("btnPreview");
-    var btnDownload  = document.getElementById("btnDownload");
-    var previewContent    = document.getElementById("previewContent");
-    var previewPlaceholder= document.getElementById("previewPlaceholder");
-    var previewStatus     = document.getElementById("previewStatus");
-    var parseError        = document.getElementById("parseError");
-    var parseErrorMsg     = document.getElementById("parseErrorMsg");
-    var loadingOverlay    = document.getElementById("loadingOverlay");
-    var loadingMsg        = document.getElementById("loadingMsg");
+    var btnPreview      = document.getElementById("btnPreview");
+    var btnDownloadWord = document.getElementById("btnDownloadWord");
+    var previewContent     = document.getElementById("previewContent");
+    var previewPlaceholder = document.getElementById("previewPlaceholder");
+    var previewStatus      = document.getElementById("previewStatus");
+    var parseError         = document.getElementById("parseError");
+    var parseErrorMsg      = document.getElementById("parseErrorMsg");
+    var loadingOverlay     = document.getElementById("loadingOverlay");
+    var loadingMsg         = document.getElementById("loadingMsg");
 
-    /* ─── Show/hide periode fields ─── */
+    /* ─── Show/hide periode ─── */
     function onJenisChange() {
-        var jenis = selJenis.value;
-        // Sembunyikan semua
-        [periodeBulEl, periodeSemEl, periodeTahEl].forEach(function (el) {
-            el.classList.add("d-none");
-        });
-        if (jenis === "bulanan") {
-            periodeBulEl.classList.remove("d-none");
-        } else if (jenis === "semester1") {
-            if (lblSemester) lblSemester.textContent = "Januari \u2013 Juni";
-            periodeSemEl.classList.remove("d-none");
-        } else if (jenis === "semester2") {
-            if (lblSemester) lblSemester.textContent = "Juli \u2013 Desember";
-            periodeSemEl.classList.remove("d-none");
-        } else if (jenis === "tahunan") {
-            periodeTahEl.classList.remove("d-none");
-        }
-        checkReadyState();
+        [periodeBulEl, periodeSemEl, periodeTahEl].forEach(function(el){ el.classList.add("d-none"); });
+        var j = selJenis.value;
+        if      (j === "bulanan")  { periodeBulEl.classList.remove("d-none"); }
+        else if (j === "semester1"){ if(lblSemester) lblSemester.textContent="Januari \u2013 Juni";  periodeSemEl.classList.remove("d-none"); }
+        else if (j === "semester2"){ if(lblSemester) lblSemester.textContent="Juli \u2013 Desember"; periodeSemEl.classList.remove("d-none"); }
+        else if (j === "tahunan")  { periodeTahEl.classList.remove("d-none"); }
+        checkReady();
     }
-
     selJenis.addEventListener("change", onJenisChange);
 
-    /**
-     * Buat periodeLabel dan periodeMeta dari pilihan user.
-     * Return false jika belum lengkap.
-     */
     function buildPeriode() {
-        var jenis = selJenis.value;
-        if (!jenis) return false;
-
-        if (jenis === "bulanan") {
-            var bulanVal = selBulan ? selBulan.value : "";
-            var tahun    = inpTahunBul ? inpTahunBul.value.trim() : "";
-            if (!bulanVal || !tahun || tahun.length !== 4) return false;
-            var labelBulan = BULAN_LABEL[parseInt(bulanVal, 10)];
-            return {
-                jenis:        "bulanan",
-                periodeLabel: labelBulan.toUpperCase() + " " + tahun,
-                // teks narasi: "Bulan Agustus 2025"
-                narasi:       "Bulan " + labelBulan + " " + tahun,
-                tahun:        tahun,
-                bulanAwal:    parseInt(bulanVal, 10),
-                bulanAkhir:   parseInt(bulanVal, 10),
-                labelBulanAwal:  labelBulan,
-                labelBulanAkhir: labelBulan,
-            };
+        var j = selJenis.value;
+        if (!j) return null;
+        if (j === "bulanan") {
+            var bv = selBulan ? selBulan.value : "";
+            var th = inpTahunBul ? inpTahunBul.value.trim() : "";
+            if (!bv || th.length !== 4) return null;
+            var bl = BULAN_LABEL[parseInt(bv, 10)];
+            return { jenis:"bulanan", periodeLabel:"BULAN "+bl.toUpperCase()+" "+th,
+                     narasi:"Bulan "+bl+" "+th, tahun:th, bulanLabel:bl };
         }
-
-        if (jenis === "semester1" || jenis === "semester2") {
-            var tahun = inpTahunSem ? inpTahunSem.value.trim() : "";
-            if (!tahun || tahun.length !== 4) return false;
-            var def = PERIODE_DEF[jenis];
-            var range = def.labelRange;
-            return {
-                jenis:        jenis,
-                periodeLabel: def.label + " (" + range + ") " + tahun,
-                narasi:       def.label + " Tahun " + tahun
-                              + " (" + range + ")",
-                tahun:        tahun,
-                bulanAwal:    def.bulanAwal,
-                bulanAkhir:   def.bulanAkhir,
-                labelBulanAwal:  BULAN_LABEL[def.bulanAwal],
-                labelBulanAkhir: BULAN_LABEL[def.bulanAkhir],
-            };
+        if (j === "semester1" || j === "semester2") {
+            var th = inpTahunSem ? inpTahunSem.value.trim() : "";
+            if (th.length !== 4) return null;
+            var s1 = (j === "semester1");
+            return { jenis:j,
+                     periodeLabel:(s1?"SEMESTER I (JANUARI - JUNI)":"SEMESTER II (JULI - DESEMBER)")+" "+th,
+                     narasi:(s1?"Semester I":"Semester II")+" Tahun "+th+" ("+(s1?"Januari - Juni":"Juli - Desember")+")",
+                     tahun:th, bulanLabel:(s1?"Semester I":"Semester II") };
         }
-
-        if (jenis === "tahunan") {
-            var tahun = inpTahunTah ? inpTahunTah.value.trim() : "";
-            if (!tahun || tahun.length !== 4) return false;
-            return {
-                jenis:        "tahunan",
-                periodeLabel: "TAHUN " + tahun,
-                narasi:       "Tahun " + tahun,
-                tahun:        tahun,
-                bulanAwal:    1,
-                bulanAkhir:   12,
-                labelBulanAwal:  "Januari",
-                labelBulanAkhir: "Desember",
-            };
+        if (j === "tahunan") {
+            var th = inpTahunTah ? inpTahunTah.value.trim() : "";
+            if (th.length !== 4) return null;
+            return { jenis:"tahunan", periodeLabel:"TAHUN "+th, narasi:"Tahun "+th, tahun:th, bulanLabel:th };
         }
-
-        return false;
+        return null;
     }
 
-    /* ─── Single upload zone bindings ─── */
-    function bindUploadZone(zoneId, inputId, nameId) {
-        var zone   = document.getElementById(zoneId);
-        var input  = document.getElementById(inputId);
-        var nameEl = document.getElementById(nameId);
-        if (!zone || !input) return;
-        zone.addEventListener("click", function (e) { if (e.target.tagName !== "INPUT") input.click(); });
-        zone.addEventListener("dragover",  function (e) { e.preventDefault(); zone.classList.add("dragover"); });
-        zone.addEventListener("dragleave", function ()  { zone.classList.remove("dragover"); });
-        zone.addEventListener("drop", function (e) {
+    /* ─── Upload zone single ─── */
+    function bindSingle(zoneId, inputId, nameId) {
+        var zone  = document.getElementById(zoneId);
+        var inp   = document.getElementById(inputId);
+        var nameEl= document.getElementById(nameId);
+        if (!zone || !inp) return;
+        zone.addEventListener("click",    function(e){ if(e.target.tagName!=="INPUT") inp.click(); });
+        zone.addEventListener("dragover", function(e){ e.preventDefault(); zone.classList.add("dragover"); });
+        zone.addEventListener("dragleave",function(){ zone.classList.remove("dragover"); });
+        zone.addEventListener("drop",     function(e){
             e.preventDefault(); zone.classList.remove("dragover");
-            var f = e.dataTransfer.files[0];
-            if (f) setSingleFile(input, zone, nameEl, f);
+            var f=e.dataTransfer.files[0]; if(f) setSingle(inp,zone,nameEl,f);
         });
-        input.addEventListener("change", function () {
-            if (this.files[0]) setSingleFile(input, zone, nameEl, this.files[0]);
-        });
+        inp.addEventListener("change",    function(){ if(this.files[0]) setSingle(inp,zone,nameEl,this.files[0]); });
     }
-
-    function setSingleFile(input, zone, nameEl, file) {
-        if (!file.name.match(/\.(xlsx|xls)$/i)) { showError("File harus .xlsx atau .xls"); return; }
-        if (file.size > 5 * 1024 * 1024)        { showError("Ukuran file maks. 5 MB"); return; }
-        hideError();
-        var dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+    function setSingle(inp, zone, nameEl, file) {
+        if (!file.name.match(/\.(xlsx|xls)$/i)) { showErr("File harus .xlsx atau .xls"); return; }
+        if (file.size > 5*1024*1024) { showErr("Ukuran file maks. 5 MB"); return; }
+        hideErr();
+        var dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files;
         zone.classList.add("has-file");
-        zone.querySelector(".upload-zone-icon i").className = "fa-solid fa-file-check";
-        zone.querySelector(".upload-zone-text").textContent = "File dipilih";
+        zone.querySelector(".word-upload-icon i").className = "fa-solid fa-file-check";
+        zone.querySelector(".word-upload-text").textContent = "File dipilih";
         nameEl.innerHTML = '<i class="fa-solid fa-check-circle"></i> ' + file.name;
         nameEl.classList.remove("d-none");
-        checkReadyState();
+        checkReady();
     }
+    bindSingle("dropZoneTangkar", "fileTangkar", "nameTangkar");
+    bindSingle("dropZoneLapor",   "fileLapor",   "nameLapor");
 
-    bindUploadZone("dropZoneTangkar", "fileTangkar", "nameTangkar");
-    bindUploadZone("dropZoneLapor",   "fileLapor",   "nameLapor");
-
-    /* ─── Multi-file binding ─── */
-    function bindMultiFile(btnId, inputId, listArray, containerId) {
-        var btn   = document.getElementById(btnId);
-        var input = document.getElementById(inputId);
-        var container = document.getElementById(containerId);
-        if (!btn || !input || !container) return;
-
-        // Klik pada area selain input memicu input
-        btn.addEventListener("click", function (e) {
-            if (e.target !== input) input.click();
-        });
-
-        input.addEventListener("change", function () {
-            Array.from(this.files).forEach(function (file) {
-                if (!file.name.match(/\.(xlsx|xls)$/i)) { showError("File harus .xlsx atau .xls"); return; }
-                if (file.size > 5 * 1024 * 1024)        { showError("Maks. 5 MB per file"); return; }
-                // Hindari duplikat nama
-                if (listArray.find(function (f) { return f.name === file.name; })) return;
-                listArray.push(file);
-                addChip(container, file.name, listArray, container);
+    /* ─── Multi file ─── */
+    function bindMulti(btnId, inputId, list, containerId) {
+        var btn  = document.getElementById(btnId);
+        var inp  = document.getElementById(inputId);
+        var cont = document.getElementById(containerId);
+        if (!btn || !inp || !cont) return;
+        btn.addEventListener("click", function(e){ if(e.target!==inp) inp.click(); });
+        inp.addEventListener("change", function(){
+            Array.from(this.files).forEach(function(f){
+                if(!f.name.match(/\.(xlsx|xls)$/i)){ showErr("File harus .xlsx atau .xls"); return; }
+                if(f.size>5*1024*1024){ showErr("Maks. 5 MB per file"); return; }
+                if(list.find(function(x){ return x.name===f.name; })) return;
+                list.push(f);
+                addChip(cont, f.name, list);
             });
-            // Reset input biar bisa pilih file sama lagi
-            input.value = "";
-            checkReadyState();
+            inp.value = ""; checkReady();
         });
     }
-
-    function addChip(container, name, listArray) {
-        var chip = document.createElement("div");
-        chip.className = "file-chip";
+    function addChip(cont, name, list) {
+        var chip = document.createElement("div"); chip.className = "word-chip";
         chip.innerHTML = '<i class="fa-solid fa-file-excel" style="flex-shrink:0;font-size:.8rem;"></i>'
-            + '<span title="' + name + '">' + name + '</span>'
-            + '<button type="button" class="file-chip-remove" title="Hapus"><i class="fa-solid fa-xmark"></i></button>';
-        chip.querySelector(".file-chip-remove").addEventListener("click", function () {
-            var idx = listArray.findIndex(function (f) { return f.name === name; });
-            if (idx > -1) listArray.splice(idx, 1);
-            chip.remove();
-            checkReadyState();
+                       + '<span title="'+name+'">'+name+'</span>'
+                       + '<button type="button" class="word-chip-remove"><i class="fa-solid fa-xmark"></i></button>';
+        chip.querySelector(".word-chip-remove").addEventListener("click", function(){
+            var idx = list.findIndex(function(f){ return f.name===name; });
+            if(idx>-1) list.splice(idx,1);
+            chip.remove(); checkReady();
         });
-        container.appendChild(chip);
+        cont.appendChild(chip);
     }
-
-    bindMultiFile("btnAddTangkarDetail", "fileTangkarDetail", tangkarDetailFiles, "multiDropTangkar");
-    bindMultiFile("btnAddLaporDetail",   "fileLaporDetail",   laporDetailFiles,   "multiDropLapor");
+    bindMulti("btnAddTangkarDetail","fileTangkarDetail",tangkarDetailFiles,"multiDropTangkar");
+    bindMulti("btnAddLaporDetail",  "fileLaporDetail",  laporDetailFiles,  "multiDropLapor");
 
     /* ─── Ready check ─── */
-    function checkReadyState() {
-        var periode = buildPeriode();
-        var ok = !!periode
-            && inpNama.value.trim().length > 0
+    function checkReady() {
+        var ok = !!buildPeriode()
+            && inpNama && inpNama.value.trim().length > 0
             && fileTangkar.files && fileTangkar.files.length > 0
             && fileLapor.files   && fileLapor.files.length   > 0;
         btnPreview.disabled = !ok;
     }
-
-    // Semua input yang mempengaruhi ready state
-    [inpNama, inpTahunBul, inpTahunSem, inpTahunTah].forEach(function (el) {
-        if (el) { el.addEventListener("input", checkReadyState); }
+    [inpNama, inpTahunBul, inpTahunSem, inpTahunTah].forEach(function(el){
+        if (el) el.addEventListener("input", checkReady);
     });
-    if (selBulan) selBulan.addEventListener("change", checkReadyState);
+    if (selBulan) selBulan.addEventListener("change", checkReady);
 
     /* ─── Error helpers ─── */
-    function showError(msg) { parseErrorMsg.textContent = msg; parseError.classList.remove("d-none"); }
-    function hideError()    { parseError.classList.add("d-none"); }
+    function showErr(msg){ parseErrorMsg.textContent=msg; parseError.classList.remove("d-none"); }
+    function hideErr()   { parseError.classList.add("d-none"); }
 
-    /* ─── Read file → ArrayBuffer ─── */
+    /* ─── File reader ─── */
     function readFile(file) {
-        return new Promise(function (resolve, reject) {
+        return new Promise(function(res,rej){
             var r = new FileReader();
-            r.onload  = function (e) { resolve(e.target.result); };
-            r.onerror = reject;
+            r.onload = function(e){ res(e.target.result); };
+            r.onerror = rej;
             r.readAsArrayBuffer(file);
         });
     }
+    function parseWb(ab){ return XLSX.read(new Uint8Array(ab),{type:"array"}); }
 
-    /* ─── Parse helpers ─── */
-    function parseWorkbook(ab) {
-        return XLSX.read(new Uint8Array(ab), { type: "array" });
-    }
-
-    /** Tangkar rekapitulasi: header baris ke-3 atau deteksi otomatis */
+    /* ─── Parse Tangkar rekapitulasi ─── */
     function parseTangkar(wb) {
         var sheet = wb.Sheets[wb.SheetNames[0]];
-        var rows  = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-        var headerIdx = -1;
-        for (var i = 0; i < Math.min(rows.length, 10); i++) {
-            var a = String(rows[i][0] || "").toLowerCase().trim();
-            var b = String(rows[i][1] || "").toLowerCase().trim();
-            if ((a === "no" || a === "#") && (b.includes("opd") || b.includes("unit") || b.includes("instansi"))) {
-                headerIdx = i; break;
+        var rows  = XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
+        var hi = -1;
+        for (var i=0;i<Math.min(rows.length,10);i++) {
+            var a=String(rows[i][0]||"").toLowerCase().trim();
+            var b=String(rows[i][1]||"").toLowerCase().trim();
+            if ((a==="no"||a==="#")&&(b.includes("opd")||b.includes("unit")||b.includes("instansi"))){ hi=i; break; }
+        }
+        if (hi===-1) {
+            for (var i=0;i<Math.min(rows.length,10);i++) {
+                if (String(rows[i][0]||"").trim()==="1"&&!isNaN(parseFloat(rows[i][2]))){ hi=i-1; break; }
             }
         }
-        if (headerIdx === -1) {
-            for (var i = 0; i < Math.min(rows.length, 10); i++) {
-                var a = String(rows[i][0] || "").trim();
-                if (a === "1" && !isNaN(parseFloat(rows[i][2]))) { headerIdx = i - 1; break; }
-            }
+        var ds=Math.max(hi+1,1), res=[], no=1;
+        for (var i=ds;i<rows.length;i++) {
+            var b=String(rows[i][1]||"").trim();
+            if (!b||b.toLowerCase().includes("total")) continue;
+            var total=parseFloat(rows[i][2])||0; if(total===0) continue;
+            var menunggu=parseFloat(rows[i][3])||0, proses=parseFloat(rows[i][4])||0, selesai=parseFloat(rows[i][5])||0;
+            res.push({no:no++,opd:b,total:total,menunggu:menunggu,proses:proses,selesai:selesai,
+                      persen:total>0?Math.round((selesai/total)*100):100});
         }
-        var dataStart = Math.max(headerIdx + 1, 1);
-        var result = []; var no = 1;
-        for (var i = dataStart; i < rows.length; i++) {
-            var r = rows[i];
-            var b = String(r[1] || "").trim();
-            if (!b || b.toLowerCase().includes("total")) continue;
-            var total    = parseFloat(r[2]) || 0;
-            var menunggu = parseFloat(r[3]) || 0;
-            var proses   = parseFloat(r[4]) || 0;
-            var selesai  = parseFloat(r[5]) || 0;
-            if (total === 0) continue;
-            result.push({ no: no++, opd: b, total: total, menunggu: menunggu,
-                          proses: proses, selesai: selesai,
-                          persen: Math.round((selesai / total) * 100) });
-        }
-        return result;
+        return res;
     }
 
-    /** LAPOR rekapitulasi */
+    /* ─── Parse LAPOR rekapitulasi ─── */
     function parseLapor(wb) {
         var sheet = wb.Sheets[wb.SheetNames[0]];
-        var rows  = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-        var headerIdx = -1;
-        for (var i = 0; i < Math.min(rows.length, 5); i++) {
-            var b = String(rows[i][1] || "").toLowerCase().trim();
-            if (b.includes("unit") || b.includes("opd") || b.includes("instansi")) { headerIdx = i; break; }
+        var rows  = XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
+        var hi = -1;
+        for (var i=0;i<Math.min(rows.length,5);i++) {
+            var b=String(rows[i][1]||"").toLowerCase().trim();
+            if (b.includes("unit")||b.includes("opd")||b.includes("instansi")){ hi=i; break; }
         }
-        if (headerIdx === -1) headerIdx = 0;
-        var result = []; var no = 1;
-        for (var i = headerIdx + 1; i < rows.length; i++) {
-            var r = rows[i];
-            var b = String(r[1] || "").trim();
-            if (!b || b.toLowerCase().includes("total")) continue;
-            var total  = parseFloat(r[2]) || 0;
-            var belum  = parseFloat(r[3]) || 0;
-            var proses = parseFloat(r[4]) || 0;
-            var selesai= parseFloat(r[5]) || 0;
-            if (total === 0) continue;
-            result.push({ no: no++, unit: b, total: total, belum: belum,
-                          proses: proses, selesai: selesai,
-                          persen: Math.round((selesai / total) * 100) });
+        if (hi===-1) hi=0;
+        var res=[], no=1;
+        for (var i=hi+1;i<rows.length;i++) {
+            var b=String(rows[i][1]||"").trim();
+            if (!b||b.toLowerCase().includes("total")) continue;
+            var total=parseFloat(rows[i][2])||0; if(total===0) continue;
+            var belum=parseFloat(rows[i][3])||0, proses=parseFloat(rows[i][4])||0, selesai=parseFloat(rows[i][5])||0;
+            res.push({no:no++,unit:b,total:total,belum:belum,proses:proses,selesai:selesai,
+                      persen:total>0?Math.round((selesai/total)*100):100});
         }
-        return result;
+        return res;
     }
 
-    /**
-     * Parse file detail pengaduan per instansi.
-     * Format yang didukung:
-     *  - Kolom A = kategori, Kolom B = jumlah (header baris pertama atau tanpa header)
-     *  - Bisa ada baris judul di atas, deteksi otomatis
-     * Return: { instansi: string, rows: [{kategori, jumlah}], total: number }
-     */
+    /* ─── Parse detail per instansi ─── */
     function parseDetail(wb, fileName) {
-        var sheet    = wb.Sheets[wb.SheetNames[0]];
-        var allRows  = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-
-        // Deteksi nama instansi — cari baris sebelum data yang berisi teks panjang (judul instansi)
-        var instansi = fileName.replace(/\.(xlsx|xls)$/i, "").replace(/_/g, " ");
+        var sheet  = wb.Sheets[wb.SheetNames[0]];
+        var allRows= XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
+        var instansi = fileName.replace(/\.(xlsx|xls)$/i,"").replace(/_/g," ");
         var dataStart = 0;
-
-        for (var i = 0; i < Math.min(allRows.length, 8); i++) {
-            var a = String(allRows[i][0] || "").trim();
-            var b = String(allRows[i][1] || "").trim();
-            // Baris header kolom: "kategori/jenis" + "jumlah/count"
-            var aLow = a.toLowerCase(), bLow = b.toLowerCase();
-            if ((aLow.includes("kategori") || aLow.includes("jenis") || aLow === "row labels") &&
-                (bLow.includes("jumlah") || bLow.includes("count") || bLow.includes("total"))) {
-                dataStart = i + 1;
-                break;
-            }
-            // Baris judul instansi (teks panjang di kolom A, kolom B kosong)
-            if (a.length > 8 && b === "" && isNaN(parseFloat(b)) && i < 4) {
-                instansi = a;
-                dataStart = i + 1;
-            }
+        for (var i=0;i<Math.min(allRows.length,8);i++) {
+            var a=String(allRows[i][0]||"").trim();
+            var b=String(allRows[i][1]||"").trim();
+            var al=a.toLowerCase(), bl=b.toLowerCase();
+            if ((al.includes("kategori")||al.includes("jenis")||al==="row labels")&&
+                (bl.includes("jumlah")||bl.includes("count")||bl.includes("total"))){ dataStart=i+1; break; }
+            if (a.length>8&&b===""&&isNaN(parseFloat(b))&&i<4){ instansi=a; dataStart=i+1; }
         }
-
-        var rows = []; var totalVal = 0;
-        for (var i = dataStart; i < allRows.length; i++) {
-            var kat = String(allRows[i][0] || "").trim();
-            var jml = parseFloat(allRows[i][1]) || 0;
-            if (!kat || kat.toLowerCase().includes("total") ||
-                kat.toLowerCase().includes("grand total")) {
-                if (jml > 0) totalVal = jml; // tangkap baris total
-                continue;
+        var rows=[], totalVal=0;
+        for (var i=dataStart;i<allRows.length;i++) {
+            var kat=String(allRows[i][0]||"").trim();
+            var jml=parseFloat(allRows[i][1])||0;
+            if (!kat||kat.toLowerCase().includes("total")||kat.toLowerCase().includes("grand total")){
+                if(jml>0) totalVal=jml; continue;
             }
-            if (jml <= 0) continue;
-            rows.push({ kategori: kat, jumlah: jml });
+            if (jml<=0) continue;
+            rows.push({kategori:kat,jumlah:jml});
         }
-        if (totalVal === 0) totalVal = rows.reduce(function (s, r) { return s + r.jumlah; }, 0);
-        return { instansi: instansi, rows: rows, total: totalVal };
+        if (totalVal===0) totalVal=rows.reduce(function(s,r){ return s+r.jumlah; },0);
+        return {instansi:instansi,rows:rows,total:totalVal};
     }
 
     /* ─── Terbilang ─── */
     function terbilang(n) {
-        n = Math.round(n);
-        if (n === 0) return "Nol";
-        var s = ["","Satu","Dua","Tiga","Empat","Lima","Enam","Tujuh","Delapan","Sembilan","Sepuluh",
-                 "Sebelas","Dua Belas","Tiga Belas","Empat Belas","Lima Belas","Enam Belas",
-                 "Tujuh Belas","Delapan Belas","Sembilan Belas"];
-        function b(x) {
-            if (x < 20) return s[x];
-            if (x < 100) { var t=Math.floor(x/10), u=x%10; return ["","","Dua Puluh","Tiga Puluh","Empat Puluh","Lima Puluh","Enam Puluh","Tujuh Puluh","Delapan Puluh","Sembilan Puluh"][t]+(u?" "+s[u]:""); }
-            if (x < 1000) { var h=Math.floor(x/100); return (h===1?"Seratus":s[h]+" Ratus")+(x%100?" "+b(x%100):""); }
-            if (x < 1e6)  { var r=Math.floor(x/1000); return (r===1?"Seribu":b(r)+" Ribu")+(x%1000?" "+b(x%1000):""); }
-            if (x < 1e9)  { var j=Math.floor(x/1e6);  return b(j)+" Juta"+(x%1e6?" "+b(x%1e6):""); }
+        n=Math.round(n); if(n===0) return "Nol";
+        var s=["","Satu","Dua","Tiga","Empat","Lima","Enam","Tujuh","Delapan","Sembilan","Sepuluh",
+               "Sebelas","Dua Belas","Tiga Belas","Empat Belas","Lima Belas","Enam Belas",
+               "Tujuh Belas","Delapan Belas","Sembilan Belas"];
+        function b(x){
+            if(x<20)return s[x];
+            if(x<100){var t=Math.floor(x/10),u=x%10;return["","","Dua Puluh","Tiga Puluh","Empat Puluh","Lima Puluh","Enam Puluh","Tujuh Puluh","Delapan Puluh","Sembilan Puluh"][t]+(u?" "+s[u]:"");}
+            if(x<1000){var h=Math.floor(x/100);return(h===1?"Seratus":s[h]+" Ratus")+(x%100?" "+b(x%100):"");}
+            if(x<1e6){var r=Math.floor(x/1000);return(r===1?"Seribu":b(r)+" Ribu")+(x%1000?" "+b(x%1000):"");}
+            if(x<1e9){var j=Math.floor(x/1e6);return b(j)+" Juta"+(x%1e6?" "+b(x%1e6):"");}
             return x.toString();
         }
         return b(n);
     }
 
-    /* ─── Render pratinjau HTML ─── */
-    function renderPreview(tangkar, lapor, tangkarDetails, laporDetails, cfg) {
-        var periodeLabel = cfg.periodeLabel;   // "AGUSTUS 2025" / "SEMESTER I (JANUARI - JUNI) 2025" / "TAHUN 2025"
-        var narasi       = cfg.narasi;         // "Bulan Agustus 2025" / "Semester I Tahun 2025 (...)" / "Tahun 2025"
-        var tahun        = cfg.tahun;
-        var namaTtd      = cfg.namaTtd || "\u2014";
-        var nipTtd       = cfg.nipTtd  || "\u2014";
-        var pangkat      = cfg.pangkat || "\u2014";
+    /* ─── Render pratinjau HTML (mencerminkan format Word/mPDF) ─── */
+    function renderPreview(tangkar, lapor, tDetails, lDetails, cfg) {
+        var pl=cfg.periodeLabel, nr=cfg.narasi, th=cfg.tahun, bl=cfg.bulanLabel||th;
+        var namaTtd=cfg.namaTtd||"\u2014", nip=cfg.nipTtd||"\u2014", pangkat=cfg.pangkat||"\u2014";
 
-        var totalT    = tangkar.reduce(function(s,r){ return s+r.total;    }, 0);
-        var menungguT = tangkar.reduce(function(s,r){ return s+r.menunggu; }, 0);
-        var prosesT   = tangkar.reduce(function(s,r){ return s+r.proses;   }, 0);
-        var totalL    = lapor.reduce(function(s,r){ return s+r.total;   }, 0);
-        var prosesL   = lapor.reduce(function(s,r){ return s+r.proses;  }, 0);
-        var waitT  = tangkar.filter(function(r){ return r.menunggu > 0; });
-        var prosL  = lapor.filter(function(r){ return r.proses > 0; });
+        var totT=tangkar.reduce(function(s,r){return s+r.total;},0);
+        var mngT=tangkar.reduce(function(s,r){return s+r.menunggu;},0);
+        var totL=lapor.reduce(function(s,r){return s+r.total;},0);
+        var prsL=lapor.reduce(function(s,r){return s+(r.proses||0);},0);
+        var waitT=tangkar.filter(function(r){return r.menunggu>0;});
+        var prosL=lapor.filter(function(r){return (r.proses||0)>0;});
+
+        /* Warna sesuai dokumen asli */
+        var BLUE_HEADER = "#00B0F0";   /* header bar baris-1 */
+        var BLUE_SEP    = "#4472C4";   /* separator baris-2 header */
+        var TBL_BLUE    = "#0070C0";   /* header tabel kategori BAB III */
+        var TBL_GREEN   = "#92D050";   /* header tabel lampiran */
+        var FOOTER_BLUE = "#1565C0";   /* teks footer */
+
+        /* ── helper: tabel BAB I — header plain (putih, bold, border hitam) ── */
+        function tblBab1Header(cols) {
+            var s = '<table style="width:100%;border-collapse:collapse;font-size:12pt;margin:3px 0 5px;"><thead><tr>';
+            cols.forEach(function(c){
+                s += '<th style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:center;background:#fff;'+(c.w?'width:'+c.w+';':'')+'">'+c.label+'</th>';
+            });
+            s += '</tr></thead><tbody>';
+            return s;
+        }
+
+        /* ── helper: tabel BAB III kategori — header biru #0070C0 ── */
+        function tblBab3(extraStyle) {
+            return '<table style="border-collapse:collapse;font-size:12pt;margin:3px 0 5px;'+(extraStyle||'')+'">'
+                 + '<thead><tr>'
+                 + '<th style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:center;background:'+TBL_BLUE+';color:#fff;">KATEGORI</th>'
+                 + '<th style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:center;background:'+TBL_BLUE+';color:#fff;width:22%;">JUMLAH</th>'
+                 + '</tr></thead><tbody>';
+        }
+
+        /* ── helper: tabel lampiran — header hijau #92D050 teks hitam ── */
+        function tblLamp(cols) {
+            var s = '<table style="width:100%;border-collapse:collapse;font-size:12pt;margin:3px 0 5px;"><thead><tr>';
+            cols.forEach(function(c){
+                s += '<th style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:center;background:'+TBL_GREEN+';color:#000;'+(c.w?'width:'+c.w+';':'')+'">'+c.label+'</th>';
+            });
+            s += '</tr></thead><tbody>';
+            return s;
+        }
 
         var h = "";
 
-        // ── Cover ──
-        h += '<div class="wd-cover-title">LAPORAN PENGADUAN PELAYANAN PUBLIK</div>';
-        h += '<div class="wd-cover-title">DI LINGKUNGAN PEMERINTAH KABUPATEN KARAWANG</div>';
-        h += '<div class="wd-cover-title">' + periodeLabel.toUpperCase() + '</div>';
-        h += '<hr class="wd-divider"><hr class="wd-divider-thin">';
+        /* ── Header bar pratinjau — 2 baris ── */
+        h += '<table style="width:100%;border-collapse:collapse;margin-bottom:8px;">';
+        h += '<tr>';
+        h += '<td style="background:'+BLUE_HEADER+';color:#fff;font-size:7pt;padding:3px 8px;text-transform:uppercase;">'
+           + 'PENGADUAN PELAYANAN PUBLIK PEMERINTAH KABUPATEN KARAWANG</td>';
+        h += '<td style="background:'+BLUE_HEADER+';color:#fff;font-weight:bold;font-size:7pt;padding:3px 8px;text-align:right;text-transform:uppercase;">'+pl+'</td>';
+        h += '</tr>';
+        h += '<tr><td colspan="2" style="background:'+BLUE_SEP+';height:4px;padding:0;line-height:0;font-size:0;">&nbsp;</td></tr>';
+        h += '</table>';
 
-        // ── BAB I ──
-        h += '<div class="wd-bab-title">BAB I</div><div class="wd-bab-sub">PENDAHULUAN</div>';
-        h += '<p class="wd-para">Setiap warga negara berhak untuk mendapatkan pelayanan publik yang berkualitas, '
-           + 'hal ini sesuai dengan amanat Undang - Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik. '
-           + 'Sebagai bentuk keseriusan Pemerintah Kabupaten Karawang dalam mengelola pengaduan pelayanan publik, '
-           + 'yaitu dengan menyediakan Layanan Pengaduan Tanggap Karawang (Tangkar) dan SP4N Lapor.</p>';
-        h += '<p class="wd-para">Laporan rekapitulasi pengaduan Tangkar dan SP4N Lapor '
-           + narasi + ' sebagai berikut:</p>';
+        /* ── KATA PENGANTAR ── */
+        h += '<p class="wp-h-center" style="font-size:14pt;">KATA PENGANTAR</p>';
+        h += '<span class="wp-br"></span>';
+        h += '<p class="wp-para">Puji syukur kepada Allah SWT atas rahmat-Nya, buku Laporan Pengaduan Pelayanan Publik di Lingkungan Pemerintah Kabupaten Karawang '+nr+' dapat diselesaikan. Buku laporan ini dibuat sebagai bahan monitoring, evaluasi, maupun perencanaan pembangunan serta pelayanan publik di Lingkungan Pemerintah Kabupaten Karawang.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Sesuai dengan amanat UU 25 tahun 2009 tentang Pelayanan Publik, bahwa pengelolaan pengaduan masyarakat memiliki arti yang sangat penting bagi peningkatan kualitas pelayanan publik. Pengawasan yang dilakukan oleh masyarakat terhadap penyelenggaraan pembangunan merupakan kontrol sosial yang sangat penting untuk mewujudkan pemerintah yang bersih dan bebas dari korupsi, kolusi, dan nepotisme. Oleh karena itu pengaduan masyarakat perlu ditangani secara cepat, tepat, efektif, efisien dan dapat dipertanggungjawabkan.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Buku laporan pengaduan ini memuat laporan pengaduan dari Aplikasi Tanggap Karawang (TANGKAR) dan Sistem Pengelolaan Pengaduan Pelayanan Publik Nasional Layanan Aspirasi dan Pengaduan Online Rakyat (SP4N LAPOR!) dari Android, website, lapor.go.id, facebook, instagram, twitter, whatsapp, sms gateway, email, dalam '+nr+'.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Atas nama pimpinan, diucapkan terima kasih dan penghargaan setinggi-tingginya kepada Tim Pengelolaan Pengaduan Pelayanan Publik Pemerintah Kabupaten Karawang, khususnya kepada Pejabat Penghubung dan Admin Unit Penyelenggara Pelayanan (UPP) pada Perangkat Daerah Kabupaten Karawang serta Instansi Vertikal / BUMN / BUMD di Kabupaten Karawang; dan semua pihak yang terlibat langsung maupun secara tidak langsung dalam pengelolaan pengaduan.</p>';
+        h += '<span class="wp-br"></span>';
 
-        h += '<p class="wd-para-notindent">Total pengaduan sejumlah <strong>'
-           + totalT.toLocaleString("id-ID") + ' (' + terbilang(totalT)
-           + ')</strong> pengaduan di Aplikasi Tangkar;</p>';
-        h += '<p class="wd-para-notindent">Total pengaduan sejumlah <strong>'
-           + totalL.toLocaleString("id-ID") + ' (' + terbilang(totalL)
-           + ')</strong> pengaduan melalui SP4N Lapor!</p>';
+        /* TTD — kanan tengah, line-height 1.8 */
+        h += '<table style="width:100%;border:none;border-collapse:collapse;"><tr>';
+        h += '<td style="width:50%;border:none;"></td>';
+        h += '<td style="width:50%;border:none;text-align:center;line-height:1.8;">';
+        h += 'Karawang, &nbsp; '+th+'<br>';
+        h += 'KEPALA DINAS KOMUNIKASI DAN INFORMATIKA KABUPATEN KARAWANG';
+        h += '<br/><br/><br/>';
+        h += '<strong><u>'+namaTtd+'</u></strong><br>'+pangkat+'<br>NIP. '+nip;
+        h += '</td></tr></table>';
 
-        // Tabel menunggu Tangkar
+        /* ── Pemisah halaman ── */
+        h += '<div class="wp-page-sep"></div>';
+
+        /* ── BAB I ── */
+        h += '<p class="wp-bab" style="font-size:14pt;">BAB I</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;margin-bottom:10px;">PENDAHULUAN</p>';
+        h += '<p class="wp-para">Setiap warga negara berhak untuk mendapatkan pelayanan publik yang berkualitas, hal ini sesuai dengan amanat Undang - Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik. Dimana tingkat kepuasan masyarakat terhadap pelayanan publik, menjadi salah satu tolak ukur capaian keberhasilan kinerja pemerintah. Salah satu upaya dalam meningkatkan kualitas pelayanan publik adalah memperkuat partisipasi masyarakat melalui pengelolaan pengaduan pelayanan publik yang cepat, tepat, efektif, efisien dan dapat dipertanggungjawabkan.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Hal tersebut telah diatur dalam Peraturan Presiden Nomor 76 Tahun 2013 tentang Pengelolaan Pengaduan Pelayanan Publik, dan di tingkat daerah melalui Peraturan Bupati Karawang Nomor 88 Tahun '+th+' tentang Pengelolaan Pengaduan Pelayanan Publik di Lingkungan Pemerintah Daerah. Peraturan ini telah memberikan kepastian dan jaminan hukum bagi setiap masyarakat untuk dapat berpartisipasi aktif dalam penyelenggaraan pelayanan publik.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Sebagai bentuk keseriusan Pemerintah Kabupaten Karawang dalam mengelola pengaduan pelayanan publik, yaitu dengan menyediakan Layanan Pengaduan Tanggap Karawang (Tangkar) dan SP4N Lapor. Tangkar dan SP4N Lapor dibentuk untuk merealisasikan kebijakan "No Wrong Door Policy", yang menjamin hak masyarakat agar pengaduan dari manapun dan jenis apapun, akan disalurkan kepada penyelenggara pelayanan publik yang berwenang menanganinya.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Bentuk keseriusan tersebut di tuangkan dalam Aplikasi Tangkar dan SP4N Lapor yang merupakan jembatan komunikasi antara masyarakat dengan Pemerintah Daerah, sehingga terjalin komunikasi dua arah, interaktif dan dialogis, yang cepat merespon bila ada keluhan dan permasalahan di tengah masyarakat. Dengan adanya Tangkar dan SP4N Lapor, diharapkan pengaduan masyarakat mengenai pelayanan publik di Kabupaten Karawang dapat ditangani dengan cepat, transparan, dan akuntabel.</p>';
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Laporan rekapitulasi pengaduan Tangkar dan SP4N Lapor '+nr+' sebagai berikut:</p>';
+
+        /* Poin statistik — justify TANPA indent, nomor di awal teks */
+        h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">1. &nbsp;&nbsp;Total pengaduan sejumlah <strong>'+totT.toLocaleString("id-ID")+' ('+terbilang(totT)+')</strong> pengaduan di Aplikasi Tangkar;</p>';
+        h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">2. &nbsp;&nbsp;Total pengaduan sejumlah <strong>'+totL.toLocaleString("id-ID")+' ('+terbilang(totL)+')</strong> pengaduan melalui SP4N Lapor!</p>';
+
+        /* Tabel menunggu Tangkar — header plain (tanpa warna) */
         if (waitT.length > 0) {
-            h += '<p class="wd-para-notindent">Total pengaduan yang menunggu tindak lanjut sejumlah <strong>'
-               + menungguT + ' (' + terbilang(menungguT)
-               + ')</strong> pengaduan di Aplikasi Tangkar, di mana terdapat pada:</p>';
-            h += '<p class="wd-para-notindent"><em>Tabel 1. Tabel Pengaduan Yang Menunggu Tindak Lanjut '
-               + narasi + '</em></p>';
-            h += '<table class="wd-table"><thead><tr><th>No</th><th>OPD</th><th>Menunggu</th></tr></thead><tbody>';
+            h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">3. &nbsp;&nbsp;Total pengaduan yang menunggu tindak lanjut sejumlah <strong>'+mngT+' ('+terbilang(mngT)+')</strong> pengaduan di Aplikasi Tangkar, di mana terdapat pada:</p>';
+            h += '<span class="wp-br-sm"></span>';
+            h += '<p class="wp-caption">Tabel 1. Tabel Pengaduan Masyarakat Yang Menunggu Tindak Lanjut di '+nr+'</p>';
+            h += tblBab1Header([{label:'No',w:'8%'},{label:'OPD'},{label:'Menunggu',w:'18%'}]);
             waitT.forEach(function(r,i){
-                h += "<tr><td class='center'>"+(i+1)+"</td><td>"+r.opd+"</td><td class='center'>"+r.menunggu+"</td></tr>";
+                h += '<tr><td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(i+1)+'</td>'
+                   + '<td style="border:1px solid #000;padding:3pt 5pt;">'+r.opd+'</td>'
+                   + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+r.menunggu+'</td></tr>';
             });
-            h += "<tr><td colspan='2'><strong>TOTAL</strong></td><td class='center'><strong>"+menungguT+"</strong></td></tr></tbody></table>";
+            h += '<tr><td colspan="2" style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">TOTAL JUMLAH PENGADUAN</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+mngT+'</td></tr>';
+            h += '</tbody></table>';
+            h += '<span class="wp-br-sm"></span>';
         } else {
-            h += '<p class="wd-para-notindent">Tidak ada pengaduan yang menunggu tindak lanjut di Aplikasi Tangkar;</p>';
+            h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">3. &nbsp;&nbsp;Tidak ada pengaduan yang menunggu pada Aplikasi Tangkar.</p>';
         }
 
-        // Tabel proses LAPOR
+        h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">4. &nbsp;&nbsp;Tidak ada pengaduan yang masih dalam proses di Aplikasi Tangkar.</p>';
+
+        /* Tabel proses LAPOR — header plain (tanpa warna) */
         if (prosL.length > 0) {
-            h += '<p class="wd-para-notindent">Total pengaduan masih dalam proses sejumlah <strong>'
-               + prosesL + ' (' + terbilang(prosesL)
-               + ')</strong> pengaduan di SP4N Lapor!</p>';
-            h += '<p class="wd-para-notindent"><em>Tabel 2. Tabel Pengaduan Dalam Proses Tindak Lanjut '
-               + narasi + '</em></p>';
-            h += '<table class="wd-table"><thead><tr><th>No</th><th>OPD</th><th>Proses</th></tr></thead><tbody>';
+            h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">5. &nbsp;&nbsp;Total pengaduan yang masih dalam proses tindak lanjut sejumlah <strong>'+prsL+' ('+terbilang(prsL)+')</strong> pengaduan di SP4N Lapor!</p>';
+            h += '<span class="wp-br-sm"></span>';
+            h += '<p class="wp-caption">Tabel 2. Tabel Pengaduan Masyarakat Yang Dalam Proses Tindak Lanjut di '+nr+'</p>';
+            h += tblBab1Header([{label:'No',w:'8%'},{label:'OPD'},{label:'Proses',w:'18%'}]);
             prosL.forEach(function(r,i){
-                h += "<tr><td class='center'>"+(i+1)+"</td><td>"+r.unit+"</td><td class='center'>"+r.proses+"</td></tr>";
+                h += '<tr><td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(i+1)+'</td>'
+                   + '<td style="border:1px solid #000;padding:3pt 5pt;">'+(r.unit||r.opd||'')+'</td>'
+                   + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.proses||0)+'</td></tr>';
             });
-            h += "<tr><td colspan='2'><strong>TOTAL</strong></td><td class='center'><strong>"+prosesL+"</strong></td></tr></tbody></table>";
+            h += '<tr><td colspan="2" style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">TOTAL JUMLAH PENGADUAN</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+prsL+'</td></tr>';
+            h += '</tbody></table>';
         } else {
-            h += '<p class="wd-para-notindent">Tidak ada pengaduan yang masih dalam proses di SP4N Lapor!</p>';
+            h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;">5. &nbsp;&nbsp;Tidak ada pengaduan yang masih dalam proses di SP4N Lapor!</p>';
         }
 
-        // ── BAB II — Rekapitulasi Tangkar ──
-        h += '<div class="wd-bab-title">BAB II</div>';
-        h += '<div class="wd-bab-sub">REKAPITULASI PENGADUAN PELAYANAN PUBLIK<br>'
-           + 'MELALUI APLIKASI TANGKAR<br>' + periodeLabel.toUpperCase() + '</div>';
+        h += '<div class="wp-page-sep"></div>';
 
-        h += '<p class="wd-para">Berikut rekapitulasi 10 besar pengaduan terbanyak melalui Tangkar '
-           + narasi + ':</p>';
-        h += '<ol style="padding-left:1.5em;margin-bottom:10px;">';
+        /* ── BAB II ── */
+        h += '<p class="wp-bab" style="font-size:14pt;">BAB II</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;">REKAPITULASI PENGADUAN PELAYANAN PUBLIK</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;">MELALUI APLIKASI TANGKAR</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;margin-bottom:10px;">'+pl+'</p>';
+        h += '<p class="wp-para">Berikut ini rekapitulasi 10 besar jumlah pengaduan pelayanan publik terbanyak melalui aplikasi Tangkar selama '+nr+' per unit organisasi, yaitu sebagai berikut:</p>';
+
+        /* 10 besar Tangkar — paragraf justify TANPA indent */
         tangkar.slice(0,10).forEach(function(r){
-            h += "<li><strong>"+r.opd+"</strong> sebanyak "+r.total.toLocaleString("id-ID")
-               + " pengaduan, penyelesaian "+r.selesai.toLocaleString("id-ID")
-               + " pengaduan atau "+r.persen+"%;</li>";
+            h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;"><strong>'+r.opd+'</strong> sebanyak '+r.total.toLocaleString("id-ID")+' pengaduan, dengan capaian penyelesaian sebanyak '+r.selesai.toLocaleString("id-ID")+' pengaduan atau '+r.persen+'%;</p>';
         });
-        h += '</ol>';
 
-        h += '<p class="wd-para-notindent"><em>Tabel Rekapitulasi Tangkar ' + narasi + '</em></p>';
-        h += '<table class="wd-table"><thead><tr><th>No</th><th>OPD/Instansi</th>'
-           + '<th>Total</th><th>Menunggu</th><th>Proses</th><th>Selesai</th><th>%</th>'
-           + '</tr></thead><tbody>';
-        var ttT=0, tmT=0, tpT=0, tsT=0;
-        tangkar.forEach(function(r){
-            ttT+=r.total; tmT+=r.menunggu; tpT+=r.proses; tsT+=r.selesai;
-            h += "<tr><td class='center'>"+r.no+"</td><td>"+r.opd+"</td>"
-               + "<td class='center'>"+r.total+"</td><td class='center'>"+r.menunggu+"</td>"
-               + "<td class='center'>"+r.proses+"</td><td class='center'>"+r.selesai+"</td>"
-               + "<td class='center'>"+r.persen+"%</td></tr>";
-        });
-        h += "<tr><td colspan='2'><strong>TOTAL</strong></td>"
-           + "<td class='center'><strong>"+ttT+"</strong></td>"
-           + "<td class='center'><strong>"+tmT+"</strong></td>"
-           + "<td class='center'><strong>"+tpT+"</strong></td>"
-           + "<td class='center'><strong>"+tsT+"</strong></td>"
-           + "<td class='center'><strong>"+(ttT>0?Math.round(tsT/ttT*100):100)+"%</strong></td>"
-           + "</tr></tbody></table>";
+        h += '<span class="wp-br"></span>';
+        h += '<p class="wp-bab" style="font-size:14pt;">REKAPITULASI PENGADUAN PELAYANAN PUBLIK</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;">MELALUI SP4N LAPOR!</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;margin-bottom:10px;">'+pl+'</p>';
+        h += '<p class="wp-para">Berikut ini rekapitulasi 10 besar jumlah pengaduan pelayanan publik terbanyak melalui SP4N Lapor! selama '+nr+' per unit organisasi, yaitu sebagai berikut:</p>';
 
-        // ── BAB II — Rekapitulasi LAPOR ──
-        h += '<div class="wd-bab-sub" style="margin-top:24px;">REKAPITULASI PENGADUAN PELAYANAN PUBLIK<br>'
-           + 'MELALUI SP4N LAPOR!<br>' + periodeLabel.toUpperCase() + '</div>';
-        h += '<p class="wd-para">Berikut rekapitulasi 10 besar pengaduan terbanyak melalui SP4N Lapor! '
-           + narasi + ':</p>';
-        h += '<ol style="padding-left:1.5em;margin-bottom:10px;">';
         lapor.slice(0,10).forEach(function(r){
-            h += "<li><strong>"+r.unit+"</strong> sebanyak "+r.total.toLocaleString("id-ID")
-               + " pengaduan, penyelesaian "+r.selesai.toLocaleString("id-ID")
-               + " pengaduan atau "+r.persen+"%;</li>";
+            h += '<p style="text-align:justify;margin:0 0 2px 0;line-height:1.5;"><strong>'+r.unit+'</strong> sebanyak '+r.total.toLocaleString("id-ID")+' pengaduan, dengan capaian penyelesaian sebanyak '+r.selesai.toLocaleString("id-ID")+' pengaduan atau '+r.persen+'%;</p>';
         });
-        h += '</ol>';
 
-        h += '<p class="wd-para-notindent"><em>Tabel Rekapitulasi SP4N LAPOR! ' + narasi + '</em></p>';
-        h += '<table class="wd-table"><thead><tr><th>No</th><th>Unit Kerja</th>'
-           + '<th>Total</th><th>Belum</th><th>Proses</th><th>Selesai</th><th>%</th>'
-           + '</tr></thead><tbody>';
-        var ttL=0, tbL=0, tpL=0, tsL=0;
-        lapor.forEach(function(r){
-            ttL+=r.total; tbL+=r.belum; tpL+=r.proses; tsL+=r.selesai;
-            h += "<tr><td class='center'>"+r.no+"</td><td>"+r.unit+"</td>"
-               + "<td class='center'>"+r.total+"</td><td class='center'>"+r.belum+"</td>"
-               + "<td class='center'>"+r.proses+"</td><td class='center'>"+r.selesai+"</td>"
-               + "<td class='center'>"+r.persen+"%</td></tr>";
-        });
-        h += "<tr><td colspan='2'><strong>TOTAL</strong></td>"
-           + "<td class='center'><strong>"+ttL+"</strong></td>"
-           + "<td class='center'><strong>"+tbL+"</strong></td>"
-           + "<td class='center'><strong>"+tpL+"</strong></td>"
-           + "<td class='center'><strong>"+tsL+"</strong></td>"
-           + "<td class='center'><strong>"+(ttL>0?Math.round(tsL/ttL*100):100)+"%</strong></td>"
-           + "</tr></tbody></table>";
+        h += '<span class="wp-br-sm"></span>';
+        h += '<p class="wp-para">Rincian lengkap rekapitulasi pengaduan pelayanan publik terbanyak melalui Tangkar dan SP4N Lapor selama '+nr+' dapat dilihat pada Lampiran;</p>';
 
-        // ── BAB III — Detail per instansi ──
-        if (tangkarDetails.length > 0 || laporDetails.length > 0) {
-            h += '<div class="wd-bab-title">BAB III</div>';
-            h += '<div class="wd-bab-sub">RINCIAN PENGADUAN PELAYANAN PUBLIK PER INSTANSI<br>'
-               + 'MELALUI APLIKASI TANGKAR DAN SP4N LAPOR!<br>'
-               + periodeLabel.toUpperCase() + '</div>';
+        /* ── BAB III (conditional) ── */
+        if (tDetails.length > 0 || lDetails.length > 0) {
+            h += '<div class="wp-page-sep"></div>';
+            h += '<p class="wp-bab" style="font-size:14pt;">BAB III</p>';
+            h += '<p class="wp-bab" style="font-size:14pt;">RINCIAN PENGADUAN PELAYANAN PUBLIK</p>';
+            h += '<p class="wp-bab" style="font-size:14pt;">PER INSTANSI MELALUI APLIKASI TANGKAR DAN SP4N LAPOR!</p>';
+            h += '<p class="wp-bab" style="font-size:14pt;margin-bottom:10px;">'+pl+'</p>';
 
-            tangkarDetails.forEach(function(d, idx) {
-                h += '<div class="wd-inst-title">'+(idx+1)+'. '+d.instansi.toUpperCase()+'</div>';
-                h += '<div class="wd-inst-sub">Pengaduan melalui Aplikasi Tangkar</div>';
-                h += '<p class="wd-para-notindent">Dari total <strong>'+d.total.toLocaleString("id-ID")
-                   + '</strong> pengaduan yang masuk ke '+d.instansi+' '+narasi
-                   + ', jenis/kategori pengaduan sebagai berikut:</p>';
-                if (d.rows.length > 0) {
-                    h += '<table class="wd-table"><thead><tr><th>Kategori</th><th>Jumlah</th></tr></thead><tbody>';
-                    d.rows.forEach(function(r){ h += "<tr><td>"+r.kategori+"</td><td class='center'>"+r.jumlah+"</td></tr>"; });
-                    h += "<tr><td><strong>TOTAL PENGADUAN</strong></td><td class='center'><strong>"+d.total+"</strong></td></tr></tbody></table>";
+            var instNum = 1;
+            tDetails.forEach(function(d){
+                h += '<p style="font-weight:bold;font-size:12pt;line-height:1.5;margin-top:10pt;">'+instNum+'. '+d.instansi.toUpperCase()+'</p>';
+                h += '<p style="font-weight:bold;font-size:12pt;line-height:1.5;">'+instNum+'.1 PENGADUAN MELALUI APLIKASI TANGKAR</p>';
+                if (d.total > 0 && d.rows.length > 0) {
+                    var dom=d.rows[0];
+                    h += '<p class="wp-para">Dari total <strong>'+d.total.toLocaleString("id-ID")+'</strong> pengaduan yang masuk ke '+d.instansi+' di '+nr+', didominasi tentang <strong>'+dom.kategori.toUpperCase()+'</strong> sebanyak '+dom.jumlah.toLocaleString("id-ID")+' pengaduan. Jenis/Katagori pengaduan yang ditujukan '+d.instansi+' sebagai berikut:</p>';
+                    h += tblBab3('width:60%;');
+                    d.rows.forEach(function(r,ri){
+                        var bold = ri===0 ? 'font-weight:bold;' : '';
+                        h += '<tr><td style="border:1px solid #000;padding:3pt 5pt;'+bold+'">'+r.kategori+'</td>'
+                           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:right;'+bold+'">'+r.jumlah+'</td></tr>';
+                    });
+                    h += '<tr><td style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:center;">TOTAL PENGADUAN</td>'
+                       + '<td style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:right;">'+d.total+'</td></tr>';
+                    h += '</tbody></table>';
+                    h += '<span class="wp-br-sm"></span>';
                 }
+                instNum++;
             });
-
-            laporDetails.forEach(function(d, idx) {
-                var num = tangkarDetails.length + idx + 1;
-                h += '<div class="wd-inst-title">'+num+'. '+d.instansi.toUpperCase()+'</div>';
-                h += '<div class="wd-inst-sub">Pengaduan melalui SP4N LAPOR!</div>';
-                h += '<p class="wd-para-notindent">Dari total <strong>'+d.total.toLocaleString("id-ID")
-                   + '</strong> pengaduan yang masuk ke '+d.instansi+' '+narasi
-                   + ', jenis/kategori pengaduan sebagai berikut:</p>';
-                if (d.rows.length > 0) {
-                    h += '<table class="wd-table"><thead><tr><th>Kategori</th><th>Jumlah</th></tr></thead><tbody>';
-                    d.rows.forEach(function(r){ h += "<tr><td>"+r.kategori+"</td><td class='center'>"+r.jumlah+"</td></tr>"; });
-                    h += "<tr><td><strong>TOTAL PENGADUAN</strong></td><td class='center'><strong>"+d.total+"</strong></td></tr></tbody></table>";
+            lDetails.forEach(function(d){
+                h += '<p style="font-weight:bold;font-size:12pt;line-height:1.5;margin-top:10pt;">'+instNum+'. '+d.instansi.toUpperCase()+'</p>';
+                h += '<p style="font-weight:bold;font-size:12pt;line-height:1.5;">'+instNum+'.1 PENGADUAN MELALUI SP4N LAPOR!</p>';
+                if (d.total > 0 && d.rows.length > 0) {
+                    var dom=d.rows[0];
+                    h += '<p class="wp-para">Dari total <strong>'+d.total.toLocaleString("id-ID")+'</strong> pengaduan yang masuk ke '+d.instansi+' di '+nr+', didominasi tentang <strong>'+dom.kategori.toUpperCase()+'</strong> sebanyak '+dom.jumlah.toLocaleString("id-ID")+' pengaduan. Jenis/Katagori pengaduan yang ditujukan '+d.instansi+' sebagai berikut:</p>';
+                    h += tblBab3('width:60%;font-size:10pt;');
+                    d.rows.forEach(function(r,ri){
+                        var bold = ri===0 ? 'font-weight:bold;' : '';
+                        h += '<tr><td style="border:1px solid #000;padding:3pt 5pt;'+bold+'">'+r.kategori+'</td>'
+                           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:right;'+bold+'">'+r.jumlah+'</td></tr>';
+                    });
+                    h += '<tr><td style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:center;">TOTAL PENGADUAN</td>'
+                       + '<td style="border:1px solid #000;padding:3pt 5pt;font-weight:bold;text-align:right;">'+d.total+'</td></tr>';
+                    h += '</tbody></table>';
+                    h += '<span class="wp-br-sm"></span>';
                 }
+                instNum++;
             });
         }
 
-        // ── TTD ──
-        h += '<div style="margin-top:40px;text-align:right;padding-right:40px;">';
-        h += '<p class="wd-para-notindent" style="margin-bottom:4px;">Karawang, ' + tahun + '</p>';
-        h += '<p class="wd-para-notindent" style="margin-bottom:60px;">KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG</p>';
-        h += '<p class="wd-para-notindent" style="margin-bottom:2px;"><strong>'+namaTtd+'</strong></p>';
-        h += '<p class="wd-para-notindent" style="margin-bottom:2px;">'+pangkat+'</p>';
-        h += '<p class="wd-para-notindent">NIP. '+nipTtd+'</p>';
-        h += '</div>';
+        /* ── Lampiran Tangkar ── */
+        h += '<div class="wp-page-sep"></div>';
+        h += '<p class="wp-bab" style="font-size:14pt;">LAPORAN</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;">REKAPITULASI PENGADUAN TANGKAR</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;margin-bottom:10px;">'+pl+'</p>';
+
+        var totTT=tangkar.reduce(function(s,r){return s+r.total;},0);
+        var totTM=tangkar.reduce(function(s,r){return s+(r.menunggu||0);},0);
+        var totTP=tangkar.reduce(function(s,r){return s+(r.proses||0);},0);
+        var totTS=tangkar.reduce(function(s,r){return s+(r.selesai||0);},0);
+        var totTPct=totTT>0?Math.round((totTS/totTT)*100):0;
+
+        h += tblLamp([{label:'No',w:'5%'},{label:'OPD',w:'45%'},{label:'Total',w:'10%'},{label:'Menunggu',w:'10%'},{label:'Proses',w:'10%'},{label:'Selesai',w:'10%'},{label:'%',w:'10%'}]);
+        tangkar.forEach(function(r,i){
+            h += '<tr>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(i+1)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;">'+(r.opd||'')+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.total||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.menunggu||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.proses||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.selesai||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.persen||0)+'%</td>'
+               + '</tr>';
+        });
+        h += '<tr>'
+           + '<td colspan="2" style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">TOTAL KESELURUHAN</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totTT+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totTM+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totTP+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totTS+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totTPct+'%</td>'
+           + '</tr>';
+        h += '</tbody></table>';
+
+        /* ── Lampiran SP4N LAPOR! ── */
+        h += '<div class="wp-page-sep"></div>';
+        h += '<p class="wp-bab" style="font-size:14pt;">LAPORAN</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;">REKAPITULASI PENGADUAN SP4N LAPOR!</p>';
+        h += '<p class="wp-bab" style="font-size:14pt;margin-bottom:10px;">'+pl+'</p>';
+
+        var totLT=lapor.reduce(function(s,r){return s+r.total;},0);
+        var totLM=lapor.reduce(function(s,r){return s+(r.menunggu||r.belum||0);},0);
+        var totLP=lapor.reduce(function(s,r){return s+(r.proses||0);},0);
+        var totLS=lapor.reduce(function(s,r){return s+(r.selesai||0);},0);
+        var totLPct=totLT>0?Math.round((totLS/totLT)*100):0;
+
+        h += tblLamp([{label:'No',w:'5%'},{label:'Unit',w:'45%'},{label:'Total',w:'10%'},{label:'Menunggu',w:'10%'},{label:'Proses',w:'10%'},{label:'Selesai',w:'10%'},{label:'%',w:'10%'}]);
+        lapor.forEach(function(r,i){
+            h += '<tr>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(i+1)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;">'+(r.unit||r.opd||'')+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.total||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.menunggu||r.belum||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.proses||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.selesai||0)+'</td>'
+               + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;">'+(r.persen||0)+'%</td>'
+               + '</tr>';
+        });
+        h += '<tr>'
+           + '<td colspan="2" style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">TOTAL KESELURUHAN</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totLT+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totLM+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totLP+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totLS+'</td>'
+           + '<td style="border:1px solid #000;padding:3pt 5pt;text-align:center;font-weight:bold;">'+totLPct+'%</td>'
+           + '</tr>';
+        h += '</tbody></table>';
+
+        /* ── Footer bar pratinjau ── */
+        h += '<table style="width:100%;border-collapse:collapse;margin-top:12px;">';
+        h += '<tr><td style="font-size:8pt;color:'+FOOTER_BLUE+';font-style:italic;text-transform:uppercase;font-weight:600;">DINAS KOMUNIKASI DAN INFORMATIKA KABUPATEN KARAWANG</td>';
+        h += '<td style="text-align:right;"><span class="wp-footer-pgno">i</span></td></tr>';
+        h += '</table>';
 
         return h;
     }
 
     /* ─── Tombol Pratinjau ─── */
-    btnPreview.addEventListener("click", function () {
-        var periode  = buildPeriode();
-        var namaVal  = inpNama.value.trim();
+    btnPreview.addEventListener("click", function(){
+        var periode = buildPeriode();
+        if (!periode) { showErr("Pilih jenis laporan dan lengkapi periode."); return; }
+        if (!inpNama || !inpNama.value.trim()) { showErr("Isi nama laporan."); return; }
+        if (!fileTangkar.files[0]) { showErr("Upload file Rekapitulasi Tangkar."); return; }
+        if (!fileLapor.files[0])   { showErr("Upload file Rekapitulasi LAPOR!."); return; }
 
-        if (!periode)  { showError("Pilih jenis laporan dan lengkapi periode."); return; }
-        if (!namaVal)  { showError("Isi nama laporan."); return; }
-        if (!fileTangkar.files[0]) { showError("Upload file Rekapitulasi Tangkar."); return; }
-        if (!fileLapor.files[0])   { showError("Upload file Rekapitulasi LAPOR!."); return; }
-
-        hideError();
+        hideErr();
         loadingMsg.textContent = "Memproses file Excel\u2026";
         loadingOverlay.classList.remove("d-none");
 
-        loadSheetJS(function () {
-            var mainFiles    = [fileTangkar.files[0], fileLapor.files[0]];
-            var detailTFiles = tangkarDetailFiles.slice();
-            var detailLFiles = laporDetailFiles.slice();
+        loadSheetJS(function(){
+            Promise.all([readFile(fileTangkar.files[0]), readFile(fileLapor.files[0])])
+            .then(function(mains){
+                var tangkar, lapor;
+                try { tangkar=parseTangkar(parseWb(mains[0])); lapor=parseLapor(parseWb(mains[1])); }
+                catch(err){ loadingOverlay.classList.add("d-none"); showErr("Gagal baca file utama: "+err.message); return; }
+                if (!tangkar.length){ loadingOverlay.classList.add("d-none"); showErr("Data Tangkar kosong."); return; }
+                if (!lapor.length)  { loadingOverlay.classList.add("d-none"); showErr("Data LAPOR kosong."); return; }
 
-            Promise.all(mainFiles.map(readFile))
-                .then(function (mainABs) {
-                    var tangkar, lapor;
-                    try {
-                        tangkar = parseTangkar(parseWorkbook(mainABs[0]));
-                        lapor   = parseLapor(parseWorkbook(mainABs[1]));
-                    } catch (err) {
-                        loadingOverlay.classList.add("d-none");
-                        showError("Gagal membaca file utama: " + err.message);
-                        return;
-                    }
-                    if (!tangkar.length) { loadingOverlay.classList.add("d-none"); showError("Data Tangkar kosong."); return; }
-                    if (!lapor.length)   { loadingOverlay.classList.add("d-none"); showError("Data LAPOR kosong."); return; }
+                var allDetail = tangkarDetailFiles.concat(laporDetailFiles);
+                return Promise.all(allDetail.map(readFile)).then(function(dABs){
+                    var tDet = dABs.slice(0,tangkarDetailFiles.length).map(function(ab,i){ return parseDetail(parseWb(ab),tangkarDetailFiles[i].name); });
+                    var lDet = dABs.slice(tangkarDetailFiles.length).map(function(ab,i){ return parseDetail(parseWb(ab),laporDetailFiles[i].name); });
 
-                    return Promise.all(detailTFiles.concat(detailLFiles).map(readFile))
-                        .then(function (detailABs) {
-                            var tangkarDetails = detailABs.slice(0, detailTFiles.length).map(function(ab, i){
-                                return parseDetail(parseWorkbook(ab), detailTFiles[i].name);
-                            });
-                            var laporDetails = detailABs.slice(detailTFiles.length).map(function(ab, i){
-                                return parseDetail(parseWorkbook(ab), detailLFiles[i].name);
-                            });
+                    state.tangkarData=tangkar; state.laporData=lapor;
+                    state.tangkarDetailData=tDet; state.laporDetailData=lDet;
+                    state.jenis=periode.jenis; state.periodeLabel=periode.periodeLabel;
+                    state.narasi=periode.narasi; state.tahun=periode.tahun; state.bulanLabel=periode.bulanLabel;
+                    state.namaLaporan=inpNama.value.trim();
+                    state.namaTtd=inpNamaTtd?inpNamaTtd.value.trim():"";
+                    state.nipTtd=inpNipTtd?inpNipTtd.value.trim():"";
+                    state.pangkat=inpPangkat?inpPangkat.value.trim():"";
 
-                            // Simpan state
-                            state.tangkarData       = tangkar;
-                            state.laporData         = lapor;
-                            state.tangkarDetailData = tangkarDetails;
-                            state.laporDetailData   = laporDetails;
-                            state.jenis             = periode.jenis;
-                            state.periodeLabel      = periode.periodeLabel;
-                            state.periodeMeta       = periode;
-                            state.namaLaporan       = namaVal;
-                            state.namaTtd           = inpNamaTtd.value.trim();
-                            state.nipTtd            = inpNipTtd.value.trim();
-                            state.pangkat           = inpPangkat.value.trim();
+                    var html = renderPreview(tangkar, lapor, tDet, lDet, {
+                        periodeLabel:state.periodeLabel, narasi:state.narasi,
+                        tahun:state.tahun, bulanLabel:state.bulanLabel,
+                        namaTtd:state.namaTtd, nipTtd:state.nipTtd, pangkat:state.pangkat
+                    });
+                    previewContent.innerHTML = html;
+                    previewContent.classList.remove("d-none");
+                    previewPlaceholder.classList.add("d-none");
+                    previewStatus.textContent = state.periodeLabel
+                        + " \u2014 " + tangkar.length + " instansi Tangkar"
+                        + (tDet.length ? " (" + tDet.length + " detail)" : "")
+                        + ", " + lapor.length + " instansi LAPOR"
+                        + (lDet.length ? " (" + lDet.length + " detail)" : "");
 
-                            var cfg = {
-                                periodeLabel: periode.periodeLabel,
-                                narasi:       periode.narasi,
-                                tahun:        periode.tahun,
-                                namaTtd:      state.namaTtd,
-                                nipTtd:       state.nipTtd,
-                                pangkat:      state.pangkat,
-                            };
-                            var html = renderPreview(tangkar, lapor, tangkarDetails, laporDetails, cfg);
-
-                            previewContent.innerHTML = html;
-                            previewContent.classList.remove("d-none");
-                            previewPlaceholder.classList.add("d-none");
-                            previewStatus.textContent = periode.periodeLabel
-                                + " \u2014 " + tangkar.length + " instansi Tangkar"
-                                + (tangkarDetails.length ? " (" + tangkarDetails.length + " detail)" : "")
-                                + ", " + lapor.length + " instansi LAPOR"
-                                + (laporDetails.length ? " (" + laporDetails.length + " detail)" : "");
-
-                            btnDownload.classList.remove("d-none");
-                            loadingOverlay.classList.add("d-none");
-                        });
-                })
-                .catch(function (err) {
+                    if (btnDownloadWord) btnDownloadWord.classList.remove("d-none");
                     loadingOverlay.classList.add("d-none");
-                    showError("Error: " + err.message);
                 });
+            })
+            .catch(function(err){
+                loadingOverlay.classList.add("d-none");
+                showErr("Error: "+err.message);
+            });
         });
     });
 
-    /* ─── Tombol Download ─── */
-    btnDownload.addEventListener("click", function () {
-        if (!state.tangkarData) { showError("Lakukan pratinjau terlebih dahulu."); return; }
+    /* ─── Tombol Download Word (.docx) ─── */
+    if (btnDownloadWord) {
+        btnDownloadWord.addEventListener("click", function(){
+            if (!state.tangkarData){ showErr("Lakukan pratinjau terlebih dahulu."); return; }
+            loadingMsg.textContent = "Membuat dokumen Word\u2026";
+            loadingOverlay.classList.remove("d-none");
 
-        loadingMsg.textContent = "Membuat dokumen Word\u2026";
-        loadingOverlay.classList.remove("d-none");
-
-        fetch(window.__COMP_DOWNLOAD_URL__, {
-            method: "POST",
-            headers: {
-                "Content-Type":      "application/json",
-                "X-CSRF-TOKEN":      window.__COMP_CSRF__,
-                "X-Requested-With":  "XMLHttpRequest",
-            },
-            body: JSON.stringify({
-                jenis:          state.jenis,
-                periodeLabel:   state.periodeLabel,
-                narasi:         state.periodeMeta.narasi,
-                tahun:          state.periodeMeta.tahun,
-                namaLaporan:    state.namaLaporan,
-                namaTtd:        state.namaTtd,
-                nipTtd:         state.nipTtd,
-                pangkat:        state.pangkat,
-                tangkar:        state.tangkarData,
-                lapor:          state.laporData,
-                tangkarDetails: state.tangkarDetailData,
-                laporDetails:   state.laporDetailData,
-            }),
-        })
-        .then(function (res) {
-            if (!res.ok) throw new Error("Server error " + res.status);
-            return res.blob();
-        })
-        .then(function (blob) {
-            loadingOverlay.classList.add("d-none");
-            var url  = URL.createObjectURL(blob);
-            var link = document.createElement("a");
-            link.href     = url;
-            link.download = "Laporan-Pengaduan-" + state.periodeLabel.replace(/[^a-zA-Z0-9\-]/g, "-") + ".docx";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        })
-        .catch(function (err) {
-            loadingOverlay.classList.add("d-none");
-            Swal.fire({ icon: "error", title: "Gagal Mengunduh",
-                        text: "Terjadi kesalahan: " + err.message,
-                        confirmButtonColor: "#dc2626" });
+            fetch(window.__COMP_DOWNLOAD_WORD_URL__, {
+                method: "POST",
+                headers: {
+                    "Content-Type":     "application/json",
+                    "X-CSRF-TOKEN":     window.__COMP_CSRF__,
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                body: JSON.stringify({
+                    jenis:          state.jenis,
+                    periodeLabel:   state.periodeLabel,
+                    narasi:         state.narasi,
+                    tahun:          state.tahun,
+                    namaLaporan:    state.namaLaporan,
+                    namaTtd:        state.namaTtd,
+                    nipTtd:         state.nipTtd,
+                    pangkat:        state.pangkat,
+                    tangkar:        state.tangkarData,
+                    lapor:          state.laporData,
+                    tangkarDetails: state.tangkarDetailData,
+                    laporDetails:   state.laporDetailData,
+                }),
+            })
+            .then(function(res){ if(!res.ok) throw new Error("Server error "+res.status); return res.blob(); })
+            .then(function(blob){
+                loadingOverlay.classList.add("d-none");
+                var url = URL.createObjectURL(blob);
+                var a   = document.createElement("a");
+                a.href  = url;
+                a.download = "Laporan-Pengaduan-" + state.periodeLabel.replace(/[^a-zA-Z0-9\-]/g,"-") + ".docx";
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            })
+            .catch(function(err){
+                loadingOverlay.classList.add("d-none");
+                Swal.fire({ icon:"error", title:"Gagal Mengunduh",
+                            text:"Terjadi kesalahan: "+err.message, confirmButtonColor:"#1565C0" });
+            });
         });
-    });
+    }
 
 })();
