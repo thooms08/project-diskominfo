@@ -106,7 +106,7 @@
 .surat-title .st-text  { display: table-cell; vertical-align: top; }
 .surat-section-body    { padding-left: 16px; margin-bottom: 4px; }
 .surat-section-body p  { margin: 4px 0; }
-.surat-list            { margin: 3px 0; padding-left: 16px; }
+.surat-list            { margin: 3px 0; padding-left: 16px; list-style-type: decimal; }
 .surat-list li         { margin-bottom: 2px; }
 
 .surat-section-body p.alenia { text-indent: 32px; text-align: justify; }

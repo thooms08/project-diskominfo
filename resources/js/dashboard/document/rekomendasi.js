@@ -239,24 +239,24 @@
     }
 
     /* ─── Render halaman preview (3 blok terpisah) ───────────── */
-    /* ─── Render halaman preview dengan pengaman scroll pratinjau ─── */
     function renderPages() {
         updateMeasure();
         var container = document.getElementById("previewPages");
         if (!container) return;
 
-        /* 1. Ambil elemen wrapper scroll pratinjau (misal card-body atau parent container preview) */
-        var previewScrollArea = container.closest(".card-body") || container.parentElement;
-        var savedPreviewScrollTop = previewScrollArea ? previewScrollArea.scrollTop : 0;
+        /* Simpan posisi scroll paper-wrap sebelum render
+           (overflow:hidden pada html akan mereset scroll semua elemen) */
+        var paperWrap = container.closest(".paper-wrap");
+        var savedPaperScroll = paperWrap ? paperWrap.scrollTop : 0;
 
-        /* 2. Simpan juga posisi scroll jendela utama sebagai antisipasi */
+        /* Simpan scroll window agar measure off-screen tidak geser halaman */
         var savedScrollX = window.scrollX || window.pageXOffset || 0;
         var savedScrollY = window.scrollY || window.pageYOffset || 0;
-        
+
         var htmlEl = document.documentElement;
-        var prevOverflow = htmlEl.style.overflow;
+        var prevOverflow       = htmlEl.style.overflow;
         var prevScrollBehavior = htmlEl.style.scrollBehavior;
-        htmlEl.style.overflow = "hidden";
+        htmlEl.style.overflow       = "hidden";
         htmlEl.style.scrollBehavior = "auto";
 
         container.innerHTML = "";
@@ -280,13 +280,13 @@
 
                 var sheet = document.createElement("div");
                 sheet.className = "preview-sheet";
-                sheet.style.height = sheetH + "px";
-                sheet.style.width  = sheetW + "px";
-                sheet.style.margin = "0 auto 16px auto";
-                sheet.style.position = "relative";
+                sheet.style.height     = sheetH + "px";
+                sheet.style.width      = sheetW + "px";
+                sheet.style.margin     = "0 auto 16px auto";
+                sheet.style.position   = "relative";
                 sheet.style.background = "#fff";
-                sheet.style.boxShadow = "0 2px 8px rgba(0,0,0,.12)";
-                sheet.style.overflow = "hidden";
+                sheet.style.boxShadow  = "0 2px 8px rgba(0,0,0,.12)";
+                sheet.style.overflow   = "hidden";
 
                 var viewport = document.createElement("div");
                 viewport.className = "preview-sheet-viewport";
@@ -294,7 +294,7 @@
                 var pageH = p < numPages - 1 ? offsets[p+1] - offsets[p] : contentH;
                 viewport.style.height = pageH + "px";
 
-                var inner = measure.cloneNode.cloneNode ? measure.cloneNode(true) : measure.cloneNode(true);
+                var inner = measure.cloneNode(true);
                 inner.removeAttribute("id");
                 inner.querySelectorAll("[id]").forEach(function(e){ e.removeAttribute("id"); });
                 inner.className = "preview-sheet-content";
@@ -310,13 +310,14 @@
         renderBlock(measureB, SHEET_H_L, SHEET_W_L, CONTENT_H_L, true);
         renderBlock(measureC, SHEET_H_P, SHEET_W_P, CONTENT_H_P, false);
 
-        /* 3. Kembalikan kondisi scroll pratinjau dan jendela browser */
-        htmlEl.style.overflow = prevOverflow;
+        /* Kembalikan overflow window */
+        htmlEl.style.overflow       = prevOverflow;
         htmlEl.style.scrollBehavior = prevScrollBehavior;
         window.scrollTo(savedScrollX, savedScrollY);
 
-        if (previewScrollArea) {
-            previewScrollArea.scrollTop = savedPreviewScrollTop;
+        /* Kembalikan posisi scroll paper-wrap — HANYA jika tidak ada pending scroll section */
+        if (paperWrap && !_pendingScrollSection) {
+            paperWrap.scrollTop = savedPaperScroll;
         }
     }
     
@@ -324,6 +325,59 @@
     function scheduleRender() {
         clearTimeout(renderTimer);
         renderTimer = setTimeout(renderPages, 150);
+    }
+
+    /* ─── Auto-scroll preview ke section yang aktif ──────────── */
+    /* section: 'A' | 'B' | 'C'
+       Dipanggil SETELAH renderPages selesai. Cari label halaman
+       yang sesuai lalu scroll panel preview ke sana. */
+    /* ─── scrollPreviewToSection — scroll TANPA trigger render ── */
+    /* Dipanggil langsung dari focus event. Tidak ada render ulang. */
+    function scrollPreviewToSection(section) {
+        var container = document.getElementById("previewPages");
+        if (!container) return;
+        var previewScrollArea = container.closest(".paper-wrap");
+        if (!previewScrollArea) return;
+
+        var labels = Array.from(container.querySelectorAll(".preview-page-label"));
+        var sheets = Array.from(container.querySelectorAll(".preview-sheet"));
+        if (!labels.length) return;
+
+        var targetIdx = 0;
+        if (section === 'B') {
+            for (var i = 0; i < sheets.length; i++) {
+                var sw = parseFloat(sheets[i].style.width)  || 0;
+                var sh = parseFloat(sheets[i].style.height) || 0;
+                if (sw > sh) { targetIdx = i; break; }
+            }
+        } else if (section === 'C') {
+            targetIdx = labels.length - 1;
+        }
+
+        var label = labels[targetIdx];
+        if (!label) return;
+        previewScrollArea.scrollTo({ top: Math.max(0, label.offsetTop - 8), behavior: 'smooth' });
+    }
+
+    var _pendingScrollSection = null;
+
+    function applyPendingPreviewScroll() {
+        if (!_pendingScrollSection) return;
+        var section = _pendingScrollSection;
+        _pendingScrollSection = null;
+        scrollPreviewToSection(section);
+    }
+
+    /* scheduleRenderAndScroll — render ulang LALU scroll (untuk tombol tambah/hapus) */
+    function scheduleRenderAndScroll(section) {
+        _pendingScrollSection = section;
+        clearTimeout(renderTimer);
+        renderTimer = setTimeout(function() {
+            renderPages();
+            requestAnimationFrame(function() {
+                requestAnimationFrame(applyPendingPreviewScroll);
+            });
+        }, 150);
     }
 
     /* ─── Dear ──────────────────────────────────────────────── */
@@ -335,7 +389,10 @@
         });
     }
 
-    document.querySelectorAll(".dear-input").forEach(function(el){ el.addEventListener("input", scheduleRender); });
+    document.querySelectorAll(".dear-input").forEach(function(el){
+        el.addEventListener("input", scheduleRender);
+        el.addEventListener("focus", function(){ scrollPreviewToSection('A'); });
+    });
 
     document.getElementById("btnTambahDear").addEventListener("click", function() {
         var c = document.getElementById("dearContainer");
@@ -348,15 +405,16 @@
             '<button type="button" class="btn btn-sm btn-outline-danger border-0 btn-remove-item"><i class="fa-solid fa-xmark fs-6"></i></button>';
         c.appendChild(div);
         div.querySelector(".dear-input").addEventListener("input", scheduleRender);
+        div.querySelector(".dear-input").addEventListener("focus", function(){ scrollPreviewToSection('A'); });
         div.querySelector(".btn-remove-item").addEventListener("click", function() {
-            div.remove(); renumberDears(); scheduleRender();
+            div.remove(); renumberDears(); scheduleRenderAndScroll('A');
         });
-        renumberDears(); scheduleRender();
+        renumberDears(); scheduleRenderAndScroll('A');
     });
 
     document.querySelectorAll(".dear-item .btn-remove-item").forEach(function(btn) {
         btn.addEventListener("click", function() {
-            btn.closest(".dear-item").remove(); renumberDears(); scheduleRender();
+            btn.closest(".dear-item").remove(); renumberDears(); scheduleRenderAndScroll('A');
         });
     });
 
@@ -403,14 +461,15 @@
     function bindIsuEvents(card) {
         /* Hapus isu */
         card.querySelector(".btn-remove-isu").addEventListener("click", function() {
-            card.remove(); renumberIsus(); scheduleRender();
+            card.remove(); renumberIsus(); scheduleRenderAndScroll('B');
         });
 
-        /* Input live preview */
+        /* Input live preview — render saja, TIDAK scroll */
         card.querySelectorAll(".isu-category,.isu-complaints,.instansi-input,.tittle-tanggal,.tittle-judul,.tittle-source,.tittle-platform,.tittle-other-name,.rekkom-input")
             .forEach(function(el) {
-                el.addEventListener("input", scheduleRender);
+                el.addEventListener("input",  scheduleRender);
                 el.addEventListener("change", scheduleRender);
+                el.addEventListener("focus",  function(){ scrollPreviewToSection('B'); });
             });
 
         /* ── Instansi ── */
@@ -424,15 +483,16 @@
                 '<button type="button" class="btn btn-outline-danger btn-remove-instansi" style="flex-shrink:0;"><i class="fa-solid fa-xmark"></i></button>';
             cont.appendChild(item);
             item.querySelector(".instansi-input").addEventListener("input", scheduleRender);
+            item.querySelector(".instansi-input").addEventListener("focus", function(){ scrollPreviewToSection('B'); });
             item.querySelector(".btn-remove-instansi").addEventListener("click", function() {
-                item.remove(); renumberIsus(); scheduleRender();
+                item.remove(); renumberIsus(); scheduleRenderAndScroll('B');
             });
             renumberIsus();
         });
 
         card.querySelectorAll(".btn-remove-instansi").forEach(function(btn) {
             btn.addEventListener("click", function() {
-                btn.closest(".instansi-item").remove(); renumberIsus(); scheduleRender();
+                btn.closest(".instansi-item").remove(); renumberIsus(); scheduleRenderAndScroll('B');
             });
         });
 
@@ -472,20 +532,19 @@
                     '</div>' +
                 '</div>';
             cont.appendChild(item);
-            /* show remove button on all tittle-items */
             cont.querySelectorAll(".btn-remove-tittle").forEach(function(b){ b.classList.remove("d-none"); });
             item.querySelectorAll(".tittle-tanggal,.tittle-judul,.tittle-source,.tittle-platform,.tittle-other-name").forEach(function(el) {
-                el.addEventListener("input", scheduleRender);
+                el.addEventListener("input",  scheduleRender);
                 el.addEventListener("change", scheduleRender);
+                el.addEventListener("focus",  function(){ scrollPreviewToSection('B'); });
             });
             item.querySelector(".btn-remove-tittle").addEventListener("click", function() {
                 item.remove();
-                /* hide remove btn jika tinggal 1 */
                 var remaining = cont.querySelectorAll(".tittle-item");
                 if (remaining.length === 1) remaining[0].querySelector(".btn-remove-tittle").classList.add("d-none");
-                renumberIsus(); scheduleRender();
+                renumberIsus(); scheduleRenderAndScroll('B');
             });
-            renumberIsus(); scheduleRender();
+            renumberIsus(); scheduleRenderAndScroll('B');
         });
 
         card.querySelectorAll(".btn-remove-tittle").forEach(function(btn) {
@@ -494,7 +553,7 @@
                 btn.closest(".tittle-item").remove();
                 var remaining = cont.querySelectorAll(".tittle-item");
                 if (remaining.length === 1) remaining[0].querySelector(".btn-remove-tittle").classList.add("d-none");
-                renumberIsus(); scheduleRender();
+                renumberIsus(); scheduleRenderAndScroll('B');
             });
         });
 
@@ -508,16 +567,16 @@
                 '<textarea class="form-control form-control-sm rekkom-input" name="issues[' + idx + '][comunications][]" rows="3" placeholder="Isi rekomendasi komunikasi..."></textarea>' +
                 '<button type="button" class="btn btn-outline-danger btn-remove-rekkom" style="flex-shrink:0;align-self:flex-start;"><i class="fa-solid fa-xmark"></i></button>';
             cont.appendChild(item);
-            /* show all remove rekkom buttons */
             cont.querySelectorAll(".btn-remove-rekkom").forEach(function(b){ b.classList.remove("d-none"); });
             item.querySelector(".rekkom-input").addEventListener("input", scheduleRender);
+            item.querySelector(".rekkom-input").addEventListener("focus", function(){ scrollPreviewToSection('B'); });
             item.querySelector(".btn-remove-rekkom").addEventListener("click", function() {
                 item.remove();
                 var remaining = cont.querySelectorAll(".rekkom-item");
                 if (remaining.length === 1) remaining[0].querySelector(".btn-remove-rekkom").classList.add("d-none");
-                renumberIsus(); scheduleRender();
+                renumberIsus(); scheduleRenderAndScroll('B');
             });
-            renumberIsus(); scheduleRender();
+            renumberIsus(); scheduleRenderAndScroll('B');
         });
 
         card.querySelectorAll(".btn-remove-rekkom").forEach(function(btn) {
@@ -526,7 +585,7 @@
                 btn.closest(".rekkom-item").remove();
                 var remaining = cont.querySelectorAll(".rekkom-item");
                 if (remaining.length === 1) remaining[0].querySelector(".btn-remove-rekkom").classList.add("d-none");
-                renumberIsus(); scheduleRender();
+                renumberIsus(); scheduleRenderAndScroll('B');
             });
         });
     }
@@ -610,7 +669,7 @@
         c.appendChild(div);
         bindIsuEvents(div);
         renumberIsus();
-        scheduleRender();
+        scheduleRenderAndScroll('B');
     });
 
     /* ─── Live field bindings ────────────────────────────────── */
@@ -620,6 +679,24 @@
     });
     var dateInput = document.getElementById("letter_date");
     if (dateInput) dateInput.addEventListener("change", scheduleRender);
+
+    /* Focus → scroll preview ke section yang relevan (sekali saja saat klik) */
+    ["reference_number","letter_date","domination"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("focus", function() { scrollPreviewToSection('A'); });
+    });
+    document.getElementById("dearContainer").addEventListener("focusin", function(e) {
+        if (e.target.classList.contains("dear-input")) scrollPreviewToSection('A');
+    });
+    document.getElementById("isuContainer").addEventListener("focusin", function(e) {
+        /* Hanya scroll jika bukan dari tombol (button click biasanya tidak perlu scroll) */
+        if (e.target.tagName !== 'BUTTON') scrollPreviewToSection('B');
+    });
+    var concEl = document.getElementById("conclusion");
+    if (concEl) {
+        concEl.addEventListener("input", scheduleRender);
+        concEl.addEventListener("focus", function() { scrollPreviewToSection('C'); });
+    }
 
     /* ─── Modal & AJAX submit ────────────────────────────────── */
     var modalEl  = document.getElementById("modalSimpan");

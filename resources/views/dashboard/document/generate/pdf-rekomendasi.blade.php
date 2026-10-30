@@ -8,9 +8,6 @@
 </head>
 <body>
 
-{{-- ═══════════════════════════════════════════════════════
-     HALAMAN 1+ : PORTRAIT  (kop, meta, yth, pendahuluan, dominasi)
-     ═══════════════════════════════════════════════════════ --}}
 
     <!-- Kop Surat -->
     <table class="kop-table">
