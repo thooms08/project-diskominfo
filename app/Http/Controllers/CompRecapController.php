@@ -50,7 +50,12 @@ class CompRecapController extends Controller
 
     public function create()
     {
-        return view('dashboard.com-recap.action.comp-word');
+        return view('dashboard.com-recap.action.word');
+    }
+
+    public function createPdf()
+    {
+        return view('dashboard.com-recap.action.split');
     }
 
     public function show(Report $report)

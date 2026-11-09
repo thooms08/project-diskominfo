@@ -10,7 +10,7 @@
         <p class="text-secondary mb-0" style="font-size: 0.95rem;">Kelola dan pantau semua laporan rekapitulasi yang telah dibuat.</p>
     </div>
     <a href="{{ route('comp-recap.create') }}" class="btn-primary-custom d-flex align-items-center gap-2">
-        <i class="fa-solid fa-plus"></i> <span>Buat Laporan</span>
+        <i class="fa-solid fa-file-word"></i> <span>Buat Laporan</span>
     </a>
 </div>
 

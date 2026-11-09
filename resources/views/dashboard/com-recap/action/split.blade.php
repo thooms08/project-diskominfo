@@ -1,5 +1,5 @@
 @extends('dashboard.layouts.app')
-@section('title', 'Buat Laporan Word')
+@section('title', 'Buat Laporan PDF')
 @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 @endpush
@@ -7,9 +7,9 @@
 
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-        <h4 class="page-title mb-1">Buat Laporan Word</h4>
+        <h4 class="page-title mb-1">Buat Laporan PDF</h4>
         <p class="text-secondary mb-0" style="font-size:0.95rem;">
-            Import file Excel rekapitulasi &amp; pengaduan Tangkar dan SP4N LAPOR!, lalu pratinjau sebelum mengunduh.
+            Import file Excel rekapitulasi &amp; pengaduan Tangkar dan SP4N LAPOR!, lalu pratinjau sebelum mengunduh PDF.
         </p>
     </div>
     <a href="{{ route('comp-recap.index') }}" class="btn-back-custom d-flex align-items-center gap-2">
@@ -17,19 +17,19 @@
     </a>
 </div>
 
-<div class="word-split-wrapper">
+<div class="split-wrapper">
 
     {{-- =================== PANEL KIRI: UPLOAD =================== --}}
-    <div class="word-panel word-panel-left">
+    <div class="split-panel split-panel-left">
 
-        <div class="word-panel-header">
+        <div class="split-panel-header">
             <i class="fa-solid fa-file-arrow-up text-primary me-2"></i>
             <span class="fw-semibold">Import &amp; Konfigurasi</span>
         </div>
 
-        <div class="word-panel-body">
+        <div class="split-panel-body">
 
-            {{-- ─── SEKSI 1: INFO LAPORAN ─────────────────── --}}
+            {{-- SEKSI 1: INFO LAPORAN --}}
             <div class="section-divider-label">
                 <i class="fa-solid fa-circle-info"></i> Informasi Laporan
             </div>
@@ -37,8 +37,7 @@
             <div class="field-group mb-3">
                 <label class="field-label" for="inputNamaLaporan">Nama Laporan <span class="text-danger">*</span></label>
                 <input type="text" id="inputNamaLaporan" class="form-control form-control-sm field-input"
-                       placeholder="cth. Laporan Pengaduan Agustus 2025"
-                       maxlength="120">
+                       placeholder="cth. Laporan Pengaduan Agustus 2025" maxlength="120">
             </div>
 
             {{-- Jenis Periode --}}
@@ -53,60 +52,47 @@
                 </select>
             </div>
 
-            {{-- Periode dinamis — ditampilkan/disembunyikan JS --}}
-
-            {{-- Bulanan: pilih bulan + tahun --}}
+            {{-- Bulanan: bulan + tahun --}}
             <div id="periodeBulanan" class="field-group mb-4 d-none">
                 <label class="field-label">Bulan &amp; Tahun <span class="text-danger">*</span></label>
                 <div class="d-flex gap-2">
                     <select id="selectBulan" class="form-select form-select-sm field-select">
                         <option value="">-- Bulan --</option>
-                        @php
-                            $bulanList = ['Januari','Februari','Maret','April','Mei','Juni',
-                                          'Juli','Agustus','September','Oktober','November','Desember'];
-                        @endphp
+                        @php $bulanList = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; @endphp
                         @foreach($bulanList as $i => $bln)
                             <option value="{{ $i+1 }}" data-label="{{ $bln }}">{{ $bln }}</option>
                         @endforeach
                     </select>
-                    <input type="number" id="inputTahunBulanan"
-                           class="form-control form-control-sm field-input"
-                           placeholder="Tahun" min="2020" max="2099"
-                           value="{{ date('Y') }}" style="max-width:100px;">
+                    <input type="number" id="inputTahunBulanan" class="form-control form-control-sm field-input"
+                           placeholder="Tahun" min="2020" max="2099" value="{{ date('Y') }}" style="max-width:100px;">
                 </div>
             </div>
 
-            {{-- Semester: otomatis terisi, hanya pilih tahun --}}
+            {{-- Semester: hanya tahun --}}
             <div id="periodeSemester" class="field-group mb-4 d-none">
                 <label class="field-label">Tahun <span class="text-danger">*</span></label>
                 <div class="d-flex align-items-center gap-3">
-                    <input type="number" id="inputTahunSemester"
-                           class="form-control form-control-sm field-input"
-                           placeholder="Tahun" min="2020" max="2099"
-                           value="{{ date('Y') }}" style="max-width:100px;">
-                    <span id="labelRentangSemester"
-                          class="periode-rentang-badge"></span>
+                    <input type="number" id="inputTahunSemester" class="form-control form-control-sm field-input"
+                           placeholder="Tahun" min="2020" max="2099" value="{{ date('Y') }}" style="max-width:100px;">
+                    <span id="labelRentangSemester" class="periode-rentang-badge"></span>
                 </div>
             </div>
 
-            {{-- Tahunan: hanya pilih tahun --}}
+            {{-- Tahunan: hanya tahun --}}
             <div id="periodeTahunan" class="field-group mb-4 d-none">
                 <label class="field-label">Tahun <span class="text-danger">*</span></label>
                 <div class="d-flex align-items-center gap-3">
-                    <input type="number" id="inputTahunTahunan"
-                           class="form-control form-control-sm field-input"
-                           placeholder="Tahun" min="2020" max="2099"
-                           value="{{ date('Y') }}" style="max-width:100px;">
+                    <input type="number" id="inputTahunTahunan" class="form-control form-control-sm field-input"
+                           placeholder="Tahun" min="2020" max="2099" value="{{ date('Y') }}" style="max-width:100px;">
                     <span class="periode-rentang-badge">Januari – Desember</span>
                 </div>
             </div>
 
-            {{-- ─── SEKSI 2: FILE TANGKAR ─────────────────── --}}
+            {{-- SEKSI 2: FILE TANGKAR --}}
             <div class="section-divider-label">
                 <span class="badge-source tangkar me-1">TANGKAR</span> File Tangkar
             </div>
 
-            {{-- Rekapitulasi Tangkar --}}
             <div class="field-group mb-3">
                 <label class="field-label">
                     Rekapitulasi Tangkar <span class="text-danger">*</span>
@@ -125,15 +111,12 @@
                 </div>
             </div>
 
-            {{-- Pengaduan Tangkar — multi file --}}
             <div class="field-group mb-4">
                 <label class="field-label">
                     Pengaduan per Instansi (Tangkar)
                     <span class="field-hint">bisa lebih dari 1</span>
                 </label>
-                <div id="multiDropTangkar" class="multi-upload-zone">
-                    {{-- file chips akan dirender JS --}}
-                </div>
+                <div id="multiDropTangkar" class="multi-upload-zone"></div>
                 <button type="button" class="btn-add-file" id="btnAddTangkarDetail">
                     <i class="fa-solid fa-plus"></i> Tambah File Pengaduan Tangkar
                     <input type="file" id="fileTangkarDetail" accept=".xlsx,.xls" class="d-none" multiple>
@@ -144,12 +127,11 @@
                 </div>
             </div>
 
-            {{-- ─── SEKSI 3: FILE LAPOR ─────────────────── --}}
+            {{-- SEKSI 3: FILE LAPOR --}}
             <div class="section-divider-label">
                 <span class="badge-source lapor me-1">LAPOR!</span> File SP4N LAPOR!
             </div>
 
-            {{-- Rekapitulasi LAPOR --}}
             <div class="field-group mb-3">
                 <label class="field-label">
                     Rekapitulasi SP4N LAPOR! <span class="text-danger">*</span>
@@ -168,14 +150,12 @@
                 </div>
             </div>
 
-            {{-- Pengaduan LAPOR — multi file --}}
             <div class="field-group mb-4">
                 <label class="field-label">
                     Pengaduan per Instansi (SP4N LAPOR!)
                     <span class="field-hint">bisa lebih dari 1</span>
                 </label>
-                <div id="multiDropLapor" class="multi-upload-zone">
-                </div>
+                <div id="multiDropLapor" class="multi-upload-zone"></div>
                 <button type="button" class="btn-add-file" id="btnAddLaporDetail">
                     <i class="fa-solid fa-plus"></i> Tambah File Pengaduan LAPOR!
                     <input type="file" id="fileLaporDetail" accept=".xlsx,.xls" class="d-none" multiple>
@@ -186,7 +166,7 @@
                 </div>
             </div>
 
-            {{-- ─── SEKSI 4: PENANDATANGAN ─────────────────── --}}
+            {{-- SEKSI 4: PENANDATANGAN --}}
             <div class="section-divider-label">
                 <i class="fa-solid fa-signature"></i> Penandatangan
             </div>
@@ -210,22 +190,22 @@
                        value="Pembina Tingkat I">
             </div>
 
-            {{-- ─── ERROR ─────────────────── --}}
+            {{-- ERROR --}}
             <div id="parseError" class="alert-parse d-none">
                 <i class="fa-solid fa-triangle-exclamation me-2"></i>
                 <span id="parseErrorMsg"></span>
             </div>
 
-            {{-- ─── TOMBOL ─────────────────── --}}
+            {{-- TOMBOL --}}
             <div class="d-flex flex-column gap-2 mt-auto pt-3">
                 <button type="button" id="btnPreview"
                         class="btn-primary-custom w-100 d-flex align-items-center justify-content-center gap-2"
                         disabled>
                     <i class="fa-solid fa-eye"></i> Pratinjau Laporan
                 </button>
-                <button type="button" id="btnDownload"
-                        class="btn-success-custom w-100 d-flex align-items-center justify-content-center gap-2 d-none">
-                    <i class="fa-solid fa-file-word"></i> Unduh Dokumen Word (.docx)
+                <button type="button" id="btnDownloadPdf"
+                        class="btn-danger-custom w-100 d-flex align-items-center justify-content-center gap-2 d-none">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh Laporan PDF
                 </button>
             </div>
 
@@ -233,20 +213,20 @@
     </div>{{-- end panel-left --}}
 
     {{-- =================== PANEL KANAN: PRATINJAU =================== --}}
-    <div class="word-panel word-panel-right">
-        <div class="word-panel-header">
-            <i class="fa-solid fa-file-lines text-success me-2"></i>
-            <span class="fw-semibold">Pratinjau Laporan</span>
+    <div class="split-panel split-panel-right">
+        <div class="split-panel-header">
+            <i class="fa-solid fa-file-lines text-danger me-2"></i>
+            <span class="fw-semibold">Pratinjau Laporan PDF</span>
             <span class="ms-auto text-muted" style="font-size:0.78rem;" id="previewStatus">Belum ada data</span>
         </div>
-        <div class="word-panel-body preview-area" id="previewArea">
+        <div class="split-panel-body preview-area" id="previewArea">
             <div class="preview-placeholder" id="previewPlaceholder">
-                <i class="fa-solid fa-file-pen" style="font-size:3rem;opacity:0.25;"></i>
+                <i class="fa-solid fa-file-pdf" style="font-size:3rem;opacity:0.25;color:#dc2626;"></i>
                 <p class="mt-3 mb-0" style="font-size:0.9rem;color:#94a3b8;">
                     Lengkapi form dan klik <strong>Pratinjau Laporan</strong><br>untuk melihat hasil di sini.
                 </p>
             </div>
-            <div id="previewContent" class="word-preview-doc d-none"></div>
+            <div id="previewContent" class="split-preview-doc d-none"></div>
         </div>
     </div>
 
@@ -255,7 +235,7 @@
 {{-- Spinner overlay --}}
 <div id="loadingOverlay" class="loading-overlay d-none">
     <div class="loading-box">
-        <div class="spinner-border text-primary mb-3" style="width:2.5rem;height:2.5rem;"></div>
+        <div class="spinner-border text-danger mb-3" style="width:2.5rem;height:2.5rem;"></div>
         <div class="fw-medium text-dark" id="loadingMsg">Memproses file Excel…</div>
     </div>
 </div>
@@ -264,8 +244,8 @@
 
 @push('scripts')
 <script>
-window.__COMP_CSRF__        = "{{ csrf_token() }}";
-window.__COMP_DOWNLOAD_URL__= "{{ route('comp-recap.download-word') }}";
+window.__COMP_CSRF__            = "{{ csrf_token() }}";
+window.__COMP_DOWNLOAD_PDF_URL__= "{{ route('comp-recap.download-pdf') }}";
 </script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endpush

@@ -10,3 +10,4 @@ import './dashboard/track/index.js';
 import './dashboard/profile.js';
 import './dashboard/comp-recap/index.js';
 import './dashboard/comp-recap/word.js';
+import './dashboard/comp-recap/split.js';
