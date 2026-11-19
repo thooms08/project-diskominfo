@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('issues', function (Blueprint $table) {
-            $table->dropColumn('main_topic');
+            if (Schema::hasColumn('issues', 'main_topic')) {
+                $table->dropColumn('main_topic');
+            }
         });
     }
 
