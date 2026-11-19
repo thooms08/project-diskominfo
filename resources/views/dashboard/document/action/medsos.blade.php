@@ -3,15 +3,48 @@
 @section('title', 'Lampiran Media Sosial')
 
 @section('content')
-@php $isEdit = isset($socmed); @endphp
-<div class="mb-4">
-    <a href="{{ route('documents.index') }}"
-       class="text-decoration-none back-link d-inline-flex align-items-center gap-2 mb-2"
-       style="font-size:.9rem;">
-        <i class="fa-solid fa-arrow-left"></i> Kembali ke Penerbitan Dokumen
-    </a>
-    <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Lampiran Media Sosial' : 'Buat Lampiran Media Sosial' }}</h4>
-    <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
+@php
+    $isEdit            = isset($socmed);
+    $currentBundleUuid = $bundleUuid ?? null;
+
+    /* Tombol navigasi ke Surat Rekomendasi */
+    $hasRekomendasi     = isset($bundleRecomendation) && $bundleRecomendation !== null;
+    $rekomendasiLabel   = $hasRekomendasi ? 'EDIT SURAT REKOMENDASI' : 'BUAT SURAT REKOMENDASI';
+    $rekomendasiUrl     = $hasRekomendasi
+        ? route('documents.recommendation.edit', $bundleRecomendation->uuid)
+        : ($currentBundleUuid ? route('documents.recommendation', ['bundle_uuid' => $currentBundleUuid]) : route('documents.recommendation'));
+
+    /* Tombol navigasi ke Lampiran Koran */
+    $hasKoran    = isset($bundleNewspaper) && $bundleNewspaper !== null;
+    $koranLabel  = $hasKoran ? 'EDIT LAMPIRAN KORAN' : 'BUAT LAMPIRAN KORAN';
+    $koranUrl    = $hasKoran
+        ? route('documents.newspaper.edit', $bundleNewspaper->uuid)
+        : ($currentBundleUuid ? route('documents.newspaper', ['bundle_uuid' => $currentBundleUuid]) : route('documents.newspaper'));
+@endphp
+<div class="mb-4 d-flex align-items-start justify-content-between flex-wrap gap-3">
+    <div>
+        <a href="{{ route('documents.index') }}"
+           class="text-decoration-none back-link d-inline-flex align-items-center gap-2 mb-2"
+           style="font-size:.9rem;">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Penerbitan Dokumen
+        </a>
+        <h4 class="page-title mb-1">{{ $isEdit ? 'Edit Lampiran Media Sosial' : 'Buat Lampiran Media Sosial' }}</h4>
+        <p class="text-secondary mb-0" style="font-size:.95rem;">Isi formulir di sebelah kiri. Pratinjau diperbarui secara langsung di sebelah kanan.</p>
+    </div>
+    @if($currentBundleUuid || $isEdit)
+    <div class="d-flex gap-2 flex-wrap" style="padding-top:.25rem;">
+        <a href="{{ $rekomendasiUrl }}"
+           class="btn btn-sm fw-semibold px-3"
+           style="border-radius:8px;background:#DBEAFE;color:#1E3A8A;border:1px solid #93C5FD;font-size:.8rem;white-space:nowrap;">
+            <i class="fa-solid fa-file-signature me-1"></i>{{ $rekomendasiLabel }}
+        </a>
+        <a href="{{ $koranUrl }}"
+           class="btn btn-sm fw-semibold px-3"
+           style="border-radius:8px;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;font-size:.8rem;white-space:nowrap;">
+            <i class="fa-solid fa-newspaper me-1"></i>{{ $koranLabel }}
+        </a>
+    </div>
+    @endif
 </div>
 @if($errors->any())
 <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">

@@ -444,7 +444,7 @@
                     if (action === "print" && data.download_url) {
                         window.open(data.download_url, "_blank");
                     }
-                    window.location.href = indexUrl;
+                    window.location.href = data.edit_url || indexUrl;
                 });
             })
             .catch(function () {

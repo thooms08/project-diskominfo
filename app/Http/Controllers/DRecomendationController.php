@@ -7,6 +7,8 @@ use App\Models\Dear;
 use App\Models\Issue;
 use App\Models\RComunication;
 use App\Models\RInstation;
+use App\Models\RSource;
+use App\Models\RTittle;
 use App\Models\DocumentBundle;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
@@ -15,31 +17,43 @@ use Mpdf\Mpdf;
 
 class DRecomendationController extends Controller
 {
+    /* ─── Eager-load string ─────────────────────────────────── */
+    private const EAGER = [
+        'dears',
+        'issues.r_instations',
+        'issues.r_tittles.r_source',
+        'issues.comunications',
+    ];
 
-    public function create()
+    /* ─── Validasi rules ────────────────────────────────────── */
+    private function validationRules(): array
     {
-        return view('dashboard.document.action.rekomendasi');
+        return [
+            'reference_number'                      => 'required|string|max:255',
+            'letter_date'                           => 'required|date',
+            'domination'                            => 'required|string',
+            'conclusion'                            => 'required|string',
+            'dears'                                 => 'required|array|min:1',
+            'dears.*'                               => 'required|string|max:255',
+            'issues'                                => 'required|array|min:1',
+            'issues.*.category'                     => 'required|string|max:255',
+            'issues.*.number_of_complaints'         => 'required|integer|min:1',
+            'issues.*.r_instations'                 => 'required|array|min:1',
+            'issues.*.r_instations.*'               => 'required|string|max:255',
+            'issues.*.comunications'                => 'required|array|min:1',
+            'issues.*.comunications.*'              => 'required|string',
+            'issues.*.r_tittles'                    => 'nullable|array',
+            'issues.*.r_tittles.*.tanggal'          => 'nullable|date',
+            'issues.*.r_tittles.*.long_tittle'      => 'nullable|string',
+            'issues.*.r_tittles.*.source'           => 'nullable|in:instagram,tiktok,facebook,x,youtube,threads,other',
+            'issues.*.r_tittles.*.other_name'       => 'nullable|string|max:100',
+            'issues.*.r_tittles.*.url'              => 'nullable|url',
+        ];
     }
 
-    public function store(Request $request)
+    private function validationMessages(): array
     {
-        $request->validate([
-            'reference_number'              => 'required|string|max:255',
-            'letter_date'                   => 'required|date',
-            'domination'                    => 'required|string',
-            'conclusion'                    => 'required|string',
-            'dears'                         => 'required|array|min:1',
-            'dears.*'                       => 'required|string|max:255',
-            'comunications'                 => 'required|array|min:1',
-            'comunications.*'               => 'required|string',
-            'issues'                        => 'required|array|min:1',
-            'issues.*.category'             => 'required|string|max:255',
-            'issues.*.main_topic'           => 'required|string',
-            'issues.*.number_of_complaints' => 'required|integer|min:1',
-            'issues.*.source'               => 'required|in:instagram,facebook,tiktok,youtube,X,linkind,threads',
-            'issues.*.r_instations'         => 'required|array|min:1',
-            'issues.*.r_instations.*'       => 'required|string|max:255',
-        ], [
+        return [
             'reference_number.required'              => 'Nomor surat wajib diisi.',
             'letter_date.required'                   => 'Tanggal surat wajib diisi.',
             'letter_date.date'                       => 'Format tanggal surat tidak valid.',
@@ -47,17 +61,108 @@ class DRecomendationController extends Controller
             'conclusion.required'                    => 'Kesimpulan dan penutup wajib diisi.',
             'dears.required'                         => 'Minimal satu penerima wajib diisi.',
             'dears.*.required'                       => 'Nama penerima tidak boleh kosong.',
-            'comunications.required'                 => 'Minimal satu rekomendasi komunikasi wajib diisi.',
-            'comunications.*.required'               => 'Isi rekomendasi komunikasi tidak boleh kosong.',
             'issues.required'                        => 'Minimal satu isu wajib diisi.',
             'issues.*.category.required'             => 'Kategori isu wajib diisi.',
-            'issues.*.main_topic.required'           => 'Topik utama wajib diisi.',
             'issues.*.number_of_complaints.required' => 'Jumlah aduan wajib diisi.',
             'issues.*.number_of_complaints.min'      => 'Jumlah aduan minimal 1.',
-            'issues.*.source.required'               => 'Sumber wajib dipilih.',
             'issues.*.r_instations.required'         => 'Minimal satu instansi terkait wajib diisi.',
             'issues.*.r_instations.*.required'       => 'Nama instansi tidak boleh kosong.',
+            'issues.*.comunications.required'        => 'Minimal satu rekomendasi komunikasi per isu wajib diisi.',
+            'issues.*.comunications.*.required'      => 'Isi rekomendasi komunikasi tidak boleh kosong.',
+            'issues.*.r_tittles.*.source.in'        => 'Platform sumber berita tidak valid.',
+            'issues.*.r_tittles.*.other_name.max'   => 'Nama platform lainnya maksimal 100 karakter.',
+            'issues.*.r_tittles.*.url.url'          => 'URL tautan sumber berita tidak valid.',
+            'issues.*.r_tittles.*.tanggal.date'     => 'Format tanggal berita tidak valid.',
+        ];
+    }
+
+    /* ─── Helper: simpan issues (dan child-nya) ─────────────── */
+    private function saveIssues(Recomendation $recomendation, array $issuesData): void
+    {
+        foreach ($issuesData as $issueData) {
+            $issue = Issue::create([
+                'recomendation_id'     => $recomendation->id,
+                'category'             => $issueData['category'],
+                'number_of_complaints' => $issueData['number_of_complaints'],
+            ]);
+
+            /* Instansi terkait */
+            foreach ($issueData['r_instations'] as $agencyName) {
+                RInstation::create(['issue_id' => $issue->id, 'name' => $agencyName]);
+            }
+
+            /* Rekomendasi Komunikasi per isu */
+            foreach ($issueData['comunications'] as $content) {
+                if (trim($content) === '') continue;
+                RComunication::create([
+                    'issue_id'          => $issue->id,
+                    'recomendation_id'  => $recomendation->id,
+                    'content'           => $content,
+                ]);
+            }
+
+            /* Berita terkait (r_tittles) + r_source (platform) */
+            if (!empty($issueData['r_tittles'])) {
+                foreach ($issueData['r_tittles'] as $tittleData) {
+                    $tanggal    = $tittleData['tanggal']     ?? null;
+                    $longTittle = $tittleData['long_tittle'] ?? null;
+                    $url        = $tittleData['url']         ?? null;
+                    $source     = $tittleData['source']      ?? null;
+                    $otherName  = $tittleData['other_name']  ?? null;
+                    if (!$tanggal && !$longTittle && !$url && !$source) continue;
+                    $tittle = RTittle::create([
+                        'issue_id'    => $issue->id,
+                        'tanggal'     => $tanggal     ?: null,
+                        'long_tittle' => $longTittle  ?: null,
+                        'source'      => $url         ?: null,
+                    ]);
+                    if ($source) {
+                        RSource::create([
+                            'r_tittle_id' => $tittle->id,
+                            'source'      => $source,
+                            'other_name'  => $source === 'other' ? ($otherName ?: null) : null,
+                        ]);
+                    }
+                }
+            }
+        }
+    }
+
+    /* ─── Helper: hapus issues dan semua child-nya ──────────── */
+    private function deleteIssues(Recomendation $recomendation): void
+    {
+        $recomendation->loadMissing('issues.r_instations', 'issues.r_tittles.r_source', 'issues.comunications');
+        foreach ($recomendation->issues as $issue) {
+            $issue->r_instations()->delete();
+            foreach ($issue->r_tittles as $tittle) {
+                $tittle->r_source()->delete();
+            }
+            $issue->r_tittles()->delete();
+            $issue->comunications()->delete();
+        }
+        $recomendation->issues()->delete();
+    }
+
+    /* ══════════════════════════════════════════════════════════ */
+
+    public function create(Request $request)
+    {
+        $bundleUuid = $request->query('bundle_uuid');
+        $bundle     = $bundleUuid
+            ? DocumentBundle::with(['socmed', 'newspaper'])->where('uuid', $bundleUuid)->first()
+            : null;
+
+        return view('dashboard.document.action.rekomendasi', [
+            'bundleUuid'       => $bundleUuid,
+            'bundle'           => $bundle,
+            'bundleSocmed'     => $bundle?->socmed,
+            'bundleNewspaper'  => $bundle?->newspaper,
         ]);
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate($this->validationRules(), $this->validationMessages());
 
         $recomendation = Recomendation::create([
             'reference_number' => $request->reference_number,
@@ -70,24 +175,20 @@ class DRecomendationController extends Controller
             Dear::create(['recomendation_id' => $recomendation->id, 'name' => $name]);
         }
 
-        foreach ($request->comunications as $content) {
-            RComunication::create(['recomendation_id' => $recomendation->id, 'content' => $content]);
-        }
+        $this->saveIssues($recomendation, $request->issues);
 
-        foreach ($request->issues as $issueData) {
-            $issue = Issue::create([
-                'recomendation_id'     => $recomendation->id,
-                'category'             => $issueData['category'],
-                'main_topic'           => $issueData['main_topic'],
-                'number_of_complaints' => $issueData['number_of_complaints'],
-                'source'               => $issueData['source'],
-            ]);
-            foreach ($issueData['r_instations'] as $agencyName) {
-                RInstation::create(['issue_id' => $issue->id, 'name' => $agencyName]);
+        /* Bundle */
+        $bundleUuid = $request->input('bundle_uuid');
+        if ($bundleUuid) {
+            $existingBundle = DocumentBundle::where('uuid', $bundleUuid)->first();
+            if ($existingBundle) {
+                $existingBundle->update(['recomendation_id' => $recomendation->id]);
+            } else {
+                DocumentBundle::create(['recomendation_id' => $recomendation->id]);
             }
+        } else {
+            DocumentBundle::create(['recomendation_id' => $recomendation->id]);
         }
-
-        DocumentBundle::create(['recomendation_id' => $recomendation->id]);
 
         ActivityLog::create([
             'user_id'        => Auth::id(),
@@ -97,10 +198,13 @@ class DRecomendationController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('recomendation_id', $recomendation->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Surat Rekomendasi berhasil disimpan.',
-                'uuid'    => $recomendation->uuid,
+                'success'     => true,
+                'message'     => 'Surat Rekomendasi berhasil disimpan.',
+                'uuid'        => $recomendation->uuid,
+                'edit_url'    => route('documents.recommendation.edit', $recomendation->uuid),
+                'bundle_uuid' => $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.recommendation.download-pdf', $recomendation->uuid);
@@ -108,12 +212,13 @@ class DRecomendationController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Surat Rekomendasi berhasil disimpan.');
+        return redirect()->route('documents.recommendation.edit', $recomendation->uuid)
+            ->with('success', 'Surat Rekomendasi berhasil disimpan.');
     }
 
     public function downloadPdf(Recomendation $recomendation)
     {
-        $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
+        $recomendation->load(self::EAGER);
 
         $html = view('dashboard.document.generate.pdf-rekomendasi', compact('recomendation'))->render();
 
@@ -134,7 +239,8 @@ class DRecomendationController extends Controller
         $mpdf->setBasePath(public_path());
         $mpdf->WriteHTML($html);
 
-        $filename = 'Surat-Rekomendasi-' . str_replace(['/', '\\', ' '], '-', $recomendation->reference_number) . '.pdf';
+        $filename = 'Surat-Rekomendasi-' .
+            str_replace(['/', '\\', ' '], '-', $recomendation->reference_number) . '.pdf';
 
         return response(
             $mpdf->Output($filename, \Mpdf\Output\Destination::STRING_RETURN),
@@ -148,47 +254,24 @@ class DRecomendationController extends Controller
 
     public function edit(Recomendation $recomendation)
     {
-        $recomendation->load(['dears', 'issues.r_instations', 'comunications']);
-        return view('dashboard.document.action.rekomendasi', compact('recomendation'));
+        $recomendation->load(self::EAGER);
+
+        $bundle = DocumentBundle::with(['socmed', 'newspaper'])
+            ->where('recomendation_id', $recomendation->id)
+            ->first();
+
+        return view('dashboard.document.action.rekomendasi', [
+            'recomendation'    => $recomendation,
+            'bundleUuid'       => $bundle?->uuid,
+            'bundle'           => $bundle,
+            'bundleSocmed'     => $bundle?->socmed,
+            'bundleNewspaper'  => $bundle?->newspaper,
+        ]);
     }
 
     public function update(Request $request, Recomendation $recomendation)
     {
-        $request->validate([
-            'reference_number'              => 'required|string|max:255',
-            'letter_date'                   => 'required|date',
-            'domination'                    => 'required|string',
-            'conclusion'                    => 'required|string',
-            'dears'                         => 'required|array|min:1',
-            'dears.*'                       => 'required|string|max:255',
-            'comunications'                 => 'required|array|min:1',
-            'comunications.*'               => 'required|string',
-            'issues'                        => 'required|array|min:1',
-            'issues.*.category'             => 'required|string|max:255',
-            'issues.*.main_topic'           => 'required|string',
-            'issues.*.number_of_complaints' => 'required|integer|min:1',
-            'issues.*.source'               => 'required|in:instagram,facebook,tiktok,youtube,X,linkind,threads',
-            'issues.*.r_instations'         => 'required|array|min:1',
-            'issues.*.r_instations.*'       => 'required|string|max:255',
-        ], [
-            'reference_number.required'              => 'Nomor surat wajib diisi.',
-            'letter_date.required'                   => 'Tanggal surat wajib diisi.',
-            'letter_date.date'                       => 'Format tanggal surat tidak valid.',
-            'domination.required'                    => 'Kolom dominasi wajib diisi.',
-            'conclusion.required'                    => 'Kesimpulan dan penutup wajib diisi.',
-            'dears.required'                         => 'Minimal satu penerima wajib diisi.',
-            'dears.*.required'                       => 'Nama penerima tidak boleh kosong.',
-            'comunications.required'                 => 'Minimal satu rekomendasi komunikasi wajib diisi.',
-            'comunications.*.required'               => 'Isi rekomendasi komunikasi tidak boleh kosong.',
-            'issues.required'                        => 'Minimal satu isu wajib diisi.',
-            'issues.*.category.required'             => 'Kategori isu wajib diisi.',
-            'issues.*.main_topic.required'           => 'Topik utama wajib diisi.',
-            'issues.*.number_of_complaints.required' => 'Jumlah aduan wajib diisi.',
-            'issues.*.number_of_complaints.min'      => 'Jumlah aduan minimal 1.',
-            'issues.*.source.required'               => 'Sumber wajib dipilih.',
-            'issues.*.r_instations.required'         => 'Minimal satu instansi terkait wajib diisi.',
-            'issues.*.r_instations.*.required'       => 'Nama instansi tidak boleh kosong.',
-        ]);
+        $request->validate($this->validationRules(), $this->validationMessages());
 
         $recomendation->update([
             'reference_number' => $request->reference_number,
@@ -202,27 +285,8 @@ class DRecomendationController extends Controller
             Dear::create(['recomendation_id' => $recomendation->id, 'name' => $name]);
         }
 
-        $recomendation->comunications()->delete();
-        foreach ($request->comunications as $content) {
-            RComunication::create(['recomendation_id' => $recomendation->id, 'content' => $content]);
-        }
-
-        foreach ($recomendation->issues as $issue) {
-            $issue->r_instations()->delete();
-        }
-        $recomendation->issues()->delete();
-        foreach ($request->issues as $issueData) {
-            $issue = Issue::create([
-                'recomendation_id'     => $recomendation->id,
-                'category'             => $issueData['category'],
-                'main_topic'           => $issueData['main_topic'],
-                'number_of_complaints' => $issueData['number_of_complaints'],
-                'source'               => $issueData['source'],
-            ]);
-            foreach ($issueData['r_instations'] as $agencyName) {
-                RInstation::create(['issue_id' => $issue->id, 'name' => $agencyName]);
-            }
-        }
+        $this->deleteIssues($recomendation);
+        $this->saveIssues($recomendation, $request->issues);
 
         ActivityLog::create([
             'user_id'        => Auth::id(),
@@ -232,10 +296,13 @@ class DRecomendationController extends Controller
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {
+            $bundle = DocumentBundle::where('recomendation_id', $recomendation->id)->first();
             $response = [
-                'success' => true,
-                'message' => 'Surat Rekomendasi berhasil diperbarui.',
-                'uuid'    => $recomendation->uuid,
+                'success'     => true,
+                'message'     => 'Surat Rekomendasi berhasil diperbarui.',
+                'uuid'        => $recomendation->uuid,
+                'edit_url'    => route('documents.recommendation.edit', $recomendation->uuid),
+                'bundle_uuid' => $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.recommendation.download-pdf', $recomendation->uuid);
@@ -243,18 +310,17 @@ class DRecomendationController extends Controller
             return response()->json($response);
         }
 
-        return redirect()->route('documents.index')->with('success', 'Surat Rekomendasi berhasil diperbarui.');
+        return redirect()->route('documents.recommendation.edit', $recomendation->uuid)
+            ->with('success', 'Surat Rekomendasi berhasil diperbarui.');
     }
 
     public function destroy(Recomendation $recomendation)
     {
         $label = $recomendation->reference_number;
 
-        foreach ($recomendation->issues as $issue) {
-            $issue->r_instations()->delete();
-        }
-        $recomendation->issues()->delete();
+        $this->deleteIssues($recomendation);
         $recomendation->dears()->delete();
+        /* komunik level surat (data lama) */
         $recomendation->comunications()->delete();
         $recomendation->delete();
 
@@ -265,6 +331,7 @@ class DRecomendationController extends Controller
             'document_label' => $label,
         ]);
 
-        return redirect()->route('documents.index')->with('success_delete', 'Surat Rekomendasi berhasil dihapus.');
+        return redirect()->route('documents.index')
+            ->with('success_delete', 'Surat Rekomendasi berhasil dihapus.');
     }
 }

@@ -21,7 +21,14 @@ class DocumentController extends Controller
         $socmeds        = $bundles->filter(fn($b) => $b->socmed_id !== null);
         $newspapers     = $bundles->filter(fn($b) => $b->newspaper_id !== null);
 
-        return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers'));
+        // Hanya bundle yang punya minimal 1 dokumen (tidak semua FK null)
+        $activeBundles  = $bundles->filter(
+            fn($b) => $b->recomendation_id !== null
+                   || $b->socmed_id !== null
+                   || $b->newspaper_id !== null
+        );
+
+        return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers', 'activeBundles'));
     }
 
    
@@ -30,7 +37,8 @@ class DocumentController extends Controller
         $bundle->load([
             'recomendation.dears',
             'recomendation.issues.r_instations',
-            'recomendation.comunications',
+            'recomendation.issues.r_tittles.r_source',
+            'recomendation.issues.comunications',
             'socmed',
             'newspaper',
         ]);
@@ -60,7 +68,7 @@ class DocumentController extends Controller
         }
 
         $koranRows = [];
-        if ($bundle->newspaper) {-
+        if ($bundle->newspaper) {
             $allKoran = $bundle->newspaper->group_uuid
                 ? Newspaper::where('group_uuid', $bundle->newspaper->group_uuid)
                     ->orderBy('id')

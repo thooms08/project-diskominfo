@@ -22,7 +22,7 @@
                     <i class="fa-solid fa-file-lines fa-lg"></i>
                 </div>
                 <div>
-                    <div class="fs-4 fw-bold text-dark">{{ $bundles->count() }}</div>
+                    <div class="fs-4 fw-bold text-dark">{{ $activeBundles->count() }}</div>
                     <div class="text-secondary fw-medium" style="font-size: 0.85rem;">Total Paket Dokumen</div>
                 </div>
             </div>

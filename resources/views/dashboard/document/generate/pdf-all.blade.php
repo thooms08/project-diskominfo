@@ -10,11 +10,17 @@
 @if($bundle->recomendation)
 @php $recomendation = $bundle->recomendation; @endphp
 
-    <!-- SURAT REKOMENDASI -->
+{{-- ═══════════════════════════════════════════════════════
+     SURAT REKOMENDASI — HALAMAN PORTRAIT (Kop, Meta, Yth, A)
+     ═══════════════════════════════════════════════════════ --}}
+
+    <!-- Kop Surat -->
     <table class="kop-table">
         <tr>
             <td class="kop-logo-cell">
-                <img src="{{ public_path('assets/logo-karawangkab.png') }}" alt="Logo Karawang" class="kop-logo">
+                <img src="{{ public_path('assets/logo-karawangkab.png') }}"
+                     alt="Logo Karawang"
+                     class="kop-logo">
             </td>
             <td class="kop-text-cell">
                 <div class="k-pemerintah">PEMERINTAH KABUPATEN KARAWANG</div>
@@ -27,13 +33,27 @@
     </table>
     <div class="line-thick"></div>
     <div class="line-thin"></div>
+
+    <!-- Meta Surat -->
     <table class="meta-table">
         <tr>
             <td class="meta-left">
                 <table class="meta-left-inner">
-                    <tr><td>Nomor</td><td class="td-colon">:</td><td>{{ $recomendation->reference_number }}</td></tr>
-                    <tr><td>Sifat</td><td class="td-colon">:</td><td>Biasa</td></tr>
-                    <tr><td>Lampiran</td><td class="td-colon">:</td><td>1 (satu) berkas</td></tr>
+                    <tr>
+                        <td>Nomor</td>
+                        <td class="td-colon">:</td>
+                        <td>{{ $recomendation->reference_number }}</td>
+                    </tr>
+                    <tr>
+                        <td>Sifat</td>
+                        <td class="td-colon">:</td>
+                        <td>Biasa</td>
+                    </tr>
+                    <tr>
+                        <td>Lampiran</td>
+                        <td class="td-colon">:</td>
+                        <td>1 (satu) berkas</td>
+                    </tr>
                     <tr>
                         <td style="vertical-align:top;">Hal</td>
                         <td class="td-colon" style="vertical-align:top;">:</td>
@@ -41,9 +61,13 @@
                     </tr>
                 </table>
             </td>
-            <td class="meta-right">Karawang, {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('d F Y') }}</td>
+            <td class="meta-right">
+                Karawang, {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('d F Y') }}
+            </td>
         </tr>
     </table>
+
+    <!-- Yang Terhormat -->
     <div class="yth-section">
         <table class="yth-table">
             @foreach($recomendation->dears as $i => $dear)
@@ -59,11 +83,23 @@
             <tr><td colspan="2" class="yth-kota">K A R A W A N G</td></tr>
         </table>
     </div>
+
+    <!-- Body: pembuka + A. Pendahuluan -->
     <div class="surat-body">
         <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dengan hormat, berikut ini kami sampaikan Rekomendasi Komunikasi Atas Hasil Pemantauan Isu Publik dan Aduan Masyarakat, periode {{ ($recomendation->letter_date ?? $recomendation->created_at)->translatedFormat('l, d F Y') }} per pukul 12.00 WIB.</p>
-        <div class="section-title"><table class="section-title-table"><tr><td class="st-point">A.</td><td>PENDAHULUAN</td></tr></table></div>
+
+        <div class="section-title">
+            <table class="section-title-table"><tr>
+                <td class="st-point">A.</td><td>PENDAHULUAN</td>
+            </tr></table>
+        </div>
         <div class="section-body">
-            <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia Nomor 4 Tahun 2024 tentang Penyelenggaraan Urusan Pemerintahan Konkuren Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan bahwa Sub Kegiatan Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya adalah melakukan pemantauan isu publik serta pemantauan aduan masyarakat.</p>
+            <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia
+                Nomor 4 Tahun 2024 tentang Penyelenggaraan Urusan Pemerintahan Konkuren
+                Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan bahwa Sub Kegiatan
+                Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya
+                adalah melakukan pemantauan isu publik serta pemantauan aduan masyarakat.
+            </p>
             <p>Pemantauan isu publik dilakukan dengan cara:</p>
             <ol class="surat-list">
                 <li>Mengumpulkan informasi dari media massa dan media sosial</li>
@@ -73,63 +109,139 @@
             <p>Pemantauan aduan masyarakat dilakukan dengan cara:</p>
             <ol class="surat-list">
                 <li>Mengumpulkan data aduan masyarakat</li>
-                <li>Mengumpulkan data aduan masyarakat</li>
+                <li>Menganalisis data aduan masyarakat</li>
                 <li>Menyusun rekomendasi komunikasi</li>
             </ol>
         </div>
-        <div class="section-title"><table class="section-title-table"><tr><td class="st-point">B.</td><td>HASIL PEMANTAUAN ISU PUBLIK DAN ADUAN MASYARAKAT</td></tr></table></div>
+    </div>
+
+{{-- ═══════════════════════════════════════════════════════
+     HALAMAN LANDSCAPE : tabel isu (Point B)
+     ═══════════════════════════════════════════════════════ --}}
+<pagebreak orientation="landscape" margin-top="25" margin-right="15" margin-bottom="15" margin-left="15" />
+
+    <div class="surat-body">
+        <div class="section-title">
+            <table class="section-title-table"><tr>
+                <td class="st-point">B.</td>
+                <td>HASIL PEMANTAUAN ISU PUBLIK DAN REKOMENDASI KOMUNIKASI</td>
+            </tr></table>
+        </div>
         <div class="section-body">
-            <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh {{ $recomendation->domination }} dengan rekapitulasi sebagai berikut:</p>
+            <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh
+                {{ $recomendation->domination }}
+                dengan rekapitulasi sebagai berikut:
+            </p>
+
             <table class="tbl-isu">
+                <thead>
+                    <tr>
+                        <th class="th-no">No.</th>
+                        <th class="th-kategori">Kategori Isu</th>
+                        <th class="th-tanggal">Tanggal</th>
+                        <th class="th-berita">Judul Berita &amp; Sumber</th>
+                        <th class="th-aduan">Jml. Aduan</th>
+                        <th class="th-sumber">Sumber Platform</th>
+                        <th class="th-instansi">Instansi Terkait</th>
+                        <th class="th-rekkom">Rekomendasi Komunikasi</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    <tr>
-                        <th style="width:20pt;">No.</th>
-                        <th style="width:14%;">Kategori Isu</th>
-                        <th>Topik Utama</th>
-                        <th style="width:40pt;">Jumlah Aduan</th>
-                        <th style="width:50pt;">Sumber</th>
-                        <th style="width:22%;">Instansi Terkait</th>
-                    </tr>
                     @foreach($recomendation->issues as $i => $issue)
-                    <tr>
-                        <td>{{ $i + 1 }}</td>
-                        <td>{{ $issue->category }}</td>
-                        <td class="col-topik">{{ $issue->main_topic }}</td>
-                        <td>{{ number_format($issue->number_of_complaints) }}</td>
-                        <td>{{ ucfirst($issue->source) }}</td>
-                        <td class="col-instansi">
-                            @foreach($issue->r_instations as $instation)
-                                <div class="agency-list-item">{{ $loop->iteration }}. {{ $instation->name }}</div>
+                        @php
+                            $tittles   = $issue->r_tittles->filter(fn($t) => $t->tanggal || $t->long_tittle || $t->source || $t->r_source)->values();
+                            $rowCount  = $tittles->count() ?: 1;
+                            $instansiHtml = $issue->r_instations->map(fn($ins, $idx) =>
+                                ($idx + 1) . '. ' . $ins->name
+                            )->implode('<br>');
+                            $rekkomHtml = $issue->comunications->map(fn($c, $idx) =>
+                                ($idx + 1) . '. ' . $c->content
+                            )->implode('<br>');
+                        @endphp
+                        @if($tittles->count() > 0)
+                            @foreach($tittles as $tIdx => $tittle)
+                            <tr>
+                                @if($tIdx === 0)
+                                <td style="text-align:center; vertical-align:middle;" rowspan="{{ $rowCount }}">{{ $i + 1 }}</td>
+                                <td style="text-align:center; vertical-align:middle;" rowspan="{{ $rowCount }}">{{ $issue->category }}</td>
+                                @endif
+                                <td style="text-align:center; vertical-align:middle;">
+                                    @if($tittle->tanggal){{ $tittle->tanggal->format('d/m/Y') }}@else -@endif
+                                </td>
+                                <td class="col-berita">
+                                    @if($tittle->long_tittle)
+                                        <div class="berita-judul">{{ $tittle->long_tittle }}</div>
+                                    @endif
+                                    @if($tittle->source)
+                                        @if($tittle->long_tittle)<br>@endif
+                                        <div class="berita-sumber-label">Sumber:</div>
+                                        <a href="{{ $tittle->source }}" class="berita-source">{{ $tittle->source }}</a>
+                                    @endif
+                                    @if(!$tittle->long_tittle && !$tittle->source)-@endif
+                                </td>
+                                @if($tIdx === 0)
+                                <td style="text-align:center; vertical-align:middle;" rowspan="{{ $rowCount }}">{{ number_format($issue->number_of_complaints) }}</td>
+                                @endif
+                                <td style="text-align:center; vertical-align:middle;">{{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}</td>
+                                @if($tIdx === 0)
+                                <td class="col-instansi" rowspan="{{ $rowCount }}">{!! $instansiHtml !!}</td>
+                                <td class="col-rekkom" rowspan="{{ $rowCount }}">{!! $rekkomHtml !!}</td>
+                                @endif
+                            </tr>
                             @endforeach
-                        </td>
-                    </tr>
+                        @else
+                        <tr>
+                            <td style="text-align:center; vertical-align:middle;">{{ $i + 1 }}</td>
+                            <td>{{ $issue->category }}</td>
+                            <td style="text-align:center; vertical-align:middle;">-</td>
+                            <td class="col-berita">-</td>
+                            <td style="text-align:center; vertical-align:middle;">{{ number_format($issue->number_of_complaints) }}</td>
+                            <td style="text-align:center; vertical-align:middle;">-</td>
+                            <td class="col-instansi">{!! $instansiHtml !!}</td>
+                            <td class="col-rekkom">{!! $rekkomHtml !!}</td>
+                        </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
             <p><em>Data terlampir.</em></p>
         </div>
-        <div class="section-title"><table class="section-title-table"><tr><td class="st-point">C.</td><td>REKOMENDASI KOMUNIKASI</td></tr></table></div>
-        <div class="section-body">
-            <ol class="surat-list">
-                @foreach($recomendation->comunications as $comm)
-                    <li>{{ $comm->content }}</li>
-                @endforeach
-            </ol>
+    </div>
+
+{{-- ═══════════════════════════════════════════════════════
+     KEMBALI PORTRAIT : kesimpulan + ttd + tembusan (Point C)
+     ═══════════════════════════════════════════════════════ --}}
+<pagebreak orientation="portrait" margin-top="20" margin-right="15" margin-bottom="21" margin-left="17.5" />
+
+    <div class="surat-body">
+        <div class="section-title">
+            <table class="section-title-table"><tr>
+                <td class="st-point">C.</td><td>KESIMPULAN DAN PENUTUP</td>
+            </tr></table>
         </div>
-        <div class="section-title"><table class="section-title-table"><tr><td class="st-point">D.</td><td>KESIMPULAN DAN PENUTUP</td></tr></table></div>
         <div class="section-body">
             <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
             <p style="white-space:pre-line;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ $recomendation->conclusion }}</p>
             <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan terima kasih.</p>
         </div>
+
+        <!-- TTE -->
         <div class="ttd-wrap">
             <table class="ttd-inner">
-                <tr><td class="ttd-label-cell">KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG</td></tr>
+                <tr>
+                    <td class="ttd-label-cell">
+                        KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
+                    </td>
+                </tr>
                 <tr>
                     <td>
                         <table class="tte-box-table">
                             <tr>
-                                <td class="tte-logo-cell"><img src="{{ public_path('assets/logo-karawangkab.png') }}" alt="Logo" class="tte-logo"></td>
+                                <td class="tte-logo-cell">
+                                    <img src="{{ public_path('assets/logo-karawangkab.png') }}"
+                                         alt="Logo Karawang"
+                                         class="tte-logo">
+                                </td>
                                 <td class="tte-text-cell">
                                     <div>Ditandatangani secara elektronik oleh:</div>
                                     <br><br>
@@ -142,6 +254,8 @@
                 </tr>
             </table>
         </div>
+
+        <!-- Tembusan -->
         <div class="tembusan-wrap">
             <div>Tembusan:</div>
             <ol class="surat-list" style="margin-top:2pt;">
@@ -151,7 +265,11 @@
             </ol>
         </div>
     </div>
+
 @endif
+
+
+
 @if($bundle->socmed && !empty($medsosRows))
 <!-- LAMPIRAN SOSMED -->
 <div class="{{ $bundle->recomendation ? 'page-break' : '' }}">
