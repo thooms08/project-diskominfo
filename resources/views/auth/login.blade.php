@@ -15,23 +15,7 @@
 <body>
 <div class="page-wrapper">
     <div class="panel-left">
-        <div class="particles" aria-hidden="true">
-            <div class="particle diamond p1"></div>
-            <div class="particle ring   p2"></div>
-            <div class="particle square p3"></div>
-            <div class="particle cross  p4"></div>
-            <div class="particle diamond p5"></div>
-            <div class="particle ring   p6"></div>
-            <div class="particle square p7"></div>
-            <div class="particle cross  p8"></div>
-            <div class="particle diamond p9"></div>
-            <div class="particle ring   p10"></div>
-            <div class="particle square p11"></div>
-            <div class="particle diamond p12"></div>
-            <div class="particle ring   p13"></div>
-            <div class="particle cross  p14"></div>
-            <div class="particle square p15"></div>
-        </div>
+        <div class="particles" id="particles" aria-hidden="true"></div>
         <div class="panel-left-content">
             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg/300px-Garuda_Pancasila_Coat_of_Arms_of_Indonesia.svg.png" alt="Logo">
             <h1>Portal KOBIK</h1>
