@@ -17,7 +17,7 @@
     </a>
 </div>
 
-<div class="split-wrapper">
+<div class="split-wrapper comp-recap-split">
 
     {{-- =================== PANEL KIRI: UPLOAD =================== --}}
     <div class="split-panel split-panel-left">

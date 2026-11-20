@@ -65,7 +65,7 @@
 }
 
 /* --- Layout Split --- */
-.split-wrapper {
+.split-wrapper.comp-recap-split {
     display: grid;
     grid-template-columns: 400px 1fr;
     gap: 1.25rem;
@@ -74,7 +74,7 @@
 }
 
 @media (max-width: 900px) {
-    .split-wrapper {
+    .split-wrapper.comp-recap-split {
         grid-template-columns: 1fr;
     }
 }
