@@ -11,29 +11,24 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        $num1 = rand(1, 9);
-        $num2 = rand(1, 9);
-        session(['captcha_answer' => $num1 + $num2]);
-        $captcha_question = "$num1 + $num2 = ?";
-
-        return view('auth.login', compact('captcha_question'));
+        return view('auth.login');
     }
 
     public function login(Request $request)
     {
         $request->validate([
-            'login' => 'required',
-            'password' => 'required',
-            'captcha' => 'required|numeric'
+            'login'          => 'required',
+            'password'       => 'required',
+            'captcha_slider' => 'required',
         ]);
 
-        if ($request->captcha != session('captcha_answer')) {
-            return back()->withInput()->with('error', 'Captcha salah!');
+        if ($request->captcha_slider != '1') {
+            return back()->withInput()->with('error', 'Harap selesaikan verifikasi geser terlebih dahulu!');
         }
 
         $user = User::where('email', $request->login)
-            ->orWhere('username', $request->login)
-            ->first();
+                    ->orWhere('username', $request->login)
+                    ->first();
 
         if (!$user) {
             return back()->withInput()->with('error', 'Username / Email tidak ditemukan!');
