@@ -96,7 +96,7 @@ class DNewspaperController extends Controller
                 'message'    => 'Lampiran Koran berhasil disimpan.',
                 'uuid'       => $firstNewspaper->uuid,
                 'edit_url'   => route('documents.newspaper.edit', $firstNewspaper->uuid),
-                'bundle_uuid'=> $bundle?->uuid,
+                'bundle_uuid' => $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.newspaper.download-pdf', $firstNewspaper->uuid);
@@ -268,7 +268,7 @@ class DNewspaperController extends Controller
                 'message'    => 'Lampiran Koran berhasil diperbarui.',
                 'uuid'       => $firstNewspaper->uuid,
                 'edit_url'   => route('documents.newspaper.edit', $firstNewspaper->uuid),
-                'bundle_uuid'=> $bundle?->uuid,
+                'bundle_uuid' => $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.newspaper.download-pdf', $firstNewspaper->uuid);

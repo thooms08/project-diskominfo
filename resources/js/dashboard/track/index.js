@@ -22,17 +22,17 @@
         if (from || to) {
             const f = from
                 ? new Date(from).toLocaleDateString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                  })
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                })
                 : "—";
             const t = to
                 ? new Date(to).toLocaleDateString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                  })
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                })
                 : "—";
             info.textContent = f + " s/d " + t;
         } else {

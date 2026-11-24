@@ -34,14 +34,14 @@
                 });
             var imgHtml = allPreviews.length
                 ? allPreviews
-                      .map(function (src) {
-                          return (
-                              '<img src="' +
-                              src +
-                              '" style="max-width:82px;width:100%;height:auto;display:block;margin:0 auto 4px;border-radius:2px;">'
-                          );
-                      })
-                      .join("")
+                    .map(function (src) {
+                        return (
+                            '<img src="' +
+                            src +
+                            '" style="max-width:82px;width:100%;height:auto;display:block;margin:0 auto 4px;border-radius:2px;">'
+                        );
+                    })
+                    .join("")
                 : '<span class="ph">-</span>';
             var tr = document.createElement("tr");
             tr.innerHTML =

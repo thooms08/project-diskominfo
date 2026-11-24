@@ -50,7 +50,6 @@ class Recomendation extends Model
         return $this->hasMany(Issue::class);
     }
 
-    /** @deprecated komunik sekarang per isu — hanya dipertahankan untuk backward compat */
     public function comunications(): HasMany
     {
         return $this->hasMany(RComunication::class);

@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 class StaffAccountController extends Controller
 {
-    
+
     public function index()
     {
         return view('dashboard.staff.index');
@@ -28,8 +28,8 @@ class StaffAccountController extends Controller
             $keyword = $request->search;
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
-                  ->orWhere('username', 'like', "%{$keyword}%")
-                  ->orWhere('email', 'like', "%{$keyword}%");
+                    ->orWhere('username', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%");
             });
         }
         $staffList = $query->latest()->get();

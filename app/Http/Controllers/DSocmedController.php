@@ -105,7 +105,7 @@ class DSocmedController extends Controller
                 'message'    => 'Lampiran Media Sosial berhasil disimpan.',
                 'uuid'       => $firstSocmed->uuid,
                 'edit_url'   => route('documents.social-media.edit', $firstSocmed->uuid),
-                'bundle_uuid'=> $bundle?->uuid,
+                'bundle_uuid' => $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.social-media.download-pdf', $firstSocmed->uuid);
@@ -288,7 +288,7 @@ class DSocmedController extends Controller
                 'message'    => 'Lampiran Media Sosial berhasil diperbarui.',
                 'uuid'       => $firstSocmed->uuid,
                 'edit_url'   => route('documents.social-media.edit', $firstSocmed->uuid),
-                'bundle_uuid'=> $bundle?->uuid,
+                'bundle_uuid' => $bundle?->uuid,
             ];
             if ($request->input('_action') === 'print') {
                 $response['download_url'] = route('documents.social-media.download-pdf', $firstSocmed->uuid);

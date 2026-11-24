@@ -226,3 +226,12 @@
     margin-top: 1px;
     flex-shrink: 0;
 }
+
+.swal2-container {
+    z-index: 200000 !important;
+}
+
+.field-feedback[id^="err"] {
+    min-height: 0;
+}
+

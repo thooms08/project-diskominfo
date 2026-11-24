@@ -1,23 +1,3 @@
-/* =============================================
-   word/layout.css — Layout & komponen utama
-   Halaman Buat Laporan Word (word.blade.php)
-   Semua class menggunakan prefix "word-" agar
-   tidak ada konflik dengan class global dashboard.
-   ============================================= */
-
-/* ── Layout Split ── */
-.word-split-wrapper {
-    display: grid;
-    grid-template-columns: 400px 1fr;
-    gap: 1.25rem;
-    align-items: start;
-    min-height: calc(100vh - 160px);
-}
-@media (max-width: 900px) {
-    .word-split-wrapper { grid-template-columns: 1fr; }
-}
-
-/* ── Panel ── */
 .word-panel {
     background-color: #ffffff;
     border: 1px solid #c3c7cf;
@@ -46,25 +26,6 @@
     overflow-y: auto;
 }
 
-/* ── Tombol kembali ── */
-.word-btn-back {
-    background-color: #eaeef5;
-    color: #44474f;
-    border: 1px solid #c3c7cf;
-    padding: 9px 18px;
-    border-radius: 9999px;
-    font-weight: 500;
-    font-size: 0.875rem;
-    text-decoration: none;
-    transition: background-color 0.18s, border-color 0.18s;
-}
-.word-btn-back:hover {
-    background-color: #d8e6ff;
-    border-color: #1a6ee8;
-    color: #1a6ee8;
-}
-
-/* ── Tombol pratinjau & download ── */
 .word-btn-preview {
     background-color: #1a6ee8;
     color: #fff;
@@ -74,7 +35,10 @@
     font-weight: 500;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: background-color 0.18s, box-shadow 0.18s, opacity 0.18s;
+    transition:
+        background-color 0.18s,
+        box-shadow 0.18s,
+        opacity 0.18s;
 }
 .word-btn-preview:disabled {
     opacity: 0.45;
@@ -85,7 +49,7 @@
     box-shadow: 0 2px 8px rgba(26, 110, 232, 0.28);
 }
 .word-btn-download {
-    background-color: #1565C0;
+    background-color: #1565c0;
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -93,29 +57,15 @@
     font-weight: 500;
     font-size: 0.875rem;
     cursor: pointer;
-    transition: background-color 0.18s, box-shadow 0.18s;
+    transition:
+        background-color 0.18s,
+        box-shadow 0.18s;
 }
 .word-btn-download:hover {
     background-color: #0d47a1;
     box-shadow: 0 2px 8px rgba(21, 101, 192, 0.3);
 }
 
-/* ── Section divider ── */
-.word-section-label {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #44474f;
-    border-bottom: 1px solid #e8ecf2;
-    padding-bottom: 7px;
-    margin-bottom: 14px;
-}
-
-/* ── Field label & hint ── */
 .word-field-label {
     display: flex;
     align-items: center;
@@ -132,31 +82,6 @@
     margin-left: 4px;
 }
 
-/* ── Badge sumber ── */
-.word-badge-tangkar {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    background-color: #dbeafe;
-    color: #1d4ed8;
-}
-.word-badge-lapor {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    background-color: #dcfce7;
-    color: #15803d;
-}
-
-/* ── Periode badge ── */
 .word-periode-badge {
     display: inline-flex;
     align-items: center;
@@ -170,51 +95,6 @@
     white-space: nowrap;
 }
 
-/* ── Upload zone ── */
-.word-upload-zone {
-    border: 2px dashed #c3c7cf;
-    border-radius: 12px;
-    padding: 20px 16px;
-    text-align: center;
-    cursor: pointer;
-    background-color: #f8faff;
-    transition: border-color 0.18s, background-color 0.18s;
-    position: relative;
-}
-.word-upload-zone:hover,
-.word-upload-zone.dragover {
-    border-color: #1a6ee8;
-    background-color: #eef3ff;
-}
-.word-upload-zone.has-file {
-    border-color: #16a34a;
-    background-color: #f0fdf4;
-}
-.word-upload-icon {
-    font-size: 1.75rem;
-    color: #94a3b8;
-    margin-bottom: 8px;
-    transition: color 0.18s;
-}
-.word-upload-zone:hover .word-upload-icon,
-.word-upload-zone.dragover .word-upload-icon { color: #1a6ee8; }
-.word-upload-zone.has-file .word-upload-icon { color: #16a34a; }
-.word-upload-text { font-size: 0.85rem; color: #44474f; }
-.word-upload-link { color: #1a6ee8; font-weight: 500; text-decoration: underline; }
-.word-upload-hint { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
-.word-upload-name {
-    margin-top: 8px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #16a34a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-.word-hint-format { font-size: 0.78rem; color: #73777f; }
-
-/* ── Multi upload zone ── */
 .word-multi-zone {
     display: flex;
     flex-wrap: wrap;
@@ -222,36 +102,6 @@
     margin-bottom: 8px;
 }
 
-/* ── File chip ── */
-.word-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background-color: #f0fdf4;
-    border: 1px solid #86efac;
-    border-radius: 999px;
-    padding: 4px 10px 4px 8px;
-    font-size: 0.78rem;
-    color: #15803d;
-    font-weight: 500;
-    max-width: 220px;
-}
-.word-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.word-chip-remove {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: #dc2626;
-    padding: 0;
-    line-height: 1;
-    flex-shrink: 0;
-    font-size: 0.75rem;
-    opacity: 0.7;
-    transition: opacity 0.15s;
-}
-.word-chip-remove:hover { opacity: 1; }
-
-/* ── Tombol tambah file ── */
 .word-btn-add {
     display: inline-flex;
     align-items: center;
@@ -264,7 +114,9 @@
     font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.18s, background-color 0.18s;
+    transition:
+        border-color 0.18s,
+        background-color 0.18s;
     position: relative;
     overflow: hidden;
 }
@@ -281,20 +133,6 @@
     height: 100%;
 }
 
-/* ── Error alert ── */
-.word-alert-error {
-    background-color: #fef2f2;
-    border: 1px solid #fca5a5;
-    border-radius: 10px;
-    color: #dc2626;
-    padding: 10px 14px;
-    font-size: 0.85rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-/* ── Placeholder panel kanan ── */
 .word-preview-placeholder {
     display: flex;
     flex-direction: column;
@@ -306,19 +144,6 @@
     color: #94a3b8;
 }
 
-/* ── Konten pratinjau dokumen (measure node) ── */
-.word-preview-doc {
-    font-family: Calibri, 'Calibri', Arial, sans-serif;
-    font-size: 12pt;
-    color: #1a1a1a;
-    padding: 36px 44px;
-    min-height: 600px;
-    line-height: 1.5;
-    background: #fff;
-    width: 560px;
-}
-
-/* ── Pratinjau kertas — background gelap + lembaran putih ── */
 .word-paper-wrap {
     background: #1a1c1e;
     border-radius: 0 0 16px 16px;
@@ -360,77 +185,37 @@
     z-index: -1;
 }
 
-/* ── Heading terpusat (pratinjau) ── */
-.wp-h-center {
-    text-align: center;
-    font-weight: bold;
-    font-size: 12pt;
+.wp-para {
+    text-align: justify;
+    text-indent: 1.25em;
+    margin: 0 0 4px 0;
     line-height: 1.5;
-    margin: 0;
+}
+.wp-noindent {
+    text-align: justify;
+    margin: 0 0 2px 1.25em;
+    line-height: 1.5;
 }
 
-/* ── Paragraf (pratinjau) ── */
-.wp-para    { text-align: justify; text-indent: 1.25em; margin: 0 0 4px 0; line-height: 1.5; }
-.wp-noindent { text-align: justify; margin: 0 0 2px 1.25em; line-height: 1.5; }
-
-/* ── BAB judul (pratinjau) ── */
-.wp-bab { text-align: center; font-weight: bold; font-size: 12pt; text-transform: uppercase; margin: 14px 0 0; line-height: 1.5; }
-
-/* ── Caption tabel (pratinjau) ── */
-.wp-caption { text-align: center; font-style: italic; font-size: 10pt; margin-bottom: 3pt; }
-
-/* ── Judul instansi BAB III (pratinjau) ── */
-.wp-inst-title { font-weight: bold; margin-top: 10pt; line-height: 1.5; }
-.wp-inst-sub   { font-weight: bold; line-height: 1.5; }
-
-/* ── Spasi baris (pratinjau) ── */
-.wp-br    { display: block; height: 8pt; }
-.wp-br-sm { display: block; height: 4pt; }
-
-/* ── Pemisah halaman (pratinjau) ── */
-.wp-page-sep {
-    border: none;
-    border-top: 2px dashed #e2e8f0;
-    margin: 20px 0;
-    position: relative;
-}
-.wp-page-sep::after {
-    content: 'Halaman baru';
-    position: absolute;
-    top: -9px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #fff;
-    padding: 0 8px;
-    font-size: 0.68rem;
-    color: #cbd5e1;
-    font-family: sans-serif;
+.wp-caption {
+    text-align: center;
+    font-style: italic;
+    font-size: 10pt;
+    margin-bottom: 3pt;
 }
 
-/* ── Footer page number (pratinjau) ── */
+.wp-br {
+    display: block;
+    height: 8pt;
+}
+.wp-br-sm {
+    display: block;
+    height: 4pt;
+}
+
 .wp-footer-pgno {
-    background: #00B0F0;
+    background: #00b0f0;
     color: #fff;
     padding: 2px 8px;
     font-weight: bold;
-}
-
-/* ── Loading overlay ── */
-.word-loading-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.75);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    backdrop-filter: blur(3px);
-}
-.word-loading-box {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 2.5rem 3rem;
-    text-align: center;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
 }

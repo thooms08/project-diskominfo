@@ -1,4 +1,3 @@
-
 <div class="split-preview">
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white border-bottom py-2 d-flex align-items-center justify-content-between">
@@ -28,15 +27,15 @@
                 <th>Isi Berita</th>
                 <th style="width:20%;">Instansi</th>
             </tr>
-            <tbody id="prevMedsosTable">
-                <tr>
-                    <td class="col-no">1</td>
-                    <td class="ph">-</td>
-                    <td class="col-img ph">-</td>
-                    <td class="col-news ph">-</td>
-                    <td class="col-inst ph">-</td>
-                </tr>
-            </tbody>
+        <tbody id="prevMedsosTable">
+            <tr>
+                <td class="col-no">1</td>
+                <td class="ph">-</td>
+                <td class="col-img ph">-</td>
+                <td class="col-news ph">-</td>
+                <td class="col-inst ph">-</td>
+            </tr>
+        </tbody>
         </tbody>
     </table>
 </div>

@@ -1,7 +1,6 @@
 (function () {
     if (!document.getElementById("searchInput")) return;
 
-    // --- Flash messages ---
     if (window.__RECAP_FLASH_SUCCESS__) {
         Swal.fire({
             icon: "success",
@@ -25,7 +24,6 @@
         });
     }
 
-    // --- Row animation ---
     function animateRows() {
         var rows = document.querySelectorAll(".history-row");
         rows.forEach(function (row, i) {
@@ -40,7 +38,6 @@
         animateRows();
     }
 
-    // --- Lihat semua ---
     var btnLihatSemua = document.getElementById("btnLihatSemua");
     if (btnLihatSemua) {
         btnLihatSemua.addEventListener("click", function () {
@@ -53,35 +50,31 @@
         });
     }
 
-    // --- AJAX Search ---
-    var searchInput  = document.getElementById("searchInput");
-    var searchIcon   = document.getElementById("searchIcon");
+    var searchInput = document.getElementById("searchInput");
+    var searchIcon = document.getElementById("searchIcon");
     var searchSpinner = document.getElementById("searchSpinner");
     var tableWrapper = document.getElementById("reportTableWrapper");
-    var searchUrl    = window.__RECAP_SEARCH_URL__;
+    var searchUrl = window.__RECAP_SEARCH_URL__;
     var debounceTimer = null;
-    var lastQuery    = "";
+    var lastQuery = "";
 
     function showSpinner() {
-        if (searchIcon)   searchIcon.classList.add("d-none");
+        if (searchIcon) searchIcon.classList.add("d-none");
         if (searchSpinner) searchSpinner.classList.remove("d-none");
     }
 
     function hideSpinner() {
         if (searchSpinner) searchSpinner.classList.add("d-none");
-        if (searchIcon)   searchIcon.classList.remove("d-none");
+        if (searchIcon) searchIcon.classList.remove("d-none");
     }
 
     searchInput.addEventListener("input", function () {
         var query = this.value.trim();
 
-        // Debounce 350ms
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function () {
             if (query === lastQuery) return;
             lastQuery = query;
-
-            // Jika kosong, kembalikan semua baris yang ada tanpa request
             if (query === "") {
                 document.querySelectorAll(".history-row").forEach(function (row) {
                     row.style.display = "";
@@ -109,14 +102,11 @@
                 .then(function (html) {
                     hideSpinner();
                     tableWrapper.innerHTML = html;
-                    // Re-animate baris hasil pencarian
                     document.querySelectorAll(".history-row").forEach(function (row, i) {
                         row.style.animationDelay = i * 0.05 + "s";
                         row.classList.add("row-animate");
                     });
-                    // Re-bind hapus setelah HTML diganti
                     bindHapusButtons();
-                    // Sembunyikan btnLihatSemua saat pencarian aktif
                     var newBtn = document.getElementById("btnLihatSemua");
                     if (newBtn) newBtn.style.display = "none";
                 })
@@ -126,16 +116,14 @@
         }, 350);
     });
 
-    // --- Konfirmasi Hapus (bisa di-rebind setelah AJAX) ---
     function bindHapusButtons() {
         document.querySelectorAll(".btn-konfirmasi-hapus").forEach(function (btn) {
-            // Hindari double binding
             btn.replaceWith(btn.cloneNode(true));
         });
         document.querySelectorAll(".btn-konfirmasi-hapus").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 var formId = this.dataset.formId;
-                var label  = this.dataset.label || "laporan ini";
+                var label = this.dataset.label || "laporan ini";
                 Swal.fire({
                     title: "Hapus Laporan?",
                     html: 'Laporan <strong>"' + label + '"</strong> akan dihapus permanen.',

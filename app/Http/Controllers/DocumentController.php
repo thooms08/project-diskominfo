@@ -10,7 +10,7 @@ use Mpdf\Mpdf;
 
 class DocumentController extends Controller
 {
-   
+
     public function index()
     {
         $bundles = DocumentBundle::with(['recomendation', 'socmed', 'newspaper'])
@@ -20,18 +20,16 @@ class DocumentController extends Controller
         $recomendations = $bundles->filter(fn($b) => $b->recomendation_id !== null);
         $socmeds        = $bundles->filter(fn($b) => $b->socmed_id !== null);
         $newspapers     = $bundles->filter(fn($b) => $b->newspaper_id !== null);
-
-        // Hanya bundle yang punya minimal 1 dokumen (tidak semua FK null)
         $activeBundles  = $bundles->filter(
             fn($b) => $b->recomendation_id !== null
-                   || $b->socmed_id !== null
-                   || $b->newspaper_id !== null
+                || $b->socmed_id !== null
+                || $b->newspaper_id !== null
         );
 
         return view('dashboard.document.index', compact('bundles', 'recomendations', 'socmeds', 'newspapers', 'activeBundles'));
     }
 
-   
+
     public function downloadPdfAll(DocumentBundle $bundle)
     {
         $bundle->load([
@@ -47,9 +45,9 @@ class DocumentController extends Controller
         if ($bundle->socmed) {
             $allMedsos = $bundle->socmed->group_uuid
                 ? Socmed::where('group_uuid', $bundle->socmed->group_uuid)
-                    ->orderBy('id')
-                    ->with('s_instations', 's_images')
-                    ->get()
+                ->orderBy('id')
+                ->with('s_instations', 's_images')
+                ->get()
                 : collect([$bundle->socmed->load('s_instations', 's_images')]);
 
             $medsosRows = $allMedsos->map(function ($row) {
@@ -71,9 +69,9 @@ class DocumentController extends Controller
         if ($bundle->newspaper) {
             $allKoran = $bundle->newspaper->group_uuid
                 ? Newspaper::where('group_uuid', $bundle->newspaper->group_uuid)
-                    ->orderBy('id')
-                    ->with('n_images')
-                    ->get()
+                ->orderBy('id')
+                ->with('n_images')
+                ->get()
                 : collect([$bundle->newspaper->load('n_images')]);
 
             $koranRows = $allKoran->map(function ($row) {

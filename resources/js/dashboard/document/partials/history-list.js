@@ -13,8 +13,8 @@
     document.querySelectorAll('.btn-konfirmasi-hapus').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var formId = btn.getAttribute('data-form-id');
-            var label  = btn.getAttribute('data-label');
-            var jenis  = btn.getAttribute('data-jenis');
+            var label = btn.getAttribute('data-label');
+            var jenis = btn.getAttribute('data-jenis');
 
             var modalEl = btn.closest('.modal');
             if (modalEl) {
