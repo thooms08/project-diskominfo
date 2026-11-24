@@ -30,40 +30,40 @@
                 <a href="{{ route('dashboard') }}"
                     class="fab-mini {{ request()->routeIs('dashboard') ? 'active' : '' }}" aria-label="Beranda">
                     <i class="fa-solid fa-house"></i>
+                    <span class="fab-label">Beranda</span>
                 </a>
-                <span class="fab-label">Beranda</span>
             </div>
             <div class="fab-item">
                 <a href="{{ route('documents.index') }}"
                     class="fab-mini {{ request()->routeIs('documents.*') ? 'active' : '' }}"
                     aria-label="Penerbitan Dokumen">
                     <i class="fa-solid fa-file-signature"></i>
+                    <span class="fab-label">Penerbitan Dokumen</span>
                 </a>
-                <span class="fab-label">Penerbitan Dokumen</span>
             </div>
             <div class="fab-item">
                 <a href="{{ route('comp-recap.index') }}"
                     class="fab-mini {{ request()->routeIs('comp-recap.*') ? 'active' : '' }}"
                     aria-label="Rekapitulasi Pengaduan">
                     <i class="fa-solid fa-chart-column"></i>
+                    <span class="fab-label">Rekapitulasi</span>
                 </a>
-                <span class="fab-label">Rekapitulasi</span>
             </div>
             @if (Auth::user()->role === 'admin')
                 <div class="fab-item">
                     <a href="{{ route('staff.index') }}"
                         class="fab-mini {{ request()->routeIs('staff.*') ? 'active' : '' }}" aria-label="Akun Staff">
                         <i class="fa-solid fa-users"></i>
+                        <span class="fab-label">Akun Staff</span>
                     </a>
-                    <span class="fab-label">Akun Staff</span>
                 </div>
                 <div class="fab-item">
                     <a href="{{ route('track.index') }}"
                         class="fab-mini {{ request()->routeIs('track.*') ? 'active' : '' }}"
                         aria-label="Riwayat Aktivitas">
                         <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="fab-label">Riwayat Aktivitas</span>
                     </a>
-                    <span class="fab-label">Riwayat Aktivitas</span>
                 </div>
             @endif
         </div>
@@ -74,7 +74,7 @@
     <div id="page-content-wrapper">
         <header class="top-app-bar">
             <a href="{{ route('dashboard') }}" class="topbar-brand">
-                <div class="topbar-brand-icon"><i class="fa-solid fa-landmark"></i></div>
+                <div class="topbar-brand-icon"><img src="{{ asset('logo.webp') }}" alt="KOBIK" style="width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.3)) drop-shadow(0 1px 2px rgba(0,0,0,0.2));"></div>
                 <span class="topbar-brand-name d-none d-sm-inline">KOBIK</span>
             </a>
             <h1 class="top-app-bar-title">@yield('title', 'Dashboard')</h1>

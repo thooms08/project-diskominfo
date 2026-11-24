@@ -7,7 +7,8 @@
         <div class="col-12 col-xl-10">
             <div class="welcome-card mb-4">
                 <div class="welcome-icon-wrap">
-                    <i class="fa-solid fa-building-columns"></i>
+                    <img src="{{ asset('logo.webp') }}" alt="KOBIK"
+                         style="display:block;width:72px;height:72px;object-fit:contain;margin:0 auto 1.25rem;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.25)) drop-shadow(0 2px 4px rgba(0,0,0,0.15));">
                 </div>
                 @if (Auth::user()->role === 'admin')
                     <h2 class="welcome-title">Selamat Datang, Admin!</h2>
