@@ -32,21 +32,21 @@
                 });
             var instHtml = insts.length
                 ? insts
-                      .map(function (n, idx) {
-                          return "<div>" + (idx + 1) + ". " + esc(n) + "</div>";
-                      })
-                      .join("")
+                    .map(function (n, idx) {
+                        return "<div>" + (idx + 1) + ". " + esc(n) + "</div>";
+                    })
+                    .join("")
                 : '<span class="ph">-</span>';
             var imgHtml = allPreviews.length
                 ? allPreviews
-                      .map(function (src) {
-                          return (
-                              '<img src="' +
-                              src +
-                              '" style="width:100%;max-width:80px;height:auto;object-fit:contain;border-radius:4px;display:block;margin:0 auto 4px;">'
-                          );
-                      })
-                      .join("")
+                    .map(function (src) {
+                        return (
+                            '<img src="' +
+                            src +
+                            '" style="width:100%;max-width:80px;height:auto;object-fit:contain;border-radius:4px;display:block;margin:0 auto 4px;">'
+                        );
+                    })
+                    .join("")
                 : '<span class="ph">-</span>';
             var tr = document.createElement("tr");
             tr.innerHTML =
@@ -516,7 +516,6 @@
         });
         var backLink = document.querySelector(".back-link");
         if (backLink) {
-            // Pasang data-no-loader saat form kotor agar loading.js tidak intercept
             function syncBackLinkLoader() {
                 if (formDirty()) {
                     backLink.setAttribute("data-no-loader", "");

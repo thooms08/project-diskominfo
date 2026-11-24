@@ -27,14 +27,14 @@
                 <th style="width:90px;">Gambar</th>
                 <th>Inti Berita</th>
             </tr>
-            <tbody id="prevKoranTable">
-                <tr>
-                    <td class="col-no">1</td>
-                    <td class="col-media ph">-</td>
-                    <td class="col-img ph">-</td>
-                    <td class="col-news ph">-</td>
-                </tr>
-            </tbody>
+        <tbody id="prevKoranTable">
+            <tr>
+                <td class="col-no">1</td>
+                <td class="col-media ph">-</td>
+                <td class="col-img ph">-</td>
+                <td class="col-news ph">-</td>
+            </tr>
+        </tbody>
         </tbody>
     </table>
 </div>

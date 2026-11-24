@@ -4,6 +4,7 @@
     color: #1a1c1e;
     letter-spacing: 0.1px;
 }
+
 .back-link {
     color: #43474e;
     font-weight: 500;
@@ -13,12 +14,15 @@
     align-items: center;
     gap: 6px;
 }
+
 .back-link:hover {
     color: #1a6ee8;
 }
+
 .back-link i {
     transition: transform 0.2s ease;
 }
+
 .back-link:hover i {
     transform: translateX(-3px);
 }
@@ -28,25 +32,30 @@
     gap: 1.5rem;
     align-items: flex-start;
 }
+
 .split-form {
     flex: 0 0 48%;
     max-width: 48%;
 }
+
 .split-preview {
     flex: 1;
     position: sticky;
     top: 80px;
 }
+
 @media (max-width: 1199px) {
     .split-wrapper {
         flex-direction: column;
     }
+
     .split-form,
     .split-preview {
         flex: none;
         max-width: 100%;
         width: 100%;
     }
+
     .split-preview {
         position: static;
     }
@@ -65,9 +74,11 @@
         background-color 0.18s ease;
     box-shadow: none !important;
 }
+
 .form-control::placeholder {
     color: #73777f;
 }
+
 .form-control:focus,
 .form-select:focus {
     border-color: #1a6ee8;
@@ -75,6 +86,7 @@
     background-color: #ffffff;
     outline: none;
 }
+
 textarea {
     resize: none !important;
 }
@@ -86,6 +98,7 @@ textarea {
     margin-bottom: 1.25rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
+
 .form-section-header {
     background-color: #eaeef5;
     border-bottom: 1px solid #c3c7cf;
@@ -95,6 +108,7 @@ textarea {
     align-items: center;
     justify-content: space-between;
 }
+
 .step-badge {
     display: inline-flex;
     align-items: center;
@@ -107,6 +121,7 @@ textarea {
     font-weight: 700;
     font-size: 0.82rem;
 }
+
 .item-card {
     background: #f7f9fc;
     border: 1px solid #c3c7cf;
@@ -115,11 +130,13 @@ textarea {
     margin-bottom: 0.875rem;
     position: relative;
 }
+
 .btn-remove-item {
     position: absolute;
     top: 0.75rem;
     right: 0.75rem;
 }
+
 .btn-soft-primary {
     background-color: #d8e6ff;
     color: #001946;
@@ -130,6 +147,7 @@ textarea {
     font-family: "Roboto", sans-serif;
     transition: background-color 0.18s ease;
 }
+
 .btn-soft-primary:hover {
     background-color: #bdd4ff;
     color: #001946;
@@ -143,6 +161,7 @@ textarea {
     overflow-y: auto;
     border: 1px solid #0d1117;
 }
+
 .preview-sheet {
     background: #fff;
     width: 560px;
@@ -153,6 +172,7 @@ textarea {
     border-radius: 4px;
     box-sizing: border-box;
 }
+
 .preview-page-label {
     text-align: center;
     color: #73777f;
@@ -167,6 +187,7 @@ textarea {
 :root {
     --sidebar-w: 0px;
 }
+
 .action-bar-container {
     position: fixed;
     bottom: 0;
@@ -182,6 +203,7 @@ textarea {
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
     transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .btn-save {
     background-color: #1a6ee8;
     color: #ffffff;
@@ -196,6 +218,7 @@ textarea {
         background-color 0.18s ease,
         box-shadow 0.18s ease;
 }
+
 .btn-save:hover {
     background-color: #1562d4;
     color: #ffffff;
@@ -203,78 +226,7 @@ textarea {
         0 1px 3px rgba(0, 0, 0, 0.18),
         0 2px 8px rgba(26, 110, 232, 0.28);
 }
+
 .split-wrapper {
     padding-bottom: 80px;
-}
-
-/* ── Image preview ── */
-.img-preview-wrap {
-    display: none;
-    margin-top: 0.75rem;
-    border-radius: 8px;
-    background-color: #eaeef5;
-    border: 1.5px dashed #c3c7cf;
-    position: relative;
-    min-height: 150px;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-}
-.img-preview-wrap.show {
-    display: flex;
-}
-.img-preview-wrap img {
-    max-width: 100%;
-    max-height: 250px;
-    object-fit: contain;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-.btn-remove-preview {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border-radius: 50%;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.images-container {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.image-item {
-    background: #ffffff;
-    border: 1px solid #c3c7cf;
-    border-radius: 10px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.image-item .img-preview-wrap {
-    margin-top: 0;
-    min-height: 100px;
-}
-.btn-tambah-gambar {
-    background-color: #d8e6ff;
-    color: #001946;
-    border: 1px dashed #a8c4f4;
-    border-radius: 8px;
-    padding: 8px;
-    width: 100%;
-    text-align: center;
-    font-size: 0.85rem;
-    font-weight: 500;
-    font-family: "Roboto", sans-serif;
-    transition: background-color 0.18s ease;
-    cursor: pointer;
-}
-.btn-tambah-gambar:hover {
-    background-color: #bdd4ff;
 }

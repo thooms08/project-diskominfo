@@ -17,7 +17,6 @@ use Mpdf\Mpdf;
 
 class DRecomendationController extends Controller
 {
-    /* ─── Eager-load string ─────────────────────────────────── */
     private const EAGER = [
         'dears',
         'issues.r_instations',
@@ -25,7 +24,6 @@ class DRecomendationController extends Controller
         'issues.comunications',
     ];
 
-    /* ─── Validasi rules ────────────────────────────────────── */
     private function validationRules(): array
     {
         return [
@@ -76,7 +74,6 @@ class DRecomendationController extends Controller
         ];
     }
 
-    /* ─── Helper: simpan issues (dan child-nya) ─────────────── */
     private function saveIssues(Recomendation $recomendation, array $issuesData): void
     {
         foreach ($issuesData as $issueData) {
@@ -86,12 +83,10 @@ class DRecomendationController extends Controller
                 'number_of_complaints' => $issueData['number_of_complaints'],
             ]);
 
-            /* Instansi terkait */
             foreach ($issueData['r_instations'] as $agencyName) {
                 RInstation::create(['issue_id' => $issue->id, 'name' => $agencyName]);
             }
 
-            /* Rekomendasi Komunikasi per isu */
             foreach ($issueData['comunications'] as $content) {
                 if (trim($content) === '') continue;
                 RComunication::create([
@@ -101,7 +96,6 @@ class DRecomendationController extends Controller
                 ]);
             }
 
-            /* Berita terkait (r_tittles) + r_source (platform) */
             if (!empty($issueData['r_tittles'])) {
                 foreach ($issueData['r_tittles'] as $tittleData) {
                     $tanggal    = $tittleData['tanggal']     ?? null;
@@ -128,7 +122,6 @@ class DRecomendationController extends Controller
         }
     }
 
-    /* ─── Helper: hapus issues dan semua child-nya ──────────── */
     private function deleteIssues(Recomendation $recomendation): void
     {
         $recomendation->loadMissing('issues.r_instations', 'issues.r_tittles.r_source', 'issues.comunications');
@@ -142,8 +135,6 @@ class DRecomendationController extends Controller
         }
         $recomendation->issues()->delete();
     }
-
-    /* ══════════════════════════════════════════════════════════ */
 
     public function create(Request $request)
     {
@@ -176,8 +167,6 @@ class DRecomendationController extends Controller
         }
 
         $this->saveIssues($recomendation, $request->issues);
-
-        /* Bundle */
         $bundleUuid = $request->input('bundle_uuid');
         if ($bundleUuid) {
             $existingBundle = DocumentBundle::where('uuid', $bundleUuid)->first();
@@ -320,7 +309,6 @@ class DRecomendationController extends Controller
 
         $this->deleteIssues($recomendation);
         $recomendation->dears()->delete();
-        /* komunik level surat (data lama) */
         $recomendation->comunications()->delete();
         $recomendation->delete();
 

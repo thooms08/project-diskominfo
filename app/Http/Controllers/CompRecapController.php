@@ -17,7 +17,7 @@ class CompRecapController extends Controller
         $totalReports     = $reports->count();
         $reportsThisMonth = $reports->filter(
             fn($r) => $r->created_at->month === now()->month
-                   && $r->created_at->year  === now()->year
+                && $r->created_at->year  === now()->year
         )->count();
         $reportsThisYear = $reports->filter(
             fn($r) => $r->created_at->year === now()->year

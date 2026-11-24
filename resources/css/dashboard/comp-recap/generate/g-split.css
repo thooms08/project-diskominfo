@@ -1,0 +1,130 @@
+@page {
+    size: A4 portrait;
+    margin-top: 2.54cm;
+    margin-bottom: 2.54cm;
+    margin-left: 3.0cm;
+    margin-right: 2.54cm;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    color: #000;
+    line-height: 1.5;
+}
+
+.h-center {
+    text-align: center;
+    font-weight: bold;
+    font-size: 12pt;
+    line-height: 1.5;
+    margin: 0;
+}
+
+p.justify {
+    text-align: justify;
+    text-indent: 1.25cm;
+    margin: 0;
+    line-height: 1.5;
+}
+
+p.noindent {
+    text-align: justify;
+    text-indent: 0;
+    margin-left: 1.25cm;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+p.left {
+    text-align: left;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.br {
+    line-height: 1.5;
+    font-size: 12pt;
+}
+
+.br-sm {
+    line-height: 0.8;
+    font-size: 8pt;
+}
+
+.page-break {
+    page-break-after: always;
+}
+
+table.wd-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    margin-top: 3pt;
+    margin-bottom: 5pt;
+}
+
+table.wd-tbl th,
+table.wd-tbl td {
+    border: 1px solid #000;
+    padding: 3pt 5pt;
+    vertical-align: middle;
+}
+
+table.wd-tbl th {
+    background-color: #D3D3D3;
+    font-weight: bold;
+    text-align: center;
+}
+
+table.wd-tbl td.center {
+    text-align: center;
+}
+
+table.wd-tbl .total-row td {
+    font-weight: bold;
+    background-color: #efefef;
+}
+
+.tbl-caption {
+    text-align: center;
+    font-style: italic;
+    font-size: 12pt;
+    margin-bottom: 2pt;
+}
+
+table.ttd-tbl {
+    width: 100%;
+    border: none;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+}
+
+table.ttd-tbl td {
+    border: none;
+    padding: 0;
+    text-align: center;
+    vertical-align: top;
+}
+
+.inst-title {
+    font-weight: bold;
+    margin-top: 8pt;
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+.inst-sub {
+    font-weight: bold;
+    margin: 0;
+    line-height: 1.5;
+}

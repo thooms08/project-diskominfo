@@ -20,10 +20,6 @@ class RSource extends Model
         return $this->belongsTo(RTittle::class);
     }
 
-    /**
-     * Kembalikan label tampilan platform.
-     * Jika source = 'other', gunakan other_name; jika kosong, fallback ke 'Lainnya'.
-     */
     public function getDisplayLabelAttribute(): string
     {
         if ($this->source === 'other') {

@@ -1,16 +1,4 @@
-/**
- * word.js — Halaman Buat Laporan Word (word.blade.php)
- *
- * Alur baru (dinamis, seluruh perhitungan di server):
- *   1. Staf memilih periode + mengunggah 4 file (.xlsx) dengan periode yang sama:
- *      pengaduan Tangkar, rekapitulasi Tangkar, pengaduan LAPOR!, rekapitulasi LAPOR!
- *   2. POST analyze  -> server membaca Excel (streaming), mengagregasi per instansi, mengembalikan token
- *   3. POST preview  -> model pratinjau (teks identik dengan isi .docx) + daftar instansi LAPOR! belum terpetakan
- *   4. Staf memeriksa pemetaan nama instansi (disimpan di database untuk bulan berikutnya)
- *   5. POST download-word -> .docx dibangun dari template resmi
- */
 (function () {
-    // Hanya jalan di halaman Word (bundle app.js memuat word.js & split.js sekaligus).
     if (!document.getElementById("btnPreview") || !document.getElementById("btnDownloadWord")) return;
 
     var $ = function (id) { return document.getElementById(id); };
@@ -23,7 +11,6 @@
     var selBulan = $("selectBulan");
     var btnPreview = $("btnPreview"), btnDownload = $("btnDownloadWord");
 
-    /* ─── util ─── */
     function esc(s) {
         return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -44,7 +31,6 @@
     }
     function fmtMB(b) { return (b / 1048576).toFixed(1) + " MB"; }
 
-    /* ─── periode: cukup nama bulan (data selalu dihitung dari Januari; tahun mengikuti data Excel) ─── */
     function periodParams() {
         return { bulan: selBulan.value || "" };
     }
@@ -53,7 +39,6 @@
     }
     selBulan.addEventListener("change", invalidateAnalysis);
 
-    /* ─── upload zone ─── */
     function wireZone(zoneId, inputId, nameId) {
         var zone = $(zoneId), input = $(inputId), name = $(nameId);
         zone.addEventListener("click", function () { input.click(); });
@@ -91,7 +76,6 @@
     }
     btnPreview.disabled = true;
 
-    /* ─── HTTP ─── */
     function parseJsonError(res, data) {
         if (data && data.errors) return Object.keys(data.errors).map(function (k) { return data.errors[k][0]; }).join(" ");
         return (data && data.message) || ("Terjadi kesalahan (" + res.status + ").");
@@ -116,7 +100,6 @@
         };
     }
 
-    /* ─── 1) analisis + pratinjau ─── */
     btnPreview.addEventListener("click", async function () {
         showError("");
         var pe = periodError();
@@ -161,7 +144,6 @@
         btnDownload.classList.remove("d-none");
     }
 
-    /* ─── ringkasan & peringatan ─── */
     function renderNotes(a) {
         var h = '<div class="wd-summary"><strong>Periode:</strong> ' + esc(a.periode) + '<br><strong>Data terbaca:</strong> Tangkar ' + a.meta.rowsTangkar.toLocaleString("id-ID") +
             " baris (" + a.meta.instansiTangkar + " instansi) · LAPOR! " + a.meta.rowsLapor.toLocaleString("id-ID") +
@@ -174,7 +156,6 @@
         box.classList.remove("d-none");
     }
 
-    /* ─── pemetaan nama instansi LAPOR! → Tangkar ─── */
     function renderMapping() {
         var box = $("mappingPanel");
         if (!state.unmatched.length) { box.classList.add("d-none"); box.innerHTML = ""; return; }
@@ -210,7 +191,6 @@
         });
     }
 
-    /* ─── render pratinjau ─── */
     function table(head, rows, cls) {
         return '<table class="wd-tbl ' + (cls || "") + '"><thead><tr>' + head.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") +
             "</tr></thead><tbody>" + rows.map(function (r) {
@@ -261,7 +241,6 @@
         $("wordPreviewPages").innerHTML = h;
     }
 
-    /* ─── 2) unduh .docx ─── */
     btnDownload.addEventListener("click", async function () {
         showError("");
         if (!state.token) return showError("Lakukan analisis & pratinjau terlebih dahulu.");

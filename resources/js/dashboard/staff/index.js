@@ -134,8 +134,8 @@
                 el.classList.remove("is-invalid", "is-valid");
             });
         document.querySelectorAll(`#${formId} .invalid-feedback`).forEach((el) => {
-                el.textContent = "";
-            });
+            el.textContent = "";
+        });
     }
 
     function setErrors(errors, prefix) {
@@ -144,10 +144,10 @@
             const input = document.getElementById(key);
             const errEl = document.getElementById(
                 "err" +
-                    prefix.charAt(0).toUpperCase() +
-                    prefix.slice(1) +
-                    field.charAt(0).toUpperCase() +
-                    field.slice(1),
+                prefix.charAt(0).toUpperCase() +
+                prefix.slice(1) +
+                field.charAt(0).toUpperCase() +
+                field.slice(1),
             );
             if (input) input.classList.add("is-invalid");
             if (errEl) errEl.textContent = messages[0];
@@ -197,84 +197,84 @@
     });
 
     document.getElementById("inputSearch").addEventListener("input", function () {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(muatTabel, 350);
-        });
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(muatTabel, 350);
+    });
 
     document.getElementById("btnTambahAkun").addEventListener("click", function () {
-            clearErrors("formTambah");
+        clearErrors("formTambah");
+        clearFieldFeedback(
+            "tambahUsername",
+            "ikonTambahUsername",
+            "feedbackTambahUsername",
+        );
+        clearFieldFeedback(
+            "tambahEmail",
+            "ikonTambahEmail",
+            "feedbackTambahEmail",
+        );
+        clearFieldFeedback(
+            "tambahPasswordConfirm",
+            null,
+            "feedbackTambahPasswordConfirm",
+        );
+        statusTambahUsername = null;
+        statusTambahEmail = null;
+        document.getElementById("formTambah").reset();
+        new bootstrap.Modal(document.getElementById("modalTambah")).show();
+    });
+
+    document.getElementById("tambahUsername").addEventListener("input", function () {
+        clearTimeout(timerTambahUsername);
+        const val = this.value.trim();
+        if (val === "") {
             clearFieldFeedback(
                 "tambahUsername",
                 "ikonTambahUsername",
                 "feedbackTambahUsername",
             );
+            statusTambahUsername = null;
+            return;
+        }
+        timerTambahUsername = setTimeout(() => {
+            pollingCheck(
+                urlCheckUsername,
+                { username: val },
+                "tambahUsername",
+                "ikonTambahUsername",
+                "feedbackTambahUsername",
+                (available) => {
+                    statusTambahUsername = available;
+                },
+            );
+        }, 500);
+    });
+
+    document.getElementById("tambahEmail").addEventListener("input", function () {
+        clearTimeout(timerTambahEmail);
+        const val = this.value.trim();
+        if (val === "") {
             clearFieldFeedback(
                 "tambahEmail",
                 "ikonTambahEmail",
                 "feedbackTambahEmail",
             );
-            clearFieldFeedback(
-                "tambahPasswordConfirm",
-                null,
-                "feedbackTambahPasswordConfirm",
-            );
-            statusTambahUsername = null;
             statusTambahEmail = null;
-            document.getElementById("formTambah").reset();
-            new bootstrap.Modal(document.getElementById("modalTambah")).show();
-        });
-
-    document.getElementById("tambahUsername").addEventListener("input", function () {
-            clearTimeout(timerTambahUsername);
-            const val = this.value.trim();
-            if (val === "") {
-                clearFieldFeedback(
-                    "tambahUsername",
-                    "ikonTambahUsername",
-                    "feedbackTambahUsername",
-                );
-                statusTambahUsername = null;
-                return;
-            }
-            timerTambahUsername = setTimeout(() => {
-                pollingCheck(
-                    urlCheckUsername,
-                    { username: val },
-                    "tambahUsername",
-                    "ikonTambahUsername",
-                    "feedbackTambahUsername",
-                    (available) => {
-                        statusTambahUsername = available;
-                    },
-                );
-            }, 500);
-        });
-
-    document.getElementById("tambahEmail").addEventListener("input", function () {
-            clearTimeout(timerTambahEmail);
-            const val = this.value.trim();
-            if (val === "") {
-                clearFieldFeedback(
-                    "tambahEmail",
-                    "ikonTambahEmail",
-                    "feedbackTambahEmail",
-                );
-                statusTambahEmail = null;
-                return;
-            }
-            timerTambahEmail = setTimeout(() => {
-                pollingCheck(
-                    urlCheckEmail,
-                    { email: val },
-                    "tambahEmail",
-                    "ikonTambahEmail",
-                    "feedbackTambahEmail",
-                    (available) => {
-                        statusTambahEmail = available;
-                    },
-                );
-            }, 500);
-        });
+            return;
+        }
+        timerTambahEmail = setTimeout(() => {
+            pollingCheck(
+                urlCheckEmail,
+                { email: val },
+                "tambahEmail",
+                "ikonTambahEmail",
+                "feedbackTambahEmail",
+                (available) => {
+                    statusTambahEmail = available;
+                },
+            );
+        }, 500);
+    });
     ["tambahPassword", "tambahPasswordConfirm"].forEach((id) => {
         document.getElementById(id)?.addEventListener("input", function () {
             cekKonfirmasiPassword(
@@ -286,68 +286,68 @@
     });
 
     document.getElementById("formTambah").addEventListener("submit", function (e) {
-            e.preventDefault();
-            clearErrors("formTambah");
-            if (statusTambahUsername === false) {
-                document
-                    .getElementById("tambahUsername")
-                    .classList.add("is-invalid");
-                document.getElementById("errTambahUsername").textContent =
-                    "Username sudah digunakan.";
-                return;
-            }
-            if (statusTambahEmail === false) {
-                document
-                    .getElementById("tambahEmail")
-                    .classList.add("is-invalid");
-                document.getElementById("errTambahEmail").textContent =
-                    "Email sudah digunakan.";
-                return;
-            }
-            const spinner = document.getElementById("spinnerTambah");
-            const btnSimpan = document.getElementById("btnSimpanTambah");
-            spinner.classList.remove("d-none");
-            btnSimpan.disabled = true;
-            const formData = new FormData(this);
-            fetch(urlStore, {
-                method: "POST",
-                headers: {
-                    "X-CSRF-TOKEN": csrfToken,
-                    "X-Requested-With": "XMLHttpRequest",
-                    Accept: "application/json",
-                },
-                body: formData,
-            })
-                .then((res) => res.json())
-                .then((data) => {
-                    spinner.classList.add("d-none");
-                    btnSimpan.disabled = false;
+        e.preventDefault();
+        clearErrors("formTambah");
+        if (statusTambahUsername === false) {
+            document
+                .getElementById("tambahUsername")
+                .classList.add("is-invalid");
+            document.getElementById("errTambahUsername").textContent =
+                "Username sudah digunakan.";
+            return;
+        }
+        if (statusTambahEmail === false) {
+            document
+                .getElementById("tambahEmail")
+                .classList.add("is-invalid");
+            document.getElementById("errTambahEmail").textContent =
+                "Email sudah digunakan.";
+            return;
+        }
+        const spinner = document.getElementById("spinnerTambah");
+        const btnSimpan = document.getElementById("btnSimpanTambah");
+        spinner.classList.remove("d-none");
+        btnSimpan.disabled = true;
+        const formData = new FormData(this);
+        fetch(urlStore, {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": csrfToken,
+                "X-Requested-With": "XMLHttpRequest",
+                Accept: "application/json",
+            },
+            body: formData,
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                spinner.classList.add("d-none");
+                btnSimpan.disabled = false;
 
-                    if (data.success) {
-                        bootstrap.Modal.getInstance(
-                            document.getElementById("modalTambah"),
-                        ).hide();
-                        Swal.fire({
-                            icon: "success",
-                            title: "Berhasil",
-                            text: data.message,
-                            confirmButtonColor: "#0d6efd",
-                        });
-                        muatTabel();
-                    } else if (data.errors) {
-                        setErrors(data.errors, "tambah");
-                    }
-                })
-                .catch(() => {
-                    spinner.classList.add("d-none");
-                    btnSimpan.disabled = false;
+                if (data.success) {
+                    bootstrap.Modal.getInstance(
+                        document.getElementById("modalTambah"),
+                    ).hide();
                     Swal.fire({
-                        icon: "error",
-                        title: "Kesalahan",
-                        text: "Terjadi kesalahan. Coba lagi.",
+                        icon: "success",
+                        title: "Berhasil",
+                        text: data.message,
+                        confirmButtonColor: "#0d6efd",
                     });
+                    muatTabel();
+                } else if (data.errors) {
+                    setErrors(data.errors, "tambah");
+                }
+            })
+            .catch(() => {
+                spinner.classList.add("d-none");
+                btnSimpan.disabled = false;
+                Swal.fire({
+                    icon: "error",
+                    title: "Kesalahan",
+                    text: "Terjadi kesalahan. Coba lagi.",
                 });
-        });
+            });
+    });
 
     function bukaModalEdit(userId) {
         clearErrors("formEdit");
@@ -404,31 +404,31 @@
     }
 
     document.getElementById("editUsername").addEventListener("input", function () {
-            clearTimeout(timerEditUsername);
-            const val = this.value.trim();
-            const excludeId = document.getElementById("editUserId").value;
-            if (val === "") {
-                clearFieldFeedback(
-                    "editUsername",
-                    "ikonEditUsername",
-                    "feedbackEditUsername",
-                );
-                statusEditUsername = null;
-                return;
-            }
-            timerEditUsername = setTimeout(() => {
-                pollingCheck(
-                    urlCheckUsername,
-                    { username: val, exclude_id: excludeId },
-                    "editUsername",
-                    "ikonEditUsername",
-                    "feedbackEditUsername",
-                    (available) => {
-                        statusEditUsername = available;
-                    },
-                );
-            }, 500);
-        });
+        clearTimeout(timerEditUsername);
+        const val = this.value.trim();
+        const excludeId = document.getElementById("editUserId").value;
+        if (val === "") {
+            clearFieldFeedback(
+                "editUsername",
+                "ikonEditUsername",
+                "feedbackEditUsername",
+            );
+            statusEditUsername = null;
+            return;
+        }
+        timerEditUsername = setTimeout(() => {
+            pollingCheck(
+                urlCheckUsername,
+                { username: val, exclude_id: excludeId },
+                "editUsername",
+                "ikonEditUsername",
+                "feedbackEditUsername",
+                (available) => {
+                    statusEditUsername = available;
+                },
+            );
+        }, 500);
+    });
 
     document.getElementById("editEmail").addEventListener("input", function () {
         clearTimeout(timerEditEmail);
@@ -476,70 +476,70 @@
     });
 
     document.getElementById("formEdit").addEventListener("submit", function (e) {
-            e.preventDefault();
-            clearErrors("formEdit");
-            if (statusEditUsername === false) {
-                document
-                    .getElementById("editUsername")
-                    .classList.add("is-invalid");
-                document.getElementById("errEditUsername").textContent =
-                    "Username sudah digunakan.";
-                return;
-            }
-            if (statusEditEmail === false) {
-                document
-                    .getElementById("editEmail")
-                    .classList.add("is-invalid");
-                document.getElementById("errEditEmail").textContent =
-                    "Email sudah digunakan.";
-                return;
-            }
-            const userId = document.getElementById("editUserId").value;
-            const spinner = document.getElementById("spinnerEdit");
-            const btnSimpan = document.getElementById("btnSimpanEdit");
-            spinner.classList.remove("d-none");
-            btnSimpan.disabled = true;
-            const formData = new FormData(this);
-            formData.append("_method", "PUT");
-            fetch(urlUpdate(userId), {
-                method: "POST",
-                headers: {
-                    "X-CSRF-TOKEN": csrfToken,
-                    "X-Requested-With": "XMLHttpRequest",
-                    Accept: "application/json",
-                },
-                body: formData,
-            })
-                .then((res) => res.json())
-                .then((data) => {
-                    spinner.classList.add("d-none");
-                    btnSimpan.disabled = false;
+        e.preventDefault();
+        clearErrors("formEdit");
+        if (statusEditUsername === false) {
+            document
+                .getElementById("editUsername")
+                .classList.add("is-invalid");
+            document.getElementById("errEditUsername").textContent =
+                "Username sudah digunakan.";
+            return;
+        }
+        if (statusEditEmail === false) {
+            document
+                .getElementById("editEmail")
+                .classList.add("is-invalid");
+            document.getElementById("errEditEmail").textContent =
+                "Email sudah digunakan.";
+            return;
+        }
+        const userId = document.getElementById("editUserId").value;
+        const spinner = document.getElementById("spinnerEdit");
+        const btnSimpan = document.getElementById("btnSimpanEdit");
+        spinner.classList.remove("d-none");
+        btnSimpan.disabled = true;
+        const formData = new FormData(this);
+        formData.append("_method", "PUT");
+        fetch(urlUpdate(userId), {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": csrfToken,
+                "X-Requested-With": "XMLHttpRequest",
+                Accept: "application/json",
+            },
+            body: formData,
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                spinner.classList.add("d-none");
+                btnSimpan.disabled = false;
 
-                    if (data.success) {
-                        bootstrap.Modal.getInstance(
-                            document.getElementById("modalEdit"),
-                        ).hide();
-                        Swal.fire({
-                            icon: "success",
-                            title: "Berhasil",
-                            text: data.message,
-                            confirmButtonColor: "#0d6efd",
-                        });
-                        muatTabel();
-                    } else if (data.errors) {
-                        setErrors(data.errors, "edit");
-                    }
-                })
-                .catch(() => {
-                    spinner.classList.add("d-none");
-                    btnSimpan.disabled = false;
+                if (data.success) {
+                    bootstrap.Modal.getInstance(
+                        document.getElementById("modalEdit"),
+                    ).hide();
                     Swal.fire({
-                        icon: "error",
-                        title: "Kesalahan",
-                        text: "Terjadi kesalahan. Coba lagi.",
+                        icon: "success",
+                        title: "Berhasil",
+                        text: data.message,
+                        confirmButtonColor: "#0d6efd",
                     });
+                    muatTabel();
+                } else if (data.errors) {
+                    setErrors(data.errors, "edit");
+                }
+            })
+            .catch(() => {
+                spinner.classList.add("d-none");
+                btnSimpan.disabled = false;
+                Swal.fire({
+                    icon: "error",
+                    title: "Kesalahan",
+                    text: "Terjadi kesalahan. Coba lagi.",
                 });
-        });
+            });
+    });
 
     function konfirmasiHapus(userId, namaSta) {
         Swal.fire({
