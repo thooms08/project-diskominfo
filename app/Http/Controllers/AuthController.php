@@ -32,8 +32,8 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $request->login)
-                    ->orWhere('username', $request->login)
-                    ->first();
+            ->orWhere('username', $request->login)
+            ->first();
 
         if (!$user) {
             return back()->withInput()->with('error', 'Username / Email tidak ditemukan!');
