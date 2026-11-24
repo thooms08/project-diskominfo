@@ -68,7 +68,7 @@
         <input type="hidden" name="bundle_uuid" value="{{ $bundleUuid ?? '' }}">
 
         <div class="split-wrapper">
-
+            <!-- FORM INPUT -->
             <div class="split-form">
                 <div class="form-section-card">
                     <div class="form-section-header">
@@ -175,4 +175,53 @@
                     </div>
                 </div>
             </div>
+            <!-- PRATINJAU -->
             @include('dashboard.document.action.preview.p-koran')
+
+        </div>{{-- /split-wrapper --}}
+        <div class="action-bar-container">
+            <button type="button" id="btnOpenModal" class="btn-save">
+                <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Lampiran
+            </button>
+        </div>
+    </form>
+
+    <!-- MODAL SIMPAN / DOWNLOAD -->
+    <div class="modal fade" id="modalSimpan" tabindex="-1" aria-labelledby="modalSimpanLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow" style="border-radius:20px;overflow:hidden;">
+                <div class="modal-header bg-light border-bottom-0 px-4 pt-4 pb-2">
+                    <h5 class="modal-title fw-bold text-dark" id="modalSimpanLabel">
+                        <i class="fa-solid fa-newspaper text-warning me-2"></i>Pilih Aksi
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body px-4 py-4 text-center">
+                    <div class="mb-3">
+                        <i class="fa-regular fa-circle-question text-primary opacity-75" style="font-size:4rem;"></i>
+                    </div>
+                    <p class="text-secondary mb-0" style="font-size:1.05rem;">
+                        Pilih apakah lampiran akan <strong>disimpan</strong> ke daftar dokumen, atau langsung
+                        <strong>Download PDF</strong>.
+                    </p>
+                </div>
+                <div class="modal-footer border-top-0 d-flex justify-content-center gap-3 px-4 pb-4">
+                    <button type="button" id="btnSimpanSaja" class="btn px-4 py-2 fw-bold"
+                        style="border-radius:9999px;background-color:#D8E6FF;color:#001946;border:1px solid #A8C4F4;">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Saja
+                    </button>
+                    <button type="button" id="btnCetakSurat" class="btn btn-primary px-4 py-2 fw-bold"
+                        style="border-radius:9999px;background-color:#1A6EE8;border:none;">
+                        <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+@push('scripts')
+    <script>
+        window.__KOBIK_INDEX_URL__ = "{{ route('documents.index') }}";
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@endpush

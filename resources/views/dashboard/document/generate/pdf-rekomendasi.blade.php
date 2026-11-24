@@ -258,14 +258,16 @@
 
         <!-- TTE -->
         <div class="ttd-wrap">
-            <table class="ttd-inner">
+            <table class="ttd-outer">
                 <tr>
+                    <td class="ttd-spacer-cell"></td>
                     <td class="ttd-label-cell">
                         KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
                     </td>
                 </tr>
                 <tr>
-                    <td>
+                    <td class="ttd-spacer-cell"></td>
+                    <td class="ttd-box-cell">
                         <table class="tte-box-table">
                             <tr>
                                 <td class="tte-logo-cell">

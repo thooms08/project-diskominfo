@@ -242,6 +242,36 @@
                                         </div>
                                     </div>
 
+                                    {{-- Sub-section: Instansi Terkait --}}
+                                    <div class="mt-2 p-3 bg-white rounded-3 border mb-3">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <label class="form-label fw-semibold text-dark mb-0"
+                                                style="font-size:.85rem;">
+                                                Instansi Terkait <span class="text-danger">*</span>
+                                            </label>
+                                            <button type="button"
+                                                class="btn btn-outline-secondary btn-sm btn-tambah-instansi">
+                                                <i class="fa-solid fa-plus"></i> Instansi
+                                            </button>
+                                        </div>
+                                        <div class="instansi-container">
+                                            @php $agencyList = $isu['r_instations'] ?? ['']; @endphp
+                                            @foreach ($agencyList as $ai => $agencyName)
+                                                <div class="d-flex gap-2 mb-2 instansi-item">
+                                                    <input type="text" class="form-control instansi-input"
+                                                        name="issues[{{ $ii }}][r_instations][]"
+                                                        value="{{ $agencyName }}" placeholder="Nama instansi terkait">
+                                                    <button type="button"
+                                                        class="btn btn-outline-danger btn-remove-instansi {{ count($agencyList) <= 1 ? 'd-none' : '' }}"
+                                                        style="flex-shrink:0;">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </button>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
+                                    {{-- Sub-section: Berita Terkait (r_tittles) --}}
                                     <div class="mt-2 p-3 bg-white rounded-3 border mb-3">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
                                             <label class="form-label fw-semibold text-dark mb-0"
@@ -324,11 +354,63 @@
                                         </div>
                                     </div>
 
-                                    <div class="action-bar-container">
-                                        <button type="button" id="btnOpenModal" class="btn-save">
-                                            <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Surat
-                                        </button>
+                                    {{-- Sub-section: Rekomendasi Komunikasi --}}
+                                    <div class="mt-2 p-3 bg-white rounded-3 border">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <label class="form-label fw-semibold text-dark mb-0"
+                                                style="font-size:.85rem;">
+                                                Rekomendasi Komunikasi <span class="text-danger">*</span>
+                                            </label>
+                                            <button type="button"
+                                                class="btn btn-outline-secondary btn-sm btn-tambah-rekkom">
+                                                <i class="fa-solid fa-plus"></i> Rekkom
+                                            </button>
+                                        </div>
+                                        <div class="rekkom-container">
+                                            @php $rekkomList = $isu['comunications'] ?? ['']; @endphp
+                                            @foreach ($rekkomList as $ri => $rekkomContent)
+                                                <div class="d-flex gap-2 mb-2 rekkom-item">
+                                                    <textarea class="form-control form-control-sm rekkom-input" name="issues[{{ $ii }}][comunications][]"
+                                                        rows="3" placeholder="Isi rekomendasi komunikasi...">{{ $rekkomContent }}</textarea>
+                                                    <button type="button"
+                                                        class="btn btn-outline-danger btn-remove-rekkom {{ count($rekkomList) <= 1 ? 'd-none' : '' }}"
+                                                        style="flex-shrink:0; align-self:flex-start;">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </button>
+                                                </div>
+                                            @endforeach
+                                        </div>
                                     </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section-card">
+                    <div class="form-section-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="step-badge">3</span>
+                            <span class="fw-semibold text-dark">Kesimpulan dan Penutup</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <textarea class="form-control @error('conclusion') is-invalid @enderror" id="conclusion" name="conclusion"
+                            rows="6" placeholder="Masukkan kesimpulan dan penutup surat...">{{ old('conclusion', $isEdit ? $recomendation->conclusion : '') }}</textarea>
+                        @error('conclusion')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            <!-- KANAN: PRATINJAU-->
+            @include('dashboard.document.action.preview.p-rekomendasi')
+        </div>{{-- /split-wrapper --}}
+        <div class="action-bar-container">
+            <button type="button" id="btnOpenModal" class="btn-save">
+                <i class="fa-solid fa-floppy-disk me-2"></i> Simpan Surat
+            </button>
+        </div>
     </form>
 
     <!-- MODAL SIMPAN/DOWNLOAD -->

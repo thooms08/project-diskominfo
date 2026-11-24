@@ -15,6 +15,50 @@
         </a>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-4">
+            <div class="stat-card h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div
+                        class="icon-box icon-box-primary d-flex align-items-center justify-content-center flex-shrink-0 ms-1">
+                        <i class="fa-solid fa-file-circle-check fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold text-dark">{{ $totalReports }}</div>
+                        <div class="text-secondary fw-medium" style="font-size: 0.85rem;">Total Laporan Dibuat</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="stat-card h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div
+                        class="icon-box icon-box-success d-flex align-items-center justify-content-center flex-shrink-0 ms-1">
+                        <i class="fa-solid fa-calendar-check fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold text-dark">{{ $reportsThisMonth }}</div>
+                        <div class="text-secondary fw-medium" style="font-size: 0.85rem;">Laporan Bulan Ini</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="stat-card h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="icon-box icon-box-info d-flex align-items-center justify-content-center flex-shrink-0 ms-1">
+                        <i class="fa-solid fa-calendar-days fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold text-dark">{{ $reportsThisYear }}</div>
+                        <div class="text-secondary fw-medium" style="font-size: 0.85rem;">Laporan Tahun Ini</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="table-container shadow-sm mb-5">
         <div class="border-bottom d-flex align-items-center justify-content-between px-4 py-3 bg-white">
             <span class="fw-semibold text-dark">Riwayat Laporan</span>

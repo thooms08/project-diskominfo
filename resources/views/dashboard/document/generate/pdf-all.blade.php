@@ -261,14 +261,16 @@
 
             <!-- TTE -->
             <div class="ttd-wrap">
-                <table class="ttd-inner">
+                <table class="ttd-outer">
                     <tr>
+                        <td class="ttd-spacer-cell"></td>
                         <td class="ttd-label-cell">
                             KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
                         </td>
                     </tr>
                     <tr>
-                        <td>
+                        <td class="ttd-spacer-cell"></td>
+                        <td class="ttd-box-cell">
                             <table class="tte-box-table">
                                 <tr>
                                     <td class="tte-logo-cell">
@@ -306,7 +308,8 @@
     @if ($bundle->socmed && !empty($medsosRows))
         <!-- LAMPIRAN SOSMED -->
         <div class="{{ $bundle->recomendation ? 'page-break' : '' }}">
-            <div class="lamp-title">TABEL ASPIRASI MASYARAKAT DAN TRENDING TOPIK PADA MEDIA SOSIAL</div>
+            <div class="lamp-title">TABEL ASPIRASI MASYARAKAT DAN TRENDING TOPIK</div>
+            <div class="lamp-title">PADA MEDIA SOSIAL</div>
             <div class="lamp-subtitle">{{ mb_strtoupper($bundle->socmed->created_at->translatedFormat('l, d F Y')) }}
             </div>
             <table class="tbl-medsos">

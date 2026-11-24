@@ -7,6 +7,199 @@ body {
     padding: 0;
 }
 
+/* ── KOP SURAT ── */
+.kop-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 2pt;
+}
+
+.kop-table td {
+    padding: 0;
+    vertical-align: middle;
+}
+
+.kop-logo-cell {
+    width: 68pt;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.kop-logo {
+    width: 60pt;
+    height: auto;
+}
+
+.kop-text-cell {
+    text-align: center;
+    vertical-align: bottom;
+    padding: 0 6pt;
+    padding-bottom: 2pt;
+}
+
+.kop-spacer-cell {
+    width: 68pt;
+    vertical-align: bottom;
+}
+
+.k-pemerintah {
+    font-size: 15px;
+    font-weight: normal;
+    color: #000;
+    line-height: 1.3;
+}
+
+.k-dinas {
+    font-size: 24px;
+    font-weight: bold;
+    color: #000;
+    line-height: 1.2;
+    margin-top: 1pt;
+}
+
+.k-alamat1,
+.k-alamat2 {
+    font-size: 11.5px;
+    color: #000;
+    line-height: 1.4;
+}
+
+.line-thick {
+    border-top: 3pt solid #000;
+    margin: 3pt 0 1pt;
+}
+
+.line-thin {
+    border-top: 1pt solid #000;
+    margin-bottom: 4pt;
+}
+
+/* ── BODY SURAT ── */
+.surat-body {
+    font-size: 15px;
+    text-align: justify;
+}
+
+.surat-body p {
+    margin: 4pt 0;
+    text-align: justify;
+}
+
+.surat-list {
+    margin: 2pt 0 4pt 20pt;
+    padding: 0;
+}
+
+.surat-list li {
+    margin-bottom: 2pt;
+}
+
+.section-title {
+    margin: 8pt 0 2pt;
+}
+
+.section-title-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.section-title-table td {
+    padding: 0;
+    vertical-align: top;
+    font-weight: bold;
+}
+
+.st-point {
+    width: 24pt;
+    white-space: nowrap;
+}
+
+.section-body {
+    margin-left: 0;
+}
+
+/* ── TTD ── */
+.ttd-wrap {
+    margin-top: 16pt;
+    width: 100%;
+}
+
+/* Tabel 2-kolom: kiri kosong (spacer), kanan isi TTE */
+.ttd-outer {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ttd-spacer-cell {
+    width: 55%;
+}
+
+/* Kolom kanan: label judul di atas, rata kiri */
+.ttd-label-cell {
+    text-align: left;
+    font-weight: bold;
+    font-size: 13px;
+    padding-bottom: 6pt;
+    white-space: nowrap;
+    width: 45%;
+}
+
+/* Baris 2 kolom kanan: box TTE */
+.ttd-box-cell {
+    text-align: left;
+    vertical-align: top;
+    width: 45%;
+}
+
+.tte-box-table {
+    border: 1pt solid #000;
+    border-collapse: collapse;
+}
+
+.tte-box-table td {
+    padding: 6pt 8pt;
+    vertical-align: middle;
+}
+
+.tte-logo-cell {
+    width: 44pt;
+    text-align: center;
+}
+
+.tte-logo {
+    width: 38pt;
+    height: auto;
+}
+
+.tte-text-cell {
+    font-size: 11px;
+    text-align: left;
+}
+
+/* ── TEMBUSAN ── */
+.tembusan-wrap {
+    margin-top: 10pt;
+    font-size: 13px;
+}
+
+/* ── KOLOM TABEL ISU ── */
+.th-no      { width: 18pt; }
+.th-kategori{ width: 13%; }
+.th-tanggal { width: 48pt; }
+.th-berita  { width: 22%; }
+.th-aduan   { width: 32pt; }
+.th-sumber  { width: 9%; }
+.th-instansi{ width: 16%; }
+.th-rekkom  { width: 23%; }
+
+.col-berita  { word-wrap: break-word; overflow-wrap: break-word; }
+.col-instansi{ word-wrap: break-word; overflow-wrap: break-word; }
+.col-rekkom  { word-wrap: break-word; overflow-wrap: break-word; }
+
+.berita-judul       { font-weight: bold; margin-bottom: 2pt; }
+.berita-sumber-label{ font-size: 11px; color: #444; }
+.berita-source      { font-size: 11px; color: #0000cc; word-break: break-all; }
+
 .meta-table,
 .yth-section,
 .surat-body,
