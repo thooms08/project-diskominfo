@@ -148,3 +148,30 @@ html {
         opacity: 0;
     }
 }
+
+/* Particle positions, sizes and timing are generated in resources/js/auth/login.js */
+
+.panel-left::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(13, 71, 161, 0) 0%,
+        rgba(13, 71, 161, 0.4) 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+.panel-left-content {
+    position: relative;
+    z-index: 2;
+}
+
+.panel-left img {
+    width: 100px;
+    height: 100px;
+    margin-bottom: 1.75rem;
+    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
+}
