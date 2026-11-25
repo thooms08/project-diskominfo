@@ -65,7 +65,7 @@ class DSocmedController extends Controller
             if (!empty($rowData['images'])) {
                 foreach ($rowData['images'] as $imageFile) {
                     if ($imageFile && $imageFile->isValid()) {
-                        $imageName = uniqid('socmed_', true) . '.' . $imageFile->getClientOriginalExtension();
+                        $imageName = bin2hex(random_bytes(16)) . '.' . $imageFile->getClientOriginalExtension();
                         $imageFile->storeAs('assets/socmed-images', $imageName, 'public');
                         Simage::create(['socmed_id' => $socmed->id, 'image' => $imageName]);
                     }
@@ -248,16 +248,23 @@ class DSocmedController extends Controller
             if (!empty($rowData['images'])) {
                 foreach ($rowData['images'] as $imageFile) {
                     if ($imageFile && $imageFile->isValid()) {
-                        $imageName = uniqid('socmed_', true) . '.' . $imageFile->getClientOriginalExtension();
+                        // LOW-04: gunakan random_bytes untuk nama file yang aman
+                        $imageName = bin2hex(random_bytes(16)) . '.' . $imageFile->getClientOriginalExtension();
                         $imageFile->storeAs('assets/socmed-images', $imageName, 'public');
                         Simage::create(['socmed_id' => $newSocmed->id, 'image' => $imageName]);
                     }
                 }
             }
 
+            // HIGH-04: validasi existing_images — basename + verifikasi kepemilikan via group_uuid
             if (!empty($rowData['existing_images'])) {
                 foreach ($rowData['existing_images'] as $existingName) {
-                    if ($existingName) {
+                    $existingName = basename((string) $existingName); // strip path traversal
+                    if (!$existingName) continue;
+                    $owned = Simage::where('image', $existingName)
+                        ->whereHas('socmed', fn($q) => $q->where('group_uuid', $groupUuid))
+                        ->exists();
+                    if ($owned) {
                         Simage::create(['socmed_id' => $newSocmed->id, 'image' => $existingName]);
                     }
                 }

@@ -141,7 +141,7 @@
 
         .m3-divider { height: 1px; background-color: var(--md-outline-variant); margin: 1.25rem 0; }
 
-        /* ── Slide Puzzle Captcha ── */
+        /* ── Math Captcha ── */
         .captcha-label {
             font-size: .875rem;
             font-weight: 500;
@@ -152,100 +152,43 @@
             gap: .5rem;
         }
 
-        .slider-captcha {
+        .captcha-row {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .captcha-chip {
+            padding: .75rem 1.25rem;
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+            border-radius: var(--md-shape-full);
+            font-weight: 600;
+            font-size: 1rem;
+            white-space: nowrap;
+            letter-spacing: .03em;
+            user-select: none;
+        }
+
+        .captcha-row input[type="number"] {
+            flex: 1;
+            padding: .875rem 1rem;
+            font-size: 1rem; font-family: "Roboto", sans-serif;
+            color: var(--md-on-surface);
+            background-color: var(--md-surface-container);
             border: 1px solid var(--md-outline-variant);
             border-radius: var(--md-shape-medium);
-            overflow: hidden;
-            background: var(--md-surface-container);
-            user-select: none;
-            transition: border-color .2s;
-        }
-        .slider-captcha.verified  { border-color: #2e7d32; }
-        .slider-captcha.failed    { border-color: var(--md-error); animation: shake .4s ease; }
-
-        @keyframes shake {
-            0%,100% { transform: translateX(0); }
-            20%     { transform: translateX(-6px); }
-            40%     { transform: translateX(6px); }
-            60%     { transform: translateX(-4px); }
-            80%     { transform: translateX(4px); }
+            outline: none; transition: all .2s ease;
         }
 
-        /* Track bar */
-        .slider-track {
-            position: relative;
-            height: 46px;
-            display: flex;
-            align-items: center;
-            padding: 0 4px;
-            cursor: default;
+        .captcha-row input[type="number"]:focus {
+            border-color: var(--md-primary);
+            background-color: var(--md-surface-tint);
         }
 
-        .slider-fill {
-            position: absolute;
-            left: 4px;
-            top: 4px;
-            bottom: 4px;
-            border-radius: 6px;
-            background: linear-gradient(90deg, #bbdefb, #90caf9);
-            transition: width .05s linear;
-            pointer-events: none;
+        .captcha-row input[type="number"]::placeholder {
+            color: var(--md-on-surface-variant); opacity: .6;
         }
-        .slider-captcha.verified .slider-fill {
-            background: linear-gradient(90deg, #c8e6c9, #81c784);
-        }
-        .slider-captcha.failed .slider-fill {
-            background: linear-gradient(90deg, #ffcdd2, #ef9a9a);
-        }
-
-        .slider-hint {
-            position: absolute;
-            left: 0; right: 0;
-            text-align: center;
-            font-size: .8125rem;
-            color: var(--md-on-surface-variant);
-            pointer-events: none;
-            transition: opacity .2s;
-            letter-spacing: .02em;
-        }
-        .slider-captcha.verified .slider-hint,
-        .slider-captcha.failed .slider-hint { opacity: 0; }
-
-        .slider-status {
-            position: absolute;
-            left: 0; right: 0;
-            text-align: center;
-            font-size: .8125rem;
-            font-weight: 500;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity .2s;
-        }
-        .slider-captcha.verified .slider-status { opacity: 1; color: #2e7d32; }
-        .slider-captcha.failed   .slider-status { opacity: 1; color: var(--md-error); }
-
-        /* Handle */
-        .slider-handle {
-            position: absolute;
-            left: 4px;
-            width: 38px;
-            height: 38px;
-            border-radius: 8px;
-            background: #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,.18);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: grab;
-            transition: box-shadow .15s, left 0s;
-            z-index: 2;
-            touch-action: none;
-        }
-        .slider-handle:active { cursor: grabbing; box-shadow: 0 4px 14px rgba(0,0,0,.26); }
-        .slider-handle i { font-size: .95rem; color: var(--md-primary); pointer-events: none; }
-        .slider-captcha.verified .slider-handle { background: #2e7d32; cursor: default; }
-        .slider-captcha.verified .slider-handle i { color: #fff; }
-        .slider-captcha.failed   .slider-handle { background: var(--md-error-container); }
 
         /* ── Checkbox & Tombol ── */
         .m3-checkbox-row {
@@ -330,23 +273,20 @@
 
                 <div class="m3-divider"></div>
 
-                {{-- Slide Puzzle Captcha --}}
+                {{-- CRIT-01: Math Captcha server-side --}}
                 <div class="m3-field">
                     <div class="captcha-label">
-                        <span>Verifikasi Keamanan</span>
+                        <i class="fa-solid fa-shield-halved" style="color:var(--md-primary);font-size:.85rem;"></i>
+                        Verifikasi Keamanan
                     </div>
-                    <div class="slider-captcha" id="sliderCaptcha">
-                        <div class="slider-track" id="sliderTrack">
-                            <div class="slider-fill"  id="sliderFill"></div>
-                            <span class="slider-hint">Geser ke kanan untuk verifikasi →</span>
-                            <span class="slider-status" id="sliderStatus"></span>
-                            <div class="slider-handle" id="sliderHandle">
-                                <i class="fa-solid fa-angles-right" id="sliderIcon"></i>
-                            </div>
-                        </div>
+                    <div class="captcha-row">
+                        <div class="captcha-chip">{{ $captcha_question }}</div>
+                        <input type="number" id="captcha" name="captcha"
+                               placeholder="Jawaban?"
+                               autocomplete="off"
+                               inputmode="numeric"
+                               required>
                     </div>
-                    {{-- hidden field: dikirim ke server --}}
-                    <input type="hidden" name="captcha_slider" id="captchaSliderValue" value="0">
                 </div>
 
                 <div class="m3-checkbox-row">
@@ -354,153 +294,29 @@
                     <label for="remember">Ingat Saya</label>
                 </div>
 
-                <button type="submit" class="m3-btn-filled" id="submitBtn" disabled>Masuk</button>
+                <button type="submit" class="m3-btn-filled" id="submitBtn">Masuk</button>
             </form>
+
+            <div class="brand-mark">
+                <strong>KOBIK</strong> &mdash; Sistem Informasi Dokumen Pemerintahan
+            </div>
         </div>
     </div>
 </div>
 
 <script>
 (function () {
-    // ── Toggle Password ──────────────────────────────────────────────────────
+    // Toggle Password
     const toggleBtn = document.getElementById('togglePassword');
     const pwdInput  = document.getElementById('password');
     const eyeIcon   = document.getElementById('eyeIcon');
     if (toggleBtn) {
         toggleBtn.addEventListener('click', function () {
             const isHidden = pwdInput.type === 'password';
-            pwdInput.type = isHidden ? 'text' : 'password';
+            pwdInput.type  = isHidden ? 'text' : 'password';
             eyeIcon.className = isHidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
         });
     }
-
-    // ── Slide Puzzle Captcha ─────────────────────────────────────────────────
-    const track       = document.getElementById('sliderTrack');
-    const handle      = document.getElementById('sliderHandle');
-    const fill        = document.getElementById('sliderFill');
-    const captcha     = document.getElementById('sliderCaptcha');
-    const statusEl    = document.getElementById('sliderStatus');
-    const sliderIcon  = document.getElementById('sliderIcon');
-    const hiddenInput = document.getElementById('captchaSliderValue');
-    const submitBtn   = document.getElementById('submitBtn');
-
-    // Toleransi: handle harus mencapai 85% lebar track
-    const THRESHOLD = 0.85;
-    let isDragging  = false;
-    let startX      = 0;
-    let currentX    = 0;
-    let verified    = false;
-
-    function getTrackWidth() {
-        return track.clientWidth - handle.offsetWidth - 8; // 8 = padding kiri+kanan
-    }
-
-    function setHandlePos(px) {
-        const max = getTrackWidth();
-        px = Math.max(0, Math.min(px, max));
-        handle.style.left        = (px + 4) + 'px';
-        fill.style.width         = (px + handle.offsetWidth) + 'px';
-        return px;
-    }
-
-    function onVerified() {
-        verified = true;
-        setHandlePos(getTrackWidth()); // snap ke ujung
-        captcha.classList.add('verified');
-        statusEl.textContent = '✓ Verifikasi berhasil';
-        sliderIcon.className = 'fa-solid fa-check';
-        hiddenInput.value    = '1';
-        submitBtn.disabled   = false;
-        handle.style.transition = 'left .25s ease';
-    }
-
-    function onFailed() {
-        captcha.classList.add('failed');
-        statusEl.textContent = '✗ Belum sampai, coba lagi';
-        hiddenInput.value    = '0';
-        setTimeout(resetSlider, 900);
-    }
-
-    function resetSlider() {
-        verified = false;
-        captcha.classList.remove('verified', 'failed');
-        handle.style.transition = 'left .3s ease';
-        setHandlePos(0);
-        setTimeout(() => { handle.style.transition = ''; }, 300);
-        statusEl.textContent = '';
-        hiddenInput.value    = '0';
-        submitBtn.disabled   = true;
-    }
-
-    // Mouse
-    handle.addEventListener('mousedown', function (e) {
-        if (verified) return;
-        isDragging = true;
-        startX     = e.clientX - currentX;
-        handle.style.transition = '';
-        e.preventDefault();
-    });
-
-    document.addEventListener('mousemove', function (e) {
-        if (!isDragging) return;
-        const delta = e.clientX - startX;
-        currentX    = setHandlePos(delta);
-    });
-
-    document.addEventListener('mouseup', function () {
-        if (!isDragging) return;
-        isDragging = false;
-        if (!verified) {
-            const ratio = currentX / getTrackWidth();
-            if (ratio >= THRESHOLD) {
-                onVerified();
-            } else {
-                onFailed();
-                currentX = 0;
-            }
-        }
-    });
-
-    // Touch
-    handle.addEventListener('touchstart', function (e) {
-        if (verified) return;
-        isDragging = true;
-        startX     = e.touches[0].clientX - currentX;
-        handle.style.transition = '';
-        e.preventDefault();
-    }, { passive: false });
-
-    document.addEventListener('touchmove', function (e) {
-        if (!isDragging) return;
-        const delta = e.touches[0].clientX - startX;
-        currentX    = setHandlePos(delta);
-    }, { passive: true });
-
-    document.addEventListener('touchend', function () {
-        if (!isDragging) return;
-        isDragging = false;
-        if (!verified) {
-            const ratio = currentX / getTrackWidth();
-            if (ratio >= THRESHOLD) {
-                onVerified();
-            } else {
-                onFailed();
-                currentX = 0;
-            }
-        }
-    });
-
-    // Guard: jangan submit kalau belum verified
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-        if (!verified) {
-            e.preventDefault();
-            captcha.classList.remove('failed');
-            void captcha.offsetWidth; // reflow untuk trigger ulang animasi shake
-            captcha.classList.add('failed');
-            statusEl.textContent = '✗ Harap selesaikan verifikasi';
-            setTimeout(resetSlider, 1200);
-        }
-    });
 
     // SweetAlert untuk error dari server
     const err = window.__KOBIK_LOGIN_ERROR__;

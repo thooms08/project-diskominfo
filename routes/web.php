@@ -23,7 +23,8 @@ Route::get('/', function () {
 // Guest
 Route::middleware('guest')->group(function () {
     Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    // HIGH-03: rate limiting — maks 5 percobaan per menit per IP
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
 // Auth
@@ -75,8 +76,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/newspaper/{newspaper}',            [DNewspaperController::class, 'destroy'])->name('newspaper.destroy');
     });
 
-    // Manajemen Akun Staff
-    Route::prefix('staff')->name('staff.')->group(function () {
+    // Manajemen Akun Staff — CRIT-02: hanya admin
+    Route::prefix('staff')->name('staff.')->middleware(\App\Http\Middleware\AdminOnly::class)->group(function () {
         Route::get('/',               [StaffAccountController::class, 'index'])->name('index');
         Route::get('/search',         [StaffAccountController::class, 'search'])->name('search');
         Route::get('/check-username', [StaffAccountController::class, 'checkUsername'])->name('checkUsername');

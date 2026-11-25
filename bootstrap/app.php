@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Percayai semua proxy (termasuk ngrok, reverse proxy, load balancer)
         // agar Laravel membaca header X-Forwarded-Proto dan meng-generate URL HTTPS dengan benar.
         $middleware->trustProxies(at: '*');
+
+        // MED-03: Security Headers HTTP — daftarkan sebagai class middleware
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -9,6 +9,7 @@ use App\Services\CompRecap\DocxReportBuilder;
 use App\Services\CompRecap\ReportAssembler;
 use App\Services\CompRecap\TextHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class CompRecapWordController extends Controller
@@ -149,6 +150,9 @@ class CompRecapWordController extends Controller
             'tahun' => $tahun,
             'meta' => ['rowsTangkar' => $t['rows'], 'rowsLapor' => $l['rows'], 'sheetTangkar' => $t['sheet'], 'sheetLapor' => $l['sheet']],
         ], JSON_UNESCAPED_UNICODE));
+
+        // MED-04: ikat token ke session user agar tidak bisa dipakai lintas user
+        session(['comp_recap_token' => $token, 'comp_recap_user' => Auth::id()]);
 
         return response()->json([
             'token'    => $token,
@@ -317,7 +321,7 @@ class CompRecapWordController extends Controller
 
         Report::create([
             'name'    => $v['namaLaporan'] ?? ('Laporan Pengaduan ' . $d['periode']['narasi']),
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
         ]);
 
         $filename = 'Laporan-Pengaduan-' . preg_replace('/[^a-zA-Z0-9\-]/', '-', $d['periode']['header']) . '.docx';
@@ -352,6 +356,12 @@ class CompRecapWordController extends Controller
         if (!is_file($file)) {
             abort(response()->json(['message' => 'Sesi data kedaluwarsa. Unggah ulang file Excel.'], 410));
         }
+
+        // MED-04: validasi bahwa token milik user yang sedang request
+        if (session('comp_recap_token') !== $v['token'] || session('comp_recap_user') !== Auth::id()) {
+            abort(response()->json(['message' => 'Token tidak valid atau bukan milik Anda.'], 403));
+        }
+
         $stored = json_decode(file_get_contents($file), true);
 
         $alias = InstansiAlias::query()->pluck('tangkar_key', 'lapor_key')->all();

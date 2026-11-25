@@ -165,10 +165,10 @@
                                     ->values();
                                 $rowCount = $tittles->count() ?: 1;
                                 $instansiHtml = $issue->r_instations
-                                    ->map(fn($ins, $idx) => $idx + 1 . '. ' . $ins->name)
+                                    ->map(fn($ins, $idx) => $idx + 1 . '. ' . e($ins->name))
                                     ->implode('<br>');
                                 $rekkomHtml = $issue->comunications
-                                    ->map(fn($c, $idx) => $idx + 1 . '. ' . $c->content)
+                                    ->map(fn($c, $idx) => $idx + 1 . '. ' . e($c->content))
                                     ->implode('<br>');
                             @endphp
                             @if ($tittles->count() > 0)

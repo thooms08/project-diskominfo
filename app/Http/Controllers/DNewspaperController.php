@@ -60,7 +60,8 @@ class DNewspaperController extends Controller
             if (!empty($rowData['images'])) {
                 foreach ($rowData['images'] as $imageFile) {
                     if ($imageFile && $imageFile->isValid()) {
-                        $imageName = uniqid('koran_', true) . '.' . $imageFile->getClientOriginalExtension();
+                        // LOW-04: random_bytes untuk nama file yang aman secara kriptografis
+                        $imageName = bin2hex(random_bytes(16)) . '.' . $imageFile->getClientOriginalExtension();
                         $imageFile->storeAs('assets/newspaper-images', $imageName, 'public');
                         Nimage::create(['newspaper_id' => $newspaper->id, 'image' => $imageName]);
                     }
@@ -232,16 +233,23 @@ class DNewspaperController extends Controller
             if (!empty($rowData['images'])) {
                 foreach ($rowData['images'] as $imageFile) {
                     if ($imageFile && $imageFile->isValid()) {
-                        $imageName = uniqid('koran_', true) . '.' . $imageFile->getClientOriginalExtension();
+                        // LOW-04: random_bytes untuk nama file yang aman secara kriptografis
+                        $imageName = bin2hex(random_bytes(16)) . '.' . $imageFile->getClientOriginalExtension();
                         $imageFile->storeAs('assets/newspaper-images', $imageName, 'public');
                         Nimage::create(['newspaper_id' => $newNewspaper->id, 'image' => $imageName]);
                     }
                 }
             }
 
+            // HIGH-04: validasi existing_images — basename + verifikasi kepemilikan via group_uuid
             if (!empty($rowData['existing_images'])) {
                 foreach ($rowData['existing_images'] as $existingName) {
-                    if ($existingName) {
+                    $existingName = basename((string) $existingName); // strip path traversal
+                    if (!$existingName) continue;
+                    $owned = Nimage::where('image', $existingName)
+                        ->whereHas('newspaper', fn($q) => $q->where('group_uuid', $groupUuid))
+                        ->exists();
+                    if ($owned) {
                         Nimage::create(['newspaper_id' => $newNewspaper->id, 'image' => $existingName]);
                     }
                 }
