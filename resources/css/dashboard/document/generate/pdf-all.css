@@ -109,6 +109,17 @@ body {
     font-weight: bold;
 }
 
+.tbl-isu tr {
+    page-break-inside: avoid;
+}
+.tbl-isu thead {
+    display: table-header-group;
+}
+
+.tbl-isu td.c-center {
+    text-align: center;
+    vertical-align: top;
+}
 .st-point {
     width: 24pt;
     white-space: nowrap;
@@ -183,22 +194,57 @@ body {
 }
 
 /* ── KOLOM TABEL ISU ── */
-.th-no      { width: 18pt; }
-.th-kategori{ width: 13%; }
-.th-tanggal { width: 48pt; }
-.th-berita  { width: 22%; }
-.th-aduan   { width: 32pt; }
-.th-sumber  { width: 9%; }
-.th-instansi{ width: 16%; }
-.th-rekkom  { width: 23%; }
+.th-no {
+    width: 18pt;
+}
+.th-kategori {
+    width: 13%;
+}
+.th-tanggal {
+    width: 48pt;
+}
+.th-berita {
+    width: 22%;
+}
+.th-aduan {
+    width: 32pt;
+}
+.th-sumber {
+    width: 9%;
+}
+.th-instansi {
+    width: 16%;
+}
+.th-rekkom {
+    width: 23%;
+}
 
-.col-berita  { word-wrap: break-word; overflow-wrap: break-word; }
-.col-instansi{ word-wrap: break-word; overflow-wrap: break-word; }
-.col-rekkom  { word-wrap: break-word; overflow-wrap: break-word; }
+.col-berita {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+.col-instansi {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+.col-rekkom {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
 
-.berita-judul       { font-weight: bold; margin-bottom: 2pt; }
-.berita-sumber-label{ font-size: 11px; color: #444; }
-.berita-source      { font-size: 11px; color: #0000cc; word-break: break-all; }
+.berita-judul {
+    font-weight: bold;
+    margin-bottom: 2pt;
+}
+.berita-sumber-label {
+    font-size: 11px;
+    color: #444;
+}
+.berita-source {
+    font-size: 11px;
+    color: #0000cc;
+    word-break: break-all;
+}
 
 /* ── LAMPIRAN MEDSOS & KORAN ── */
 .lamp-title {
@@ -250,12 +296,26 @@ body {
     vertical-align: middle;
 }
 
-.col-no      { text-align: center; vertical-align: middle; }
-.col-account { word-wrap: break-word; }
-.col-media   { word-wrap: break-word; }
-.col-img     { text-align: center; vertical-align: middle; }
-.col-news    { word-wrap: break-word; }
-.col-inst    { word-wrap: break-word; }
+.col-no {
+    text-align: center;
+    vertical-align: middle;
+}
+.col-account {
+    word-wrap: break-word;
+}
+.col-media {
+    word-wrap: break-word;
+}
+.col-img {
+    text-align: center;
+    vertical-align: middle;
+}
+.col-news {
+    word-wrap: break-word;
+}
+.col-inst {
+    word-wrap: break-word;
+}
 
 .page-break {
     page-break-before: always;

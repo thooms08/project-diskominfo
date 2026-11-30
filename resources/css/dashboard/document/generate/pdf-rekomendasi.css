@@ -134,6 +134,11 @@ body {
     width: 55%;
 }
 
+.surat-body-c {
+    padding-left: 6mm;
+    padding-right: 6mm;
+}
+
 /* Kolom kanan: label judul di atas, rata kiri */
 .ttd-label-cell {
     text-align: left;

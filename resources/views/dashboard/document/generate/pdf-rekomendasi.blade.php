@@ -7,6 +7,23 @@
     <title>Surat Rekomendasi {{ $recomendation->reference_number }}</title>
     <style>
         {!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-rekomendasi.css')) !!}
+
+        /* CSS khusus untuk bagian C - reset semua margin/padding */
+        @page page-c {
+            margin-left: 15mm;
+            margin-right: 15mm;
+            margin-top: 20mm;
+            margin-bottom: 15mm;
+        }
+
+        .page-c-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .page-c-content * {
+            box-sizing: border-box !important;
+        }
     </style>
 </head>
 
@@ -142,7 +159,6 @@
             </p>
 
             <table class="tbl-isu">
-                <thead>
                     <tr>
                         <th class="th-no">No.</th>
                         <th class="th-kategori">Kategori Isu</th>
@@ -153,14 +169,13 @@
                         <th class="th-instansi">Instansi Terkait</th>
                         <th class="th-rekkom">Rekomendasi Komunikasi</th>
                     </tr>
-                </thead>
                 <tbody>
                     @foreach ($recomendation->issues as $i => $issue)
                         @php
                             $tittles = $issue->r_tittles
                                 ->filter(fn($t) => $t->tanggal || $t->long_tittle || $t->source || $t->r_source)
                                 ->values();
-                            $rowCount = $tittles->count() ?: 1;
+                            $n = $tittles->count();
                             $instansiHtml = $issue->r_instations
                                 ->map(fn($ins, $idx) => $idx + 1 . '. ' . e($ins->name))
                                 ->implode('<br>');
@@ -168,21 +183,19 @@
                                 ->map(fn($c, $idx) => $idx + 1 . '. ' . e($c->content))
                                 ->implode('<br>');
                         @endphp
-                        @if ($tittles->count() > 0)
+
+                        @if ($n > 0)
                             @foreach ($tittles as $tIdx => $tittle)
+                                @php
+                                    $first = $tIdx === 0;
+                                    $mc =
+                                        $n === 1 ? '' : ($first ? 'm-first' : ($tIdx === $n - 1 ? 'm-last' : 'm-mid'));
+                                @endphp
                                 <tr>
-                                    @if ($tIdx === 0)
-                                        <td style="text-align:center; vertical-align:middle;"
-                                            rowspan="{{ $rowCount }}">{{ $i + 1 }}</td>
-                                        <td style="text-align:center; vertical-align:middle;"
-                                            rowspan="{{ $rowCount }}">{{ $issue->category }}</td>
-                                    @endif
-                                    <td style="text-align:center; vertical-align:middle;">
-                                        @if ($tittle->tanggal)
-                                            {{ $tittle->tanggal->format('d/m/Y') }}
-                                        @else
-                                            -
-                                        @endif
+                                    <td class="c-center {{ $mc }}">{!! $first ? $i + 1 : '&nbsp;' !!}</td>
+                                    <td class="c-center {{ $mc }}">{!! $first ? e($issue->category) : '&nbsp;' !!}</td>
+                                    <td class="c-center">
+                                        {{ $tittle->tanggal ? $tittle->tanggal->format('d/m/Y') : '-' }}
                                     </td>
                                     <td class="col-berita">
                                         @if ($tittle->long_tittle)
@@ -200,30 +213,22 @@
                                             -
                                         @endif
                                     </td>
-                                    @if ($tIdx === 0)
-                                        <td style="text-align:center; vertical-align:middle;"
-                                            rowspan="{{ $rowCount }}">
-                                            {{ number_format($issue->number_of_complaints) }}</td>
-                                    @endif
-                                    <td style="text-align:center; vertical-align:middle;">
-                                        {{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}</td>
-                                    @if ($tIdx === 0)
-                                        <td class="col-instansi" rowspan="{{ $rowCount }}">{!! $instansiHtml !!}
-                                        </td>
-                                        <td class="col-rekkom" rowspan="{{ $rowCount }}">{!! $rekkomHtml !!}
-                                        </td>
-                                    @endif
+                                    <td class="c-center {{ $mc }}">{!! $first ? number_format($issue->number_of_complaints) : '&nbsp;' !!}</td>
+                                    <td class="c-center">
+                                        {{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}
+                                    </td>
+                                    <td class="col-instansi {{ $mc }}">{!! $first ? $instansiHtml : '&nbsp;' !!}</td>
+                                    <td class="col-rekkom {{ $mc }}">{!! $first ? $rekkomHtml : '&nbsp;' !!}</td>
                                 </tr>
                             @endforeach
                         @else
                             <tr>
-                                <td style="text-align:center; vertical-align:middle;">{{ $i + 1 }}</td>
-                                <td>{{ $issue->category }}</td>
-                                <td style="text-align:center; vertical-align:middle;">-</td>
+                                <td class="c-center">{{ $i + 1 }}</td>
+                                <td class="c-center">{{ $issue->category }}</td>
+                                <td class="c-center">-</td>
                                 <td class="col-berita">-</td>
-                                <td style="text-align:center; vertical-align:middle;">
-                                    {{ number_format($issue->number_of_complaints) }}</td>
-                                <td style="text-align:center; vertical-align:middle;">-</td>
+                                <td class="c-center">{{ number_format($issue->number_of_complaints) }}</td>
+                                <td class="c-center">-</td>
                                 <td class="col-instansi">{!! $instansiHtml !!}</td>
                                 <td class="col-rekkom">{!! $rekkomHtml !!}</td>
                             </tr>
@@ -235,66 +240,70 @@
         </div>
     </div>
 
-    <pagebreak orientation="portrait" margin-top="20" margin-right="15" margin-bottom="21" margin-left="17.5" />
+    <pagebreak orientation="portrait" resetpagenum="1" sheet-size="210mm 297mm" margin-left="15" margin-right="15"
+        margin-top="20" margin-bottom="15" />
 
-    <div class="surat-body">
-        <div class="section-title">
-            <table class="section-title-table">
-                <tr>
-                    <td class="st-point">C.</td>
-                    <td>KESIMPULAN DAN PENUTUP</td>
-                </tr>
-            </table>
-        </div>
-        <div class="section-body">
-            <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
-            <p style="white-space:pre-line;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                {{ $recomendation->conclusion }}</p>
-            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan aduan
-                masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam penyusunan
-                strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami ucapkan
-                terima kasih.</p>
-        </div>
+    <div class="page-c-content">
+        <div class="surat-body" style="margin:0;padding:0;">
+            <div class="section-title">
+                <table class="section-title-table">
+                    <tr>
+                        <td class="st-point">C.</td>
+                        <td>KESIMPULAN DAN PENUTUP</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="section-body">
+                <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
+                <p style="white-space:pre-line;">{{ $recomendation->conclusion }}</p>
+                <p>Demikian laporan hasil pemantauan isu publik dan aduan
+                    masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam
+                    penyusunan
+                    strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas perhatiannya, kami
+                    ucapkan
+                    terima kasih.</p>
+            </div>
 
-        <!-- TTE -->
-        <div class="ttd-wrap">
-            <table class="ttd-outer">
-                <tr>
-                    <td class="ttd-spacer-cell"></td>
-                    <td class="ttd-label-cell">
-                        KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
-                    </td>
-                </tr>
-                <tr>
-                    <td class="ttd-spacer-cell"></td>
-                    <td class="ttd-box-cell">
-                        <table class="tte-box-table">
-                            <tr>
-                                <td class="tte-logo-cell">
-                                    <img src="{{ public_path('assets/logo-karawangkab.png') }}" alt="Logo Karawang"
-                                        class="tte-logo">
-                                </td>
-                                <td class="tte-text-cell">
-                                    <div>Ditandatangani secara elektronik oleh:</div>
-                                    <br><br>
-                                    <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
-                                    <div>Pembina Utama Muda</div>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-        </div>
+            <!-- TTE -->
+            <div class="ttd-wrap">
+                <table class="ttd-outer">
+                    <tr>
+                        <td class="ttd-spacer-cell"></td>
+                        <td class="ttd-label-cell">
+                            KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="ttd-spacer-cell"></td>
+                        <td class="ttd-box-cell">
+                            <table class="tte-box-table">
+                                <tr>
+                                    <td class="tte-logo-cell">
+                                        <img src="{{ public_path('assets/logo-karawangkab.png') }}"
+                                            alt="Logo Karawang" class="tte-logo">
+                                    </td>
+                                    <td class="tte-text-cell">
+                                        <div>Ditandatangani secara elektronik oleh:</div>
+                                        <br><br>
+                                        <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
+                                        <div>Pembina Utama Muda</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
 
-        <!-- Tembusan -->
-        <div class="tembusan-wrap">
-            <div>Tembusan:</div>
-            <ol class="surat-list" style="margin-top:2pt;">
-                <li>Bupati Karawang;</li>
-                <li>Wakil Bupati Karawang;</li>
-                <li>Sekretaris Daerah Kabupaten Karawang.</li>
-            </ol>
+            <!-- Tembusan -->
+            <div class="tembusan-wrap">
+                <div>Tembusan:</div>
+                <ol class="surat-list" style="margin-top:2pt;">
+                    <li>Bupati Karawang;</li>
+                    <li>Wakil Bupati Karawang;</li>
+                    <li>Sekretaris Daerah Kabupaten Karawang.</li>
+                </ol>
+            </div>
         </div>
     </div>
 

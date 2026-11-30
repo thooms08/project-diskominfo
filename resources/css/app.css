@@ -15,6 +15,7 @@
 @import './dashboard/track/index.css';
 @import './dashboard/track/partials/list.css';
 @import './dashboard/comp-recap/index.css';
+@import './dashboard/comp-recap/action/word-form.css';
 @import './dashboard/comp-recap/action/word.css';
 @import './dashboard/comp-recap/action/split.css';
 @import './dashboard/comp-recap/generate/g-split.css';

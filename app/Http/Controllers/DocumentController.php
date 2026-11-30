@@ -88,9 +88,10 @@ class DocumentController extends Controller
             })->toArray();
         }
 
-        $html = view('dashboard.document.generate.pdf-all', compact('bundle', 'medsosRows', 'koranRows'))->render();
+        // ===== PART 1: Generate PDF untuk Point A + B =====
+        $htmlPartAB = view('dashboard.document.generate.pdf-all-ab', compact('bundle', 'medsosRows', 'koranRows'))->render();
 
-        $mpdf = new Mpdf([
+        $mpdfAB = new Mpdf([
             'mode'              => 'utf-8',
             'format'            => 'A4',
             'orientation'       => 'P',
@@ -104,13 +105,49 @@ class DocumentController extends Controller
             'default_font_size' => 11,
             'tempDir'           => storage_path('app/mpdf-tmp'),
         ]);
-        $mpdf->setBasePath(public_path());
-        $mpdf->WriteHTML($html);
+        $mpdfAB->setBasePath(public_path());
+        $mpdfAB->WriteHTML($htmlPartAB);
+
+        // ===== PART 2: Generate PDF untuk Point C + Lampiran =====
+        $htmlPartC = view('dashboard.document.generate.pdf-all-c-lampiran', compact('bundle', 'medsosRows', 'koranRows'))->render();
+
+        $mpdfC = new Mpdf([
+            'mode'              => 'utf-8',
+            'format'            => 'A4',
+            'orientation'       => 'P',
+            'margin_top'        => 5,
+            'margin_right'      => 15,
+            'margin_bottom'     => 21,
+            'margin_left'       => 17.5,
+            'margin_header'     => 0,
+            'margin_footer'     => 0,
+            'default_font'      => 'dejavusans',
+            'default_font_size' => 11,
+            'tempDir'           => storage_path('app/mpdf-tmp'),
+        ]);
+        $mpdfC->setBasePath(public_path());
+        $mpdfC->WriteHTML($htmlPartC);
+
+        // ===== MERGE: Gabungkan kedua PDF =====
+        // Save PDF C ke temp file
+        $tempFileC = storage_path('app/mpdf-tmp/temp-part-c-' . uniqid() . '.pdf');
+        $mpdfC->Output($tempFileC, \Mpdf\Output\Destination::FILE);
+
+        // Import pages dari PDF C ke PDF AB
+        $pagecount = $mpdfAB->SetSourceFile($tempFileC);
+        for ($i = 1; $i <= $pagecount; $i++) {
+            $mpdfAB->AddPage();
+            $import_page = $mpdfAB->ImportPage($i);
+            $mpdfAB->UseTemplate($import_page);
+        }
+
+        // Cleanup temp file
+        @unlink($tempFileC);
 
         $filename = 'Surat-Siap-Jadi-' . now()->format('d-m-Y') . '.pdf';
 
         return response(
-            $mpdf->Output($filename, \Mpdf\Output\Destination::STRING_RETURN),
+            $mpdfAB->Output($filename, \Mpdf\Output\Destination::STRING_RETURN),
             200,
             [
                 'Content-Type'        => 'application/pdf',

@@ -7,6 +7,23 @@
     <title>Surat Siap Jadi</title>
     <style>
         {!! file_get_contents(resource_path('css/dashboard/document/generate/pdf-all.css')) !!}
+        
+        /* CSS khusus untuk bagian C - reset semua margin/padding */
+        @page page-c {
+            margin-left: 15mm;
+            margin-right: 15mm;
+            margin-top: 20mm;
+            margin-bottom: 15mm;
+        }
+        
+        .page-c-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        .page-c-content * {
+            box-sizing: border-box !important;
+        }
     </style>
 </head>
 
@@ -145,7 +162,6 @@
                 </p>
 
                 <table class="tbl-isu">
-                    <thead>
                         <tr>
                             <th class="th-no">No.</th>
                             <th class="th-kategori">Kategori Isu</th>
@@ -156,7 +172,6 @@
                             <th class="th-instansi">Instansi Terkait</th>
                             <th class="th-rekkom">Rekomendasi Komunikasi</th>
                         </tr>
-                    </thead>
                     <tbody>
                         @foreach ($recomendation->issues as $i => $issue)
                             @php
@@ -238,66 +253,67 @@
             </div>
         </div>
 
-        <pagebreak orientation="portrait" margin-top="20" margin-right="15" margin-bottom="21" margin-left="17.5" />
+        <pagebreak orientation="portrait" resetpagenum="1" sheet-size="210mm 297mm" margin-left="15" margin-right="15" margin-top="20" margin-bottom="15" />
 
-        <div class="surat-body">
-            <div class="section-title">
-                <table class="section-title-table">
-                    <tr>
-                        <td class="st-point">C.</td>
-                        <td>KESIMPULAN DAN PENUTUP</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="section-body">
-                <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
-                <p style="white-space:pre-line;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    {{ $recomendation->conclusion }}</p>
-                <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Demikian laporan hasil pemantauan isu publik dan
-                    aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam
-                    penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas
-                    perhatiannya, kami ucapkan terima kasih.</p>
-            </div>
+        <div class="page-c-content">
+            <div class="surat-body" style="margin:0;padding:0;">
+                <div class="section-title">
+                    <table class="section-title-table">
+                        <tr>
+                            <td class="st-point">C.</td>
+                            <td>KESIMPULAN DAN PENUTUP</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="section-body">
+                    <p>Kesimpulan atas hasil pemantauan isu yang memerlukan perhatian segera adalah:</p>
+                    <p style="white-space:pre-line;">{{ $recomendation->conclusion }}</p>
+                    <p>Demikian laporan hasil pemantauan isu publik dan
+                        aduan masyarakat di wilayah Kabupaten Karawang ini disampaikan, sebagai bahan pertimbangan dalam
+                        penyusunan strategi komunikasi publik bagi SKPD terkait melalui kanal media sosial. Atas
+                        perhatiannya, kami ucapkan terima kasih.</p>
+                </div>
 
-            <!-- TTE -->
-            <div class="ttd-wrap">
-                <table class="ttd-outer">
-                    <tr>
-                        <td class="ttd-spacer-cell"></td>
-                        <td class="ttd-label-cell">
-                            KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="ttd-spacer-cell"></td>
-                        <td class="ttd-box-cell">
-                            <table class="tte-box-table">
-                                <tr>
-                                    <td class="tte-logo-cell">
-                                        <img src="{{ public_path('assets/logo-karawangkab.png') }}"
-                                            alt="Logo Karawang" class="tte-logo">
-                                    </td>
-                                    <td class="tte-text-cell">
-                                        <div>Ditandatangani secara elektronik oleh:</div>
-                                        <br><br>
-                                        <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
-                                        <div>Pembina Utama Muda</div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-            </div>
+                <!-- TTE -->
+                <div class="ttd-wrap">
+                    <table class="ttd-outer">
+                        <tr>
+                            <td class="ttd-spacer-cell"></td>
+                            <td class="ttd-label-cell">
+                                KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ttd-spacer-cell"></td>
+                            <td class="ttd-box-cell">
+                                <table class="tte-box-table">
+                                    <tr>
+                                        <td class="tte-logo-cell">
+                                            <img src="{{ public_path('assets/logo-karawangkab.png') }}"
+                                                alt="Logo Karawang" class="tte-logo">
+                                        </td>
+                                        <td class="tte-text-cell">
+                                            <div>Ditandatangani secara elektronik oleh:</div>
+                                            <br><br>
+                                            <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
+                                            <div>Pembina Utama Muda</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
 
-            <!-- Tembusan -->
-            <div class="tembusan-wrap">
-                <div>Tembusan:</div>
-                <ol class="surat-list" style="margin-top:2pt;">
-                    <li>Bupati Karawang;</li>
-                    <li>Wakil Bupati Karawang;</li>
-                    <li>Sekretaris Daerah Kabupaten Karawang.</li>
-                </ol>
+                <!-- Tembusan -->
+                <div class="tembusan-wrap">
+                    <div>Tembusan:</div>
+                    <ol class="surat-list" style="margin-top:2pt;">
+                        <li>Bupati Karawang;</li>
+                        <li>Wakil Bupati Karawang;</li>
+                        <li>Sekretaris Daerah Kabupaten Karawang.</li>
+                    </ol>
+                </div>
             </div>
         </div>
 

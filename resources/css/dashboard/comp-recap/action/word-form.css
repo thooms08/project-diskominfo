@@ -1,0 +1,356 @@
+/* ==================== WORD FORM PAGE ==================== */
+
+.page-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--md-on-surface, #1a1c1e);
+    letter-spacing: 0.1px;
+}
+
+.word-btn-back {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.18s,
+        border-color 0.18s,
+        box-shadow 0.18s;
+}
+.word-btn-back:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+    color: #334155;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* ==================== SPLIT WRAPPER ==================== */
+.word-split-wrapper {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    min-height: calc(100vh - 180px);
+}
+
+@media (max-width: 1200px) {
+    .word-split-wrapper {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==================== PANEL ==================== */
+.word-panel {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.word-panel-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e8ecf2;
+    background-color: #fafbfc;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.word-panel-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: calc(100vh - 240px);
+}
+
+/* ==================== SECTION LABELS ==================== */
+.word-section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 12px;
+    margin-top: 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.word-section-label:first-child {
+    margin-top: 0;
+}
+
+.word-badge-tangkar,
+.word-badge-lapor {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.word-badge-tangkar {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.word-badge-lapor {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* ==================== FORM FIELDS ==================== */
+.word-field-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 6px;
+}
+
+.word-field-hint {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: #94a3b8;
+    margin-left: 4px;
+}
+
+.word-hint-format {
+    font-size: 0.75rem;
+    color: #64748b;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.4;
+}
+
+/* ==================== UPLOAD ZONE ==================== */
+.word-upload-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    background-color: #f8fafc;
+    transition:
+        border-color 0.18s,
+        background-color 0.18s;
+    position: relative;
+}
+
+.word-upload-zone:hover,
+.word-upload-zone.dragover {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+}
+
+.word-upload-zone.has-file {
+    border-color: #10b981;
+    background-color: #ecfdf5;
+}
+
+.word-upload-icon {
+    font-size: 2rem;
+    color: #94a3b8;
+    margin-bottom: 10px;
+    transition: color 0.18s;
+}
+
+.word-upload-zone.dragover .word-upload-icon,
+.word-upload-zone:hover .word-upload-icon {
+    color: #3b82f6;
+}
+
+.word-upload-zone.has-file .word-upload-icon {
+    color: #10b981;
+}
+
+.word-upload-text {
+    font-size: 0.875rem;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+.word-upload-link {
+    color: #3b82f6;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.word-upload-hint {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 6px;
+}
+
+.word-upload-name {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* ==================== ALERTS ==================== */
+.word-alert-error {
+    background-color: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    color: #dc2626;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+/* ==================== BUTTONS ==================== */
+.word-btn-preview,
+.word-btn-download {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border: none;
+    cursor: pointer;
+    transition:
+        background-color 0.18s,
+        box-shadow 0.18s,
+        opacity 0.18s,
+        transform 0.12s;
+}
+
+.word-btn-preview {
+    background-color: #3b82f6;
+    color: #ffffff;
+}
+
+.word-btn-preview:hover:not(:disabled) {
+    background-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    transform: translateY(-1px);
+}
+
+.word-btn-preview:disabled {
+    background-color: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.word-btn-download {
+    background-color: #10b981;
+    color: #ffffff;
+}
+
+.word-btn-download:hover {
+    background-color: #059669;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    transform: translateY(-1px);
+}
+
+/* ==================== PREVIEW PANEL ==================== */
+.word-preview-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    min-height: 400px;
+    text-align: center;
+    color: #64748b;
+}
+
+.word-paper-wrap {
+    padding: 20px;
+    background-color: #f8fafc;
+    border-radius: 8px;
+    overflow-y: auto;
+    max-height: calc(100vh - 320px);
+}
+
+.wd-doc {
+    background-color: #ffffff;
+    padding: 40px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.6;
+    color: #000;
+}
+
+/* ==================== NOTES & MAPPING ==================== */
+.wd-notes,
+.wd-mapping {
+    margin-bottom: 16px;
+    padding: 16px;
+    background-color: #fef9c3;
+    border: 1px solid #fde047;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #713f12;
+}
+
+.wd-mapping {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
+}
+
+/* ==================== LOADING OVERLAY ==================== */
+.word-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.word-loading-box {
+    background-color: #ffffff;
+    padding: 32px 48px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* ==================== FORM CONTROLS ==================== */
+.form-control-sm,
+.form-select-sm {
+    border-color: #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.form-control-sm:focus,
+.form-select-sm:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
