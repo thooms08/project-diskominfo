@@ -404,6 +404,7 @@ body {
    - Border pada setiap sel dengan spesifisitas tinggi
    ══════════════════════════════════════════════════════════════════════ */
 
+/* ── Judul & body Bagian B ── */
 .b-section-title {
     margin: 8pt 0 2pt;
 }
@@ -413,9 +414,8 @@ body {
 }
 
 .b-section-body p {
-    font-family: freesans, Arial, sans-serif;
     font-size: 15px;
-    line-height: 1.2;
+    line-height: 1.5;
     margin: 4pt 0;
     text-align: justify;
 }
@@ -425,23 +425,22 @@ body {
     page-break-before: avoid;
 }
 
+/* ── Tabel utama Bagian B ── */
 .tbl-isu-b {
     width: 100%;
     border-collapse: collapse;
     border-spacing: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-    table-layout: fixed;
+    font-size: 15px !important;
+    line-height: 1.2;
     margin: 5pt 0;
+    table-layout: fixed;
 }
 
 /* Header sebagai baris pertama tbody (bukan thead, agar tidak berulang) */
 .b-row-header .b-th {
     border: 0.75pt solid #000;
-    padding: 4pt 5pt;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 15px;
+    padding: 3pt 4pt;
+    font-size: 15px !important;
     font-weight: bold;
     text-align: center;
     vertical-align: middle;
@@ -454,11 +453,10 @@ body {
 /* Sel data pada baris isu */
 .b-row-data .b-td {
     border: 0.75pt solid #000;
-    padding: 4pt 5pt;
+    padding: 3pt 4pt;
     vertical-align: top;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 15px !important;
+    line-height: 1.2;
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -486,21 +484,22 @@ body {
 /* Judul berita (tidak tebal, ukuran normal) */
 .b-judul-text {
     font-weight: normal;
+    font-size: 15px !important;
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
 }
 
-/* Label "Sumber:" - abu-abu gelap, lebih kecil */
+/* Label "Sumber:" — 11px, abu-abu gelap, tidak tebal */
 .b-sumber-label {
     font-size: 11px;
-    color: #444;
+    color: #333;
     font-weight: normal;
     margin-top: 1pt;
     margin-bottom: 1pt;
 }
 
-/* Link URL - biru dengan garis bawah, lebih kecil, membungkus */
+/* Link URL — 11px, biru, bergaris bawah, membungkus */
 .b-sumber-link {
     font-size: 11px;
     color: #0066cc;
@@ -528,11 +527,13 @@ body {
     margin: 0;
     padding: 0 0 0 16pt;
     list-style-position: outside;
+    font-size: 15px !important;
 }
 
 .b-inst-list li {
     margin: 0;
     padding: 0 0 2pt 0;
+    font-size: 15px !important;
 }
 
 .b-inst-list li:last-child {
@@ -545,9 +546,11 @@ body {
     padding: 0 0 0 16pt;
     list-style-position: outside;
     text-align: justify;
+    font-size: 15px !important;
 }
 
 .b-rekkom-list li {
+    font-size: 15px !important;
     margin: 0;
     padding: 0 0 3pt 0;
     text-align: justify;
@@ -556,4 +559,3 @@ body {
 .b-rekkom-list li:last-child {
     padding-bottom: 0;
 }
-

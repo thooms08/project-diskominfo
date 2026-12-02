@@ -216,18 +216,19 @@ class DRecomendationController extends Controller
         $htmlPartAB = view('dashboard.document.generate.pdf-rekomendasi-ab', compact('recomendation'))->render();
 
         $mpdfAB = new Mpdf([
-            'mode'              => 'utf-8',
-            'format'            => 'A4',
-            'orientation'       => 'P',
-            'margin_top'        => 5,
-            'margin_right'      => 15,
-            'margin_bottom'     => 21,
-            'margin_left'       => 17.5,
-            'margin_header'     => 0,
-            'margin_footer'     => 0,
-            'default_font'      => 'dejavusans',
-            'default_font_size' => 11,
-            'tempDir'           => storage_path('app/mpdf-tmp'),
+            'mode'                 => 'utf-8',
+            'format'               => 'A4',
+            'orientation'          => 'P',
+            'margin_top'           => 5,
+            'margin_right'         => 15,
+            'margin_bottom'        => 21,
+            'margin_left'          => 17.5,
+            'margin_header'        => 0,
+            'margin_footer'        => 0,
+            'default_font'         => 'dejavusans',
+            'default_font_size'    => 11,
+            'shrink_tables_to_fit' => 1,
+            'tempDir'              => storage_path('app/mpdf-tmp'),
         ]);
         $mpdfAB->setBasePath(public_path());
         $mpdfAB->WriteHTML($htmlPartAB);
@@ -236,18 +237,19 @@ class DRecomendationController extends Controller
         $htmlPartC = view('dashboard.document.generate.pdf-kesimpulan', compact('recomendation'))->render();
         
         $mpdfC = new Mpdf([
-            'mode'              => 'utf-8',
-            'format'            => 'A4',
-            'orientation'       => 'P',
-            'margin_top'        => 5,
-            'margin_right'      => 15,
-            'margin_bottom'     => 21,
-            'margin_left'       => 17.5,
-            'margin_header'     => 0,
-            'margin_footer'     => 0,
-            'default_font'      => 'dejavusans',
-            'default_font_size' => 11,
-            'tempDir'           => storage_path('app/mpdf-tmp'),
+            'mode'                 => 'utf-8',
+            'format'               => 'A4',
+            'orientation'          => 'P',
+            'margin_top'           => 5,
+            'margin_right'         => 15,
+            'margin_bottom'        => 21,
+            'margin_left'          => 17.5,
+            'margin_header'        => 0,
+            'margin_footer'        => 0,
+            'default_font'         => 'dejavusans',
+            'default_font_size'    => 11,
+            'shrink_tables_to_fit' => 1,
+            'tempDir'              => storage_path('app/mpdf-tmp'),
         ]);
         $mpdfC->setBasePath(public_path());
         $mpdfC->WriteHTML($htmlPartC);
