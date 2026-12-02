@@ -456,7 +456,14 @@ class DocxReportBuilder
             }
         }
 
-        $tmp = tempnam(sys_get_temp_dir(), 'lap');
+        $tempDir = storage_path('app/temp');
+        if (!is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
+        $tmp = tempnam($tempDir, 'lap');
+        if ($tmp === false) {
+            throw new RuntimeException('Gagal membuat file sementara untuk laporan.');
+        }
         copy($templatePath, $tmp);
         $out = new ZipArchive();
         if ($out->open($tmp) !== true) {

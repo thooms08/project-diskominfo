@@ -19,7 +19,7 @@
         Pemerintahan untuk menciptakan transparansi dan akuntabilitas pelaksanaan pemerintahan sehingga dapat membangun
         kepercayaan masyarakat atas pelayanan publik yang diberikan. Hal ini sejalan dengan Peraturan Daerah Kabupaten
         Karawang Nomor 15 Tahun 2016 tentang Penyelenggaraan Pelayanan Publik serta Peraturan Bupati Karawang Nomor 88
-        Tahun <span class="kp-tahun">{{ $tahun ?? '' }}</span> tentang Pengelolaan Pengaduan Pelayanan Publik di
+        Tahun 2025 tentang Pengelolaan Pengaduan Pelayanan Publik di
         Lingkungan Pemerintah Daerah.</p>
     <span class="kp-gap"></span>
 

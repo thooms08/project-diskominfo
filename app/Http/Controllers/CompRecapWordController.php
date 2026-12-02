@@ -9,12 +9,14 @@ use App\Services\CompRecap\DocxReportBuilder;
 use App\Services\CompRecap\ReportAssembler;
 use App\Services\CompRecap\TextHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class CompRecapWordController extends Controller
 {
-    
+    /* ─────────────────────────────────────────────────────────────
+     | Download PDF via mPDF
+     | POST /comp-recap/download-pdf
+     ──────────────────────────────────────────────────────────────*/
     public function downloadPdf(Request $request)
     {
         $validated = $request->validate([
@@ -33,6 +35,7 @@ class CompRecapWordController extends Controller
 
         $html = view('dashboard.com-recap.generate.g-pdf', $this->buildViewData($validated))->render();
 
+        // Buat tmp dir jika belum ada
         $tmpDir = storage_path('app/mpdf-tmp');
         if (!is_dir($tmpDir)) {
             mkdir($tmpDir, 0755, true);
@@ -40,7 +43,7 @@ class CompRecapWordController extends Controller
 
         $mpdf = new \Mpdf\Mpdf([
             'mode'              => 'utf-8',
-            'format'            => [215.9, 330.2],
+            'format'            => [215.9, 330.2], // F4/Folio
             'orientation'       => 'P',
             'margin_top'        => 30,
             'margin_right'      => 25.4,
@@ -73,6 +76,10 @@ class CompRecapWordController extends Controller
         );
     }
 
+    /* ─────────────────────────────────────────────────────────────
+     | Preview HTML (render g-word.blade.php)
+     | POST /comp-recap/preview-word
+     ──────────────────────────────────────────────────────────────*/
     public function previewWord(Request $request)
     {
         $validated = $request->validate([
@@ -92,7 +99,14 @@ class CompRecapWordController extends Controller
         return view('dashboard.com-recap.generate.g-word', $this->buildViewData($validated));
     }
 
-   
+    /* ═════════════════════════════════════════════════════════════
+     | LAPORAN WORD DINAMIS (data mentah Excel → agregasi otomatis → .docx)
+     |
+     |   POST /comp-recap/analyze        unggah Excel mentah, hitung agregasi, simpan hasil sementara
+     |   POST /comp-recap/preview        data pratinjau (periode / pemetaan instansi dapat diubah)
+     |   POST /comp-recap/download-word  bangun .docx dari hasil agregasi + template resmi
+     ══════════════════════════════════════════════════════════════*/
+
     private const STORE_DIR = 'app/comp-recap';
 
     public function analyze(Request $request)
@@ -128,10 +142,14 @@ class CompRecapWordController extends Controller
             return response()->json(['message' => 'Data Tangkar atau rekap Tangkar kosong.'], 422);
         }
 
+        // Periode = Januari s.d. bulan yang dipilih; tahun diambil dari data (rekap Tangkar / tanggal pengaduan).
         $tahun  = $this->detectYear($rt, $t);
         $period = TextHelper::buildPeriod('bulanan', (int) $request->input('bulan'), $tahun);
+
+        // Kategori bertanda merah (Sheet 1) tidak ditampilkan di uraian & tabel kategori BAB III.
         $tangkarRaw = ComplaintAggregator::applyExclusions($t['instansi'], $t['red']);
         $laporRaw   = ComplaintAggregator::applyExclusions($l['instansi'], $l['red']);
+        // Angka total/status mengikuti rekap; urutan instansi Tangkar mengikuti file rekap Tangkar.
         $tangkar = ComplaintAggregator::applyRekapTangkar($tangkarRaw, $rt['rows']);
         $lapor   = ComplaintAggregator::applyRekap($laporRaw, $rl['rows']);
 
@@ -144,53 +162,39 @@ class CompRecapWordController extends Controller
             mkdir($dir, 0755, true);
         }
         file_put_contents($dir . '/' . $token . '.json', json_encode([
-            'tangkar' => $tangkar,
-            'lapor' => $lapor,
-            'laporHasPct' => $rl['hasPct'],
-            'tahun' => $tahun,
+            'tangkar' => $tangkar, 'lapor' => $lapor, 'laporHasPct' => $rl['hasPct'], 'tahun' => $tahun,
             'meta' => ['rowsTangkar' => $t['rows'], 'rowsLapor' => $l['rows'], 'sheetTangkar' => $t['sheet'], 'sheetLapor' => $l['sheet']],
         ], JSON_UNESCAPED_UNICODE));
-
-        // MED-04: ikat token ke session user agar tidak bisa dipakai lintas user
-        session(['comp_recap_token' => $token, 'comp_recap_user' => Auth::id()]);
 
         return response()->json([
             'token'    => $token,
             'periode'  => $period['rentang'],
             'tahun'    => $tahun,
             'warnings' => $warnings,
-            'meta'     => [
-                'rowsTangkar' => $t['rows'],
-                'rowsLapor' => $l['rows'],
-                'instansiTangkar' => count($tangkar),
-                'instansiLapor' => count($lapor),
-                'rekapFrom' => $rt['from'],
-                'rekapTo' => $rt['to']
-            ],
+            'meta'     => ['rowsTangkar' => $t['rows'], 'rowsLapor' => $l['rows'], 'instansiTangkar' => count($tangkar),
+                'instansiLapor' => count($lapor), 'rekapFrom' => $rt['from'], 'rekapTo' => $rt['to']],
         ]);
     }
 
+    /**
+     * Pemeriksaan kesamaan periode & keselarasan file rekap dengan file pengaduan.
+     * @return string[]
+     */
     private function consistencyWarnings(array $period, array $t, array $l, array $rt, array $tangkarRaw, array $laporRaw, array $tangkar, array $lapor): array
     {
         $w = [];
+
+        // 1) periode: rentang tanggal pengaduan harus berada dalam rentang rekap
         if ($rt['from'] && $rt['to'] && $t['dateMin'] && ($t['dateMin'] < $rt['from'] || $t['dateMax'] > $rt['to'])) {
-            $w[] = sprintf(
-                'PERIODE BERBEDA: tanggal pada file pengaduan Tangkar (%s s.d. %s) berada di luar rentang file rekap Tangkar (%s s.d. %s). Pastikan file rekap dan file pengaduan untuk periode yang sama.',
-                $t['dateMin'],
-                $t['dateMax'],
-                $rt['from'],
-                $rt['to']
-            );
+            $w[] = sprintf('PERIODE BERBEDA: tanggal pada file pengaduan Tangkar (%s s.d. %s) berada di luar rentang file rekap Tangkar (%s s.d. %s). Pastikan file rekap dan file pengaduan untuk periode yang sama.',
+                $t['dateMin'], $t['dateMax'], $rt['from'], $rt['to']);
         }
         if ($rt['from'] && $rt['to'] && ($rt['from'] !== $period['from'] || $rt['to'] !== $period['to'])) {
-            $w[] = sprintf(
-                'File rekap Tangkar mencakup %s s.d. %s, sedangkan periode laporan yang dipilih %s. Periksa kembali pilihan periode bila perlu.',
-                $rt['from'],
-                $rt['to'],
-                $period['rentang']
-            );
+            $w[] = sprintf('File rekap Tangkar mencakup %s s.d. %s, sedangkan periode laporan yang dipilih %s. Periksa kembali pilihan periode bila perlu.',
+                $rt['from'], $rt['to'], $period['rentang']);
         }
 
+        // 2) jumlah per instansi: data pengaduan vs rekap
         $cmp = function (string $nama, array $raw, array $final) use (&$w): void {
             $rawBy = [];
             foreach ($raw as $x) {
@@ -210,12 +214,8 @@ class CompRecapWordController extends Controller
             $finalKeys = array_flip(array_column($final, 'key'));
             $dropped = count(array_filter(array_keys($rawBy), fn($k) => !isset($finalKeys[$k])));
             if ($bad) {
-                $w[] = sprintf(
-                    '%d instansi %s jumlah pengaduannya berbeda antara file rekap dan file pengaduan, mis. %s. Kemungkinan beda periode atau data belum sinkron.',
-                    count($bad),
-                    $nama,
-                    implode('; ', array_slice($bad, 0, 3))
-                );
+                $w[] = sprintf('%d instansi %s jumlah pengaduannya berbeda antara file rekap dan file pengaduan, mis. %s. Kemungkinan file excel memang telah diedit atau data belum sinkron.',
+                    count($bad), $nama, implode('; ', array_slice($bad, 0, 3)));
             }
             if ($noRaw) {
                 $w[] = "$noRaw instansi $nama ada di rekap tetapi tidak ada di file pengaduan (tabel kategorinya kosong).";
@@ -226,6 +226,8 @@ class CompRecapWordController extends Controller
         };
         $cmp('Tangkar', $tangkarRaw, $tangkar);
         $cmp('LAPOR!', $laporRaw, $lapor);
+
+        // 3) kategori vs total (setelah kategori merah dibuang)
         foreach (['Tangkar' => $tangkar, 'LAPOR!' => $lapor] as $nama => $list) {
             $diff = 0;
             foreach ($list as $x) {
@@ -238,6 +240,7 @@ class CompRecapWordController extends Controller
             }
         }
 
+        // 4) informasi
         $nT = array_sum(array_map(fn($x) => count($x['catsRed'] ?? []), $tangkarRaw));
         $nL = array_sum(array_map(fn($x) => count($x['catsRed'] ?? []), $laporRaw));
         if ($nT || $nL) {
@@ -256,13 +259,8 @@ class CompRecapWordController extends Controller
         $asm = new ReportAssembler();
 
         $unmatched = array_map(function ($u) use ($asm, $stored) {
-            return [
-                'key' => $u['key'],
-                'name' => $u['name'],
-                'total' => $u['total'],
-                'decided' => (bool) ($u['decided'] ?? false),
-                'suggestion' => $asm->suggest($u, $stored['tangkar'])
-            ];
+            return ['key' => $u['key'], 'name' => $u['name'], 'total' => $u['total'], 'decided' => (bool) ($u['decided'] ?? false),
+                'suggestion' => $asm->suggest($u, $stored['tangkar'])];
         }, $d['unmatched']);
 
         return response()->json([
@@ -278,6 +276,8 @@ class CompRecapWordController extends Controller
         $v = $this->validateGenerate($request);
         @set_time_limit(0);
         [$d, $stored] = $this->assemble($v);
+
+        // simpan pilihan pemetaan agar bulan berikutnya otomatis
         $names = [];
         foreach ($d['unmatched'] as $u) {
             $names[$u['key']] = $u['name'];
@@ -309,7 +309,7 @@ class CompRecapWordController extends Controller
             'nip'       => $v['nipTtd'] ?? '19760726 199603 1 003',
             'pangkat'   => $v['pangkat'] ?? 'Pembina Tingkat I',
             'bulan_ttd' => $v['bulanTtd'] ?? (TextHelper::BULAN[(int) date('n')] . ' ' . date('Y')),
-            'update_fields' => false, 
+            'update_fields' => false, // tanpa dialog "update fields" saat dokumen dibuka
         ];
 
         try {
@@ -321,7 +321,7 @@ class CompRecapWordController extends Controller
 
         Report::create([
             'name'    => $v['namaLaporan'] ?? ('Laporan Pengaduan ' . $d['periode']['narasi']),
-            'user_id' => Auth::id(),
+            'user_id' => auth()->id(),
         ]);
 
         $filename = 'Laporan-Pengaduan-' . preg_replace('/[^a-zA-Z0-9\-]/', '-', $d['periode']['header']) . '.docx';
@@ -342,6 +342,8 @@ class CompRecapWordController extends Controller
             'bulanTtd'    => 'nullable|string|max:40',
             'mapping'     => 'nullable|array',
         ]);
+        // Kunci mapping = nama instansi (bisa mengandung titik/koma), jadi TIDAK divalidasi dengan aturan wildcard
+        // "mapping.*" (Laravel menganggap titik sebagai pemisah bersarang). Dirapikan manual di sini.
         $map = [];
         foreach (($v['mapping'] ?? []) as $k => $val) {
             $map[(string) $k] = (is_string($val) && $val !== '') ? mb_substr($val, 0, 300) : null;
@@ -350,18 +352,13 @@ class CompRecapWordController extends Controller
         return $v;
     }
 
+    /** @return array{0:array,1:array} [model laporan, data tersimpan] */
     private function assemble(array $v): array
     {
         $file = storage_path(self::STORE_DIR . '/' . $v['token'] . '.json');
         if (!is_file($file)) {
             abort(response()->json(['message' => 'Sesi data kedaluwarsa. Unggah ulang file Excel.'], 410));
         }
-
-        // MED-04: validasi bahwa token milik user yang sedang request
-        if (session('comp_recap_token') !== $v['token'] || session('comp_recap_user') !== Auth::id()) {
-            abort(response()->json(['message' => 'Token tidak valid atau bukan milik Anda.'], 403));
-        }
-
         $stored = json_decode(file_get_contents($file), true);
 
         $alias = InstansiAlias::query()->pluck('tangkar_key', 'lapor_key')->all();
@@ -372,6 +369,7 @@ class CompRecapWordController extends Controller
         return [(new ReportAssembler())->assemble($stored, $alias, $period), $stored];
     }
 
+    /** Tahun laporan: dari rekap Tangkar (akhir lalu awal rentang), lalu tanggal pengaduan, terakhir tahun berjalan. */
     private function detectYear(array $rt, array $t): string
     {
         foreach ([$rt['to'] ?? null, $rt['from'] ?? null, $t['dateMax'] ?? null, $t['dateMin'] ?? null] as $d) {
@@ -382,6 +380,7 @@ class CompRecapWordController extends Controller
         return date('Y');
     }
 
+    /** Hapus hasil sementara > 1 hari. */
     private function cleanup(): void
     {
         foreach (glob(storage_path(self::STORE_DIR . '/*.json')) ?: [] as $f) {
@@ -392,6 +391,7 @@ class CompRecapWordController extends Controller
     }
 
 
+    /* ── Build data untuk blade template ────────────────────────*/
     private function buildViewData(array $v): array
     {
         $tangkar        = $v['tangkar'];
@@ -419,7 +419,7 @@ class CompRecapWordController extends Controller
             'laporDetails'   => $laporDetails,
             'totalTangkar'   => $totalTangkar,
             'totalLapor'     => $totalLapor,
-            'menungguTangkar' => $menungguTangkar,
+            'menungguTangkar'=> $menungguTangkar,
             'prosesLapor'    => $prosesLapor,
             'waitTangkar'    => array_values(array_filter($tangkar, fn($r) => (int)($r['menunggu'] ?? 0) > 0)),
             'prosesLapList'  => array_values(array_filter($lapor,   fn($r) => (int)($r['proses']   ?? 0) > 0)),
@@ -427,46 +427,18 @@ class CompRecapWordController extends Controller
         ];
     }
 
+    /* ── Terbilang ──────────────────────────────────────────────*/
     private static function terbilang(int $n): string
     {
         if ($n === 0) return 'Nol';
-        $satuan = [
-            '',
-            'Satu',
-            'Dua',
-            'Tiga',
-            'Empat',
-            'Lima',
-            'Enam',
-            'Tujuh',
-            'Delapan',
-            'Sembilan',
-            'Sepuluh',
-            'Sebelas',
-            'Dua Belas',
-            'Tiga Belas',
-            'Empat Belas',
-            'Lima Belas',
-            'Enam Belas',
-            'Tujuh Belas',
-            'Delapan Belas',
-            'Sembilan Belas'
-        ];
+        $satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan',
+                   'Sepuluh', 'Sebelas', 'Dua Belas', 'Tiga Belas', 'Empat Belas', 'Lima Belas',
+                   'Enam Belas', 'Tujuh Belas', 'Delapan Belas', 'Sembilan Belas'];
         $ber = function (int $x) use (&$ber, $satuan): string {
             if ($x < 20) return $satuan[$x];
             if ($x < 100) {
-                $t = [
-                    '',
-                    '',
-                    'Dua Puluh',
-                    'Tiga Puluh',
-                    'Empat Puluh',
-                    'Lima Puluh',
-                    'Enam Puluh',
-                    'Tujuh Puluh',
-                    'Delapan Puluh',
-                    'Sembilan Puluh'
-                ];
+                $t = ['','','Dua Puluh','Tiga Puluh','Empat Puluh','Lima Puluh',
+                      'Enam Puluh','Tujuh Puluh','Delapan Puluh','Sembilan Puluh'];
                 return $t[intdiv($x, 10)] . ($x % 10 ? ' ' . $satuan[$x % 10] : '');
             }
             if ($x < 1000) {
@@ -486,21 +458,12 @@ class CompRecapWordController extends Controller
         return $ber($n);
     }
 
+    /* ── Nama bulan (Bahasa Indonesia) ───────────────────────────*/
     private static function bulanIndo(int $n): string
     {
         $bulan = [
-            1  => 'Januari',
-            'Februari',
-            'Maret',
-            'April',
-            'Mei',
-            'Juni',
-            'Juli',
-            'Agustus',
-            'September',
-            'Oktober',
-            'November',
-            'Desember',
+            1  => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
         ];
         return $bulan[$n] ?? '';
     }
