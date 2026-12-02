@@ -98,23 +98,26 @@ class DRecomendationController extends Controller
 
             if (!empty($issueData['r_tittles'])) {
                 foreach ($issueData['r_tittles'] as $tittleData) {
-                    $tanggal    = $tittleData['tanggal']     ?? null;
-                    $longTittle = $tittleData['long_tittle'] ?? null;
-                    $url        = $tittleData['url']         ?? null;
+                    $tanggal    = !empty(trim($tittleData['tanggal'] ?? ''))     ? $tittleData['tanggal']     : null;
+                    $longTittle = !empty(trim($tittleData['long_tittle'] ?? '')) ? $tittleData['long_tittle'] : null;
+                    $url        = !empty(trim($tittleData['url'] ?? ''))         ? $tittleData['url']         : null;
                     $source     = $tittleData['source']      ?? null;
-                    $otherName  = $tittleData['other_name']  ?? null;
+                    $otherName  = !empty(trim($tittleData['other_name'] ?? ''))  ? $tittleData['other_name']  : null;
+                    
+                    // Skip jika semua field kosong
                     if (!$tanggal && !$longTittle && !$url && !$source) continue;
+                    
                     $tittle = RTittle::create([
                         'issue_id'    => $issue->id,
-                        'tanggal'     => $tanggal     ?: null,
-                        'long_tittle' => $longTittle  ?: null,
-                        'source'      => $url         ?: null,
+                        'tanggal'     => $tanggal,
+                        'long_tittle' => $longTittle,
+                        'source'      => $url,
                     ]);
                     if ($source) {
                         RSource::create([
                             'r_tittle_id' => $tittle->id,
                             'source'      => $source,
-                            'other_name'  => $source === 'other' ? ($otherName ?: null) : null,
+                            'other_name'  => $otherName,
                         ]);
                     }
                 }

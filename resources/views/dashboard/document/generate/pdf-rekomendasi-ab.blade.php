@@ -123,103 +123,10 @@
         </div>
     </div>
 
-    <pagebreak orientation="landscape" margin-top="25" margin-right="15" margin-bottom="15" margin-left="15" />
+    <pagebreak orientation="landscape" margin-top="17" margin-right="19" margin-bottom="15" margin-left="23" />
 
     <div class="surat-body">
-        <div class="section-title">
-            <table class="section-title-table">
-                <tr>
-                    <td class="st-point">B.</td>
-                    <td>HASIL PEMANTAUAN ISU PUBLIK DAN REKOMENDASI KOMUNIKASI</td>
-                </tr>
-            </table>
-        </div>
-        <div class="section-body">
-            <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh
-                {{ $recomendation->domination }}
-                dengan rekapitulasi sebagai berikut:
-            </p>
-
-            <table class="tbl-isu">
-                    <tr>
-                        <th class="th-no">No.</th>
-                        <th class="th-kategori">Kategori Isu</th>
-                        <th class="th-tanggal">Tanggal</th>
-                        <th class="th-berita">Judul Berita &amp; Sumber</th>
-                        <th class="th-aduan">Jml. Aduan</th>
-                        <th class="th-sumber">Sumber Platform</th>
-                        <th class="th-instansi">Instansi Terkait</th>
-                        <th class="th-rekkom">Rekomendasi Komunikasi</th>
-                    </tr>
-                <tbody>
-                    @foreach ($recomendation->issues as $i => $issue)
-                        @php
-                            $tittles = $issue->r_tittles
-                                ->filter(fn($t) => $t->tanggal || $t->long_tittle || $t->source || $t->r_source)
-                                ->values();
-                            $n = $tittles->count();
-                            $instansiHtml = $issue->r_instations
-                                ->map(fn($ins, $idx) => $idx + 1 . '. ' . e($ins->name))
-                                ->implode('<br>');
-                            $rekkomHtml = $issue->comunications
-                                ->map(fn($c, $idx) => $idx + 1 . '. ' . e($c->content))
-                                ->implode('<br>');
-                        @endphp
-
-                        @if ($n > 0)
-                            @foreach ($tittles as $tIdx => $tittle)
-                                @php
-                                    $first = $tIdx === 0;
-                                    $mc =
-                                        $n === 1 ? '' : ($first ? 'm-first' : ($tIdx === $n - 1 ? 'm-last' : 'm-mid'));
-                                @endphp
-                                <tr>
-                                    <td class="c-center {{ $mc }}">{!! $first ? $i + 1 : '&nbsp;' !!}</td>
-                                    <td class="c-center {{ $mc }}">{!! $first ? e($issue->category) : '&nbsp;' !!}</td>
-                                    <td class="c-center">
-                                        {{ $tittle->tanggal ? $tittle->tanggal->format('d/m/Y') : '-' }}
-                                    </td>
-                                    <td class="col-berita">
-                                        @if ($tittle->long_tittle)
-                                            <div class="berita-judul">{{ $tittle->long_tittle }}</div>
-                                        @endif
-                                        @if ($tittle->source)
-                                            @if ($tittle->long_tittle)
-                                                <br>
-                                            @endif
-                                            <div class="berita-sumber-label">Sumber:</div>
-                                            <a href="{{ $tittle->source }}"
-                                                class="berita-source">{{ $tittle->source }}</a>
-                                        @endif
-                                        @if (!$tittle->long_tittle && !$tittle->source)
-                                            -
-                                        @endif
-                                    </td>
-                                    <td class="c-center {{ $mc }}">{!! $first ? number_format($issue->number_of_complaints) : '&nbsp;' !!}</td>
-                                    <td class="c-center">
-                                        {{ $tittle->r_source ? $tittle->r_source->display_label : '-' }}
-                                    </td>
-                                    <td class="col-instansi {{ $mc }}">{!! $first ? $instansiHtml : '&nbsp;' !!}</td>
-                                    <td class="col-rekkom {{ $mc }}">{!! $first ? $rekkomHtml : '&nbsp;' !!}</td>
-                                </tr>
-                            @endforeach
-                        @else
-                            <tr>
-                                <td class="c-center">{{ $i + 1 }}</td>
-                                <td class="c-center">{{ $issue->category }}</td>
-                                <td class="c-center">-</td>
-                                <td class="col-berita">-</td>
-                                <td class="c-center">{{ number_format($issue->number_of_complaints) }}</td>
-                                <td class="c-center">-</td>
-                                <td class="col-instansi">{!! $instansiHtml !!}</td>
-                                <td class="col-rekkom">{!! $rekkomHtml !!}</td>
-                            </tr>
-                        @endif
-                    @endforeach
-                </tbody>
-            </table>
-            <p><em>Data terlampir.</em></p>
-        </div>
+        @include('dashboard.document.generate.partials.bagian-b-tabel')
     </div>
 
 </body>

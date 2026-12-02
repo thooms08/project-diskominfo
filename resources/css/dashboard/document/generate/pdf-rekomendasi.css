@@ -187,23 +187,10 @@ body {
     font-size: 13px;
 }
 
-/* ── KOLOM TABEL ISU ── */
-.th-no      { width: 18pt; }
-.th-kategori{ width: 13%; }
-.th-tanggal { width: 48pt; }
-.th-berita  { width: 22%; }
-.th-aduan   { width: 32pt; }
-.th-sumber  { width: 9%; }
-.th-instansi{ width: 16%; }
-.th-rekkom  { width: 23%; }
-
+/* ── KOLOM TABEL ISU (lama, dipertahankan untuk kompatibilitas bagian non-B) ── */
 .col-berita  { word-wrap: break-word; overflow-wrap: break-word; }
 .col-instansi{ word-wrap: break-word; overflow-wrap: break-word; }
 .col-rekkom  { word-wrap: break-word; overflow-wrap: break-word; }
-
-.berita-judul       { font-weight: bold; margin-bottom: 2pt; }
-.berita-sumber-label{ font-size: 11px; color: #444; }
-.berita-source      { font-size: 11px; color: #0000cc; word-break: break-all; }
 
 .meta-table,
 .yth-section,
@@ -291,33 +278,6 @@ body {
     vertical-align: top;
 }
 
-.tbl-isu {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    margin: 5pt 0;
-    table-layout: fixed;
-}
-
-.tbl-isu th,
-.tbl-isu td {
-    border: 0.75pt solid #000;
-    padding: 4pt 5pt;
-    vertical-align: top;
-    text-align: left;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    box-sizing: border-box;
-}
-
-.tbl-isu th {
-    background-color: #ffffff;
-    font-weight: bold;
-    text-align: center;
-    vertical-align: middle;
-    font-size: 12px;
-}
-
 .agency-list-item {
     margin-bottom: 2px;
 }
@@ -329,4 +289,169 @@ body {
 .txt-empty {
     color: #999;
     font-style: italic;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   BAGIAN B — CSS tabel Hasil Pemantauan Isu Publik dan Rekomendasi
+   
+   STRUKTUR BARU: menggunakan rowspan, bukan nested table.
+   - Lebar kolom dikunci dengan <col> dalam mm (mutlak)
+   - Header TIDAK di <thead> agar tidak berulang di halaman berikutnya
+   - Border pada setiap sel dengan spesifisitas tinggi
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Judul & body Bagian B ── */
+.b-section-title {
+    margin: 8pt 0 2pt;
+}
+
+.b-section-body {
+    margin-left: 10mm;
+}
+
+.b-section-body p {
+    font-family: freesans, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.2;
+    margin: 4pt 0;
+    text-align: justify;
+}
+
+.b-data-terlampir {
+    margin-top: 4pt;
+    page-break-before: avoid;
+}
+
+/* ── Tabel utama Bagian B ── */
+.tbl-isu-b {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    table-layout: fixed;
+    margin: 5pt 0;
+}
+
+/* Header sebagai baris pertama tbody (bukan thead, agar tidak berulang) */
+.b-row-header .b-th {
+    border: 0.75pt solid #000;
+    padding: 4pt 5pt;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    background-color: #ffffff;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Sel data pada baris isu */
+.b-row-data .b-td {
+    border: 0.75pt solid #000;
+    padding: 4pt 5pt;
+    vertical-align: top;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+/* Kolom spesifik */
+.b-td-no {
+    text-align: left;
+}
+
+.b-td-kategori {
+    text-align: left;
+}
+
+.b-td-aduan {
+    text-align: center;
+}
+
+/* Kolom Judul Berita dengan tautan sumber */
+.b-td-berita {
+    text-align: justify;
+}
+
+/* Judul berita (tidak tebal, ukuran normal) */
+.b-judul-text {
+    font-weight: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Label "Sumber:" - abu-abu gelap, lebih kecil */
+.b-sumber-label {
+    font-size: 11px;
+    color: #444;
+    font-weight: normal;
+    margin-top: 1pt;
+    margin-bottom: 1pt;
+}
+
+/* Link URL - biru dengan garis bawah, lebih kecil, membungkus */
+.b-sumber-link {
+    font-size: 11px;
+    color: #0066cc;
+    text-decoration: underline;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-all;
+    display: inline;
+}
+
+.b-td-sumber {
+    text-align: center;
+}
+
+.b-td-instansi {
+    text-align: left;
+}
+
+.b-td-rekkom {
+    text-align: justify;
+}
+
+/* List instansi */
+.b-inst-list {
+    margin: 0;
+    padding: 0 0 0 16pt;
+    list-style-position: outside;
+}
+
+.b-inst-list li {
+    margin: 0;
+    padding: 0 0 2pt 0;
+}
+
+.b-inst-list li:last-child {
+    padding-bottom: 0;
+}
+
+/* List rekomendasi */
+.b-rekkom-list {
+    margin: 0;
+    padding: 0 0 0 16pt;
+    list-style-position: outside;
+    text-align: justify;
+}
+
+.b-rekkom-list li {
+    margin: 0;
+    padding: 0 0 3pt 0;
+    text-align: justify;
+}
+
+.b-rekkom-list li:last-child {
+    padding-bottom: 0;
 }
