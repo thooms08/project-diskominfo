@@ -101,9 +101,9 @@ class DocumentController extends Controller
             'margin_left'          => 17.5,
             'margin_header'        => 0,
             'margin_footer'        => 0,
-            'default_font'         => 'dejavusans',
+            'default_font'         => 'dejavusanscondensed',
             'default_font_size'    => 11,
-            'shrink_tables_to_fit' => 1,
+            'shrink_tables_to_fit' => 0,
             'tempDir'              => storage_path('app/mpdf-tmp'),
         ]);
         $mpdfAB->setBasePath(public_path());
@@ -122,9 +122,9 @@ class DocumentController extends Controller
             'margin_left'          => 17.5,
             'margin_header'        => 0,
             'margin_footer'        => 0,
-            'default_font'         => 'dejavusans',
+            'default_font'         => 'dejavusanscondensed',
             'default_font_size'    => 11,
-            'shrink_tables_to_fit' => 1,
+            'shrink_tables_to_fit' => 0,
             'tempDir'              => storage_path('app/mpdf-tmp'),
         ]);
         $mpdfC->setBasePath(public_path());

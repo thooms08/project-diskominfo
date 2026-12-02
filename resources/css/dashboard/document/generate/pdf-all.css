@@ -396,12 +396,14 @@ body {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   BAGIAN B — CSS tabel Hasil Pemantauan Isu Publik dan Rekomendasi
-   
-   STRUKTUR BARU: menggunakan rowspan, bukan nested table.
-   - Lebar kolom dikunci dengan <col> dalam mm (mutlak)
-   - Header TIDAK di <thead> agar tidak berulang di halaman berikutnya
-   - Border pada setiap sel dengan spesifisitas tinggi
+   BAGIAN B — Tabel Hasil Pemantauan Isu Publik dan Rekomendasi Komunikasi
+   Urutan kolom (sesuai PDF pemerintah hal. 2):
+     No. | Kategori | Judul Berita | Jumlah Aduan | Sumber | Instansi | Rekomendasi
+   Font: dejavusanscondensed (sama dengan Bagian C, dikontrol dari default_font mPDF).
+   Ukuran: 15px = 11.25pt untuk semua teks tabel kecuali URL sumber (11px).
+   Lebar: dikunci via <col width> + atribut width pada <th>, mPDF harus patuh.
+   Header: di <tbody> (bukan <thead>) agar tidak berulang di halaman berikutnya.
+   shrink_tables_to_fit: dimatikan (0) agar tabel tidak disusutkan otomatis.
    ══════════════════════════════════════════════════════════════════════ */
 
 /* ── Judul & body Bagian B ── */
@@ -425,22 +427,22 @@ body {
     page-break-before: avoid;
 }
 
-/* ── Tabel utama Bagian B ── */
+/* ── Tabel utama ── */
 .tbl-isu-b {
     width: 100%;
     border-collapse: collapse;
     border-spacing: 0;
-    font-size: 15px !important;
+    font-size: 15px;
     line-height: 1.2;
     margin: 5pt 0;
     table-layout: fixed;
 }
 
-/* Header sebagai baris pertama tbody (bukan thead, agar tidak berulang) */
+/* Header: satu baris pertama di tbody, tidak berulang */
 .b-row-header .b-th {
     border: 0.75pt solid #000;
     padding: 3pt 4pt;
-    font-size: 15px !important;
+    font-size: 15px;
     font-weight: bold;
     text-align: center;
     vertical-align: middle;
@@ -448,109 +450,95 @@ body {
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
+    overflow: hidden;
 }
 
-/* Sel data pada baris isu */
+/* Sel data */
 .b-row-data .b-td {
     border: 0.75pt solid #000;
     padding: 3pt 4pt;
     vertical-align: top;
-    font-size: 15px !important;
+    font-size: 15px;
     line-height: 1.2;
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
-    box-sizing: border-box;
+    overflow: hidden;
 }
 
-/* Kolom spesifik */
-.b-td-no {
-    text-align: left;
-}
+/* Perataan per kolom */
+.b-td-no       { text-align: left;    max-width:  4.1%; }
+.b-td-kategori { text-align: left;    max-width: 12.5%; }
+.b-td-berita   { text-align: justify; max-width: 19.7%; }
+.b-td-aduan    { text-align: center;  max-width:  7.6%; }
+.b-td-sumber   { text-align: center;  max-width:  9.5%; }
+.b-td-instansi { text-align: left;    max-width: 12.4%; }
+.b-td-rekkom   { text-align: justify; max-width: 34.2%; }
 
-.b-td-kategori {
-    text-align: left;
-}
-
-.b-td-aduan {
-    text-align: center;
-}
-
-/* Kolom Judul Berita dengan tautan sumber */
-.b-td-berita {
-    text-align: justify;
-}
-
-/* Judul berita (tidak tebal, ukuran normal) */
+/* Teks judul berita — tidak tebal, ukuran normal, membungkus */
 .b-judul-text {
+    display: block;
     font-weight: normal;
-    font-size: 15px !important;
+    font-size: 15px;
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
 }
 
-/* Label "Sumber:" — 11px, abu-abu gelap, tidak tebal */
-.b-sumber-label {
-    font-size: 11px;
-    color: #333;
-    font-weight: normal;
-    margin-top: 1pt;
-    margin-bottom: 1pt;
+/* Jarak antara judul dan label "Sumber:" */
+.b-sumber-spacer {
+    display: block;
+    height: 3pt;
 }
 
-/* Link URL — 11px, biru, bergaris bawah, membungkus */
+/* Label "Sumber:" — 11px, abu-abu gelap (satu-satunya pengecualian ukuran) */
+.b-sumber-label {
+    display: block;
+    font-size: 11px;
+    color: #333333;
+    font-weight: normal;
+}
+
+/* URL sumber — 11px, biru, bergaris bawah, bisa dipecah */
 .b-sumber-link {
+    display: block;
     font-size: 11px;
     color: #0066cc;
     text-decoration: underline;
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-all;
-    display: inline;
 }
 
-.b-td-sumber {
-    text-align: center;
-}
-
-.b-td-instansi {
-    text-align: left;
-}
-
-.b-td-rekkom {
-    text-align: justify;
-}
-
-/* List instansi */
+/* Daftar bernomor instansi */
 .b-inst-list {
     margin: 0;
     padding: 0 0 0 16pt;
     list-style-position: outside;
-    font-size: 15px !important;
+    font-size: 15px;
 }
 
 .b-inst-list li {
     margin: 0;
     padding: 0 0 2pt 0;
-    font-size: 15px !important;
+    font-size: 15px;
 }
 
 .b-inst-list li:last-child {
     padding-bottom: 0;
 }
 
-/* List rekomendasi */
+/* Daftar bernomor rekomendasi */
 .b-rekkom-list {
     margin: 0;
     padding: 0 0 0 16pt;
     list-style-position: outside;
     text-align: justify;
-    font-size: 15px !important;
+    font-size: 15px;
 }
 
 .b-rekkom-list li {
-    font-size: 15px !important;
+    font-size: 15px;
     margin: 0;
     padding: 0 0 3pt 0;
     text-align: justify;

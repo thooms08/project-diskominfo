@@ -1,116 +1,114 @@
-# INSTRUCTURE: Tabel Bagian B mengecil otomatis pada data tertentu (data baru), padahal data lama normal
+# INSTRUCTURE: BANGUN ULANG tabel Bagian B dari nol (format sama dengan PDF pemerintah)
+
+## Tugas
+**Hapus seluruh pengaturan tabel isu Bagian B yang sekarang (markup dan CSS), lalu buat ulang dengan sederhana** sesuai spesifikasi di bawah. Acuan format yang benar adalah **PDF asli dari pemerintah** (`01122026_Rekomendasi_Komunikasi.pdf`, halaman 2). Buka file itu, lihat tabelnya, dan samakan. Jangan membuat desain baru.
+
+Inti permintaan pemilik sistem:
+- Ukuran font **header kolom dan isi record = 15px**, sama dengan Bagian A dan C.
+- **Lebar record mengikuti lebar kolom.** Kolom tidak boleh melebar. Jika teks panjang, teks cukup **turun ke bawah** di dalam sel.
+- Cukup memakai `rowspan` dan `colspan`. Jangan membuat solusi rumit.
 
 ## Aturan kerja (WAJIB, ini dokumen pemerintah)
-1. **AI mengukur sendiri PDF hasil render dan melampirkan angkanya di laporan.** Dilarang menyerahkan pengukuran kepada pemilik sistem, dan dilarang menulis klaim tanpa bukti ukur (contoh: "font tertanam Arial", "penyebab terbukti" tanpa angka).
-2. Jangan mengarang. Jika sesuatu tidak bisa dibuktikan, tulis "tidak bisa dipastikan".
-3. Jangan mengubah hal di luar pekerjaan ini. Perubahan yang tidak diminta oleh dokumen ini harus **dikembalikan** (lihat bagian "Perubahan yang tidak diminta").
-4. Setelah setiap perubahan, render ulang PDF **dengan kedua jenis data** (data lama yang normal dan data baru yang bermasalah) lalu ukur.
+1. Jangan mengarang. Setiap klaim berhasil harus ditopang **angka hasil ukur dari PDF yang dirender** (cara ukur ada di bagian bawah).
+2. Jangan mengubah hal di luar Bagian B (Bagian A, C, lampiran, form, backend, data).
+3. Jika ada yang tidak bisa dicapai, katakan terus terang.
 
 ---
 
-## Gejala
-- Pada **data lama**, tabel Bagian B tampil normal: ukuran font besar dan konsisten dengan Bagian A dan C.
-- Pada **data baru** (yang berisi teks sangat panjang tanpa spasi pada Judul Berita, URL sumber panjang, dan Rekomendasi panjang), isi tabel tampil **sangat kecil**, jauh lebih kecil daripada paragraf pengantar di halaman yang sama (lihat screenshot gejala).
-- Jadi masalahnya **bergantung pada isi data**, bukan semata pada CSS. CSS yang sama menghasilkan tabel normal untuk data lama dan tabel kecil untuk data baru.
-- Kebutuhan pemilik: **ukuran font tabel Bagian B harus selalu sama besar dengan Bagian A dan C, apa pun isi datanya.** Tidak boleh ada pengecilan.
+## 1. Apa yang dihapus dan apa yang dipertahankan
 
-## Bukti yang sudah terukur (bukan dugaan)
+**Hapus dan tulis ulang:**
+- Markup tabel isu di partial Bagian B (seluruh `<table class="tbl-isu-b">` beserta isinya).
+- Seluruh aturan CSS tabel isu Bagian B (`.tbl-isu-b`, `.b-row-*`, `.b-th*`, `.b-td*`, `.b-judul-*`, `.b-sumber-*`, `.b-inst-*`, `.b-rekkom-*`, dan turunannya) pada **kedua** stylesheet yang dimuat (stylesheet surat tunggal dan stylesheet gabungan).
+- File CSS Bagian B terpisah yang **tidak dimuat oleh template mana pun** dan isinya usang. Ganti dengan satu sumber CSS Bagian B yang **benar-benar dimuat** oleh semua template yang merender Bagian B (4 template), sehingga tidak ada lagi dua salinan yang bisa berbeda.
+- Aturan lama `.tbl-isu` (tabel generasi lama) hanya boleh dihapus jika terbukti **tidak dipakai** di repositori (cari dulu). Jangan menyentuh `.tbl-medsos` dan `.tbl-koran` (lampiran).
 
-### B1. Lebar kolom di PDF tidak mengikuti `<colgroup>`
-Dari screenshot gejala, garis vertikal tabel diukur per piksel. Lebar kolom terukur versus yang ditetapkan pada `<col>`:
+**Pertahankan:**
+- Judul "B. HASIL PEMANTAUAN ISU PUBLIK DAN REKOMENDASI KOMUNIKASI" dan paragraf pengantar, serta "Data terlampir.".
+- Pengaturan halaman landscape pada template induk.
+- Logika data: filter Judul Berita yang benar-benar kosong, `nl2br(e(...))` untuk Rekomendasi, URL sumber opsional.
 
-| Kolom | Lebar terukur | Lebar yang ditetapkan |
-|---|---|---|
-| No. | 1,2% | 4% |
-| Kategori Isu | 3,5% | 12,5% |
-| Jumlah Aduan | 1,9% | 8% |
-| Judul Berita | 20,1% | 19,5% |
-| Sumber | 4,8% | 9,5% |
-| Instansi Terkait | 4,3% | 12,5% |
-| **Rekomendasi** | **64,2%** | **34%** |
+## 2. Spesifikasi tabel baru (diukur dari PDF pemerintah, halaman 2)
 
-Artinya mPDF **tidak** memakai lebar `<col>`; lebar kolom ditentukan otomatis dari isi. Kolom Rekomendasi (teks panjang) mengambil sebagian besar lebar, dan kolom lain dipersempit. Pada template saat ini, lebar hanya ditetapkan di `<col>`, sedangkan sel header (`<th>`) tidak punya lebar.
+Halaman landscape A4. Tabel pemerintah: lebar sekitar 243 mm, margin kiri sekitar 34,7 mm, margin kanan sekitar 18,9 mm. Font di PDF pemerintah Arial 12 pt di semua bagian.
 
-### B2. Tidak ada pengaturan penyusutan tabel di mPDF
-Pada semua pembuatan objek mPDF di controller surat rekomendasi dan controller PDF gabungan (4 tempat: instans A+B dan instans C pada masing-masing controller) tidak ada pengaturan `shrink_tables_to_fit` atau sejenisnya. Berarti perilaku **bawaan** mPDF (menyusutkan tabel agar muat di halaman) berlaku.
+### Urutan kolom dan lebar (WAJIB sama)
+| # | Header | Lebar (mm) | Lebar (%) |
+|---|---|---|---|
+| 1 | No. | 9,9 | 4,1 |
+| 2 | Kategori Isu | 30,4 | 12,5 |
+| 3 | **Judul Berita** | 47,8 | 19,7 |
+| 4 | **Jumlah Aduan** | 18,5 | 7,6 |
+| 5 | Sumber | 23,2 | 9,5 |
+| 6 | Instansi Terkait | 30,1 | 12,4 |
+| 7 | Rekomendasi Komunikasi | 82,2 | 33,8 |
 
-### B3. Pengukuran sebelumnya membuktikan tabel pernah disusutkan
-Pada PDF sistem versi sebelumnya yang diukur dengan ekstraksi PDF: teks tabel diset 12 pt tetapi terukur **7,82 pt** (sekitar 65%), sementara paragraf pengantar di halaman yang sama tetap 12,00 pt. Itu bukti penyusutan khusus tabel.
+**PERHATIAN: urutan kolom pada tabel sistem sekarang BERBEDA dari PDF pemerintah.** Sistem sekarang menaruh "Jumlah Aduan" di kolom ke-3 (sebelum Judul Berita). Pada PDF pemerintah, **Judul Berita ada di kolom ke-3 dan Jumlah Aduan di kolom ke-4**, jadi Jumlah Aduan berada **di antara Judul Berita dan Sumber**. Ikuti urutan pemerintah. Total lebar kolom tidak boleh melebihi area cetak (landscape 297 mm dikurangi margin kiri 23 mm, margin kanan 19 mm, dan indentasi Bagian B 10 mm = 245 mm); jumlah di atas 242,1 mm, jadi muat dengan sedikit kelonggaran.
 
-### B4. Titik putus teks panjang tidak cukup rapat dan tidak merata
-Fungsi `insertSoftBreaks` memberi titik putus (zero-width space) hanya **setiap 40 karakter** (judul) dan **setiap 50 karakter** (URL), dan **hanya** pada Judul Berita dan URL. Perhitungan kasar: 40 karakter pada 15px kira-kira 250 pt (sekitar 88 mm), padahal kolom Judul hanya 47,2 mm; URL 50 karakter lebih lebar lagi. Kolom Kategori, Instansi, dan Rekomendasi tidak diberi titik putus sama sekali.
+### Struktur baris (`rowspan`)
+Untuk satu Isu dengan N Judul Berita, buat **N baris**:
+- **Satu kali (baris pertama) dengan `rowspan="N"`:** No., Kategori Isu, **Jumlah Aduan**, Instansi Terkait, Rekomendasi Komunikasi.
+- **Di setiap baris:** Judul Berita dan Sumber (platform), berpasangan.
+- Jika Isu tidak memiliki Judul Berita: 1 baris dengan "-" pada Judul dan Sumber.
 
-### Dugaan rantai penyebab (WAJIB DIUJI, jangan dianggap fakta)
-Data baru memuat potongan teks yang lebih lebar daripada kolomnya → lebar minimum tabel melebihi lebar halaman → mPDF menyusutkan seluruh tabel sampai muat → semua huruf tabel mengecil. Data lama tidak punya potongan selebar itu, jadi tidak ikut menyusut.
+### Garis (terukur dari PDF pemerintah)
+- Garis horizontal **penuh** hanya di: atas header, bawah header, dan bawah record terakhir tiap Isu.
+- Garis horizontal **di antara Judul Berita** hanya ada pada kolom **Judul Berita dan kolom Sumber**. Kolom **Jumlah Aduan tidak** punya garis di antaranya (sel besar menyatu), begitu juga No., Kategori, Instansi, Rekomendasi.
+- Header hanya **satu kali** (jangan dibungkus `<thead>`, tidak boleh berulang di halaman berikutnya).
 
-## Perubahan yang tidak diminta dan harus dievaluasi lalu dikembalikan
-Perbandingan antara versi yang sudah disetujui dan kode sekarang:
+### Header dan isi
+- Header: **15px, tebal, rata tengah**, latar putih. "Jumlah Aduan" dan "Instansi Terkait" dua baris.
+- Isi record: **15px**, tidak tebal. Perataan: No. kiri; Kategori kiri; **Judul Berita justify**; Jumlah Aduan tengah; Sumber tengah; Instansi kiri; **Rekomendasi justify**; semua `vertical-align: top`.
+- Padding sel rapat: **3pt atas-bawah, 4pt kiri-kanan**. Tinggi baris **1.2**.
+- Instansi dan Rekomendasi memakai daftar bernomor dengan hanging indent (`<ol>/<li>`). Rekomendasi: `nl2br(e($isi))`.
+- **Tautan sumber (opsional)** di dalam sel Judul Berita, di bawah judul: satu jarak kosong, label "Sumber:" (11px, abu-abu gelap), lalu URL (11px, biru, bergaris bawah, bisa diklik, membungkus di dalam sel). Jika URL kosong: tidak ada label dan tidak ada baris kosong. Ini adalah **satu-satunya pengecualian ukuran 11px** (sesuai gambar yang sudah disetujui pemilik).
+- Font tabel harus **file font yang sama** dengan Bagian C (hasil ukur sebelumnya: DejaVuSansCondensed). Jangan memakai font lain di tabel.
 
-| Hal | Versi disetujui | Kode sekarang |
-|---|---|---|
-| `default_font_size` mPDF (satuan **pt**, di 4 tempat pada 2 controller) | 11 | **15** (15 pt = 20 px, berbeda satuan dari CSS yang memakai px) |
-| Padding sel tabel | 3pt 4pt | **5pt 6pt** (memperbesar lebar minimum kolom) |
-| Tinggi baris tabel | 1.2 | **1.4** |
-| Label "Sumber:" | 11px, abu-abu gelap, tidak tebal | **15px, hitam, tebal** |
-| URL sumber | 11px, biru, bergaris bawah | **15px** |
-| Definisi font tabel di stylesheet surat tunggal vs gabungan | Harus identik | **Tidak identik** (surat gabungan menetapkan `font-family: Arial, Helvetica, sans-serif !important` pada tabel; surat tunggal tidak) |
+## 3. Lebar kolom tetap, record mengikuti kolom (inti permintaan)
 
-Tindakan: kembalikan padding, tinggi baris, serta gaya label dan URL ke versi yang disetujui (label dan URL 11px seperti screenshot acuan yang sudah disetujui pemilik), **kecuali** AI dapat menunjukkan dengan pengukuran bahwa perubahan itu diperlukan; jika demikian, laporkan alasan dan angkanya. Kembalikan `default_font_size` ke nilai semula **dan** periksa dampaknya: perubahan global ini bisa mengubah elemen yang tidak diberi ukuran eksplisit (termasuk Bagian A dan C serta lampiran). Ukuran font tabel **15px (= 11,25 pt) tetap** sama dengan Bagian C.
+Pengukuran sebelumnya membuktikan mPDF **tidak** mematuhi `<col style="width">`: lebar kolom di PDF ditentukan otomatis dari isi (kolom Rekomendasi sempat terukur 64% padahal ditetapkan 34%), dan tabel yang dianggap terlalu lebar **disusutkan otomatis** sehingga huruf mengecil (pernah terukur 12 pt menjadi 7,82 pt). Karena itu pembangunan ulang **harus** memenuhi tiga syarat teknis ini, jika tidak masalah yang sama akan kembali:
 
----
+1. **Lebar kolom harus benar-benar dipakai mPDF.** Tetapkan lebar dengan cara yang **terbukti** dipatuhi (uji pada sel header baris pertama dan/atau sel baris pertama, jangan hanya `<col>`). Pilih cara yang menghasilkan lebar terukur sesuai tabel di atas (toleransi ±3 poin persen) pada data apa pun.
+2. **Matikan penyusutan tabel otomatis mPDF** pada semua pembuatan objek mPDF yang merender Bagian B (surat tunggal dan PDF gabungan, termasuk instans A+B). Periksa nama dan nilai bawaan opsinya pada versi mPDF di `composer.lock`; jangan menebak. Penyusutan diam-diam tidak boleh terjadi.
+3. **Isi yang tidak bisa dipecah harus dipecah di dalam kolomnya.** Teks panjang tanpa spasi (judul, URL, string acak) harus turun ke baris berikutnya dan **tidak boleh lebih lebar daripada kolom**. Jarak titik putus dihitung dari lebar kolom dan ukuran font pada kondisi terburuk (huruf lebar seperti `W`/`M`, angka), dan diterapkan pada **semua kolom teks**, bukan hanya Judul dan URL. Hanya token yang jauh lebih panjang daripada kata normal yang dipotong; kata biasa tidak boleh terputus tanpa perlu. Uji apakah `word-break`/`overflow-wrap` bekerja di mPDF yang dipakai; jika tidak, gunakan zero-width space dan pastikan mPDF benar-benar memutus baris di sana.
 
-## Pekerjaan (kerjakan berurutan; ukur setelah tiap langkah)
+Perubahan tak diminta dari AI sebelumnya yang harus dikembalikan: `default_font_size` mPDF (4 tempat di 2 controller) kembali ke nilai semula **11**, kecuali AI menunjukkan dengan pengukuran bahwa itu diperlukan; padding ke 3pt/4pt dan tinggi baris ke 1.2 (sudah termasuk spesifikasi di atas).
 
-### 1. Reproduksi dan ukur dasar
-- Siapkan **dua set data**: (a) data lama yang normal; (b) data yang meniru kasus bermasalah: Judul Berita berisi string 100+ karakter tanpa spasi, URL sumber sangat panjang (misalnya URL berisi path panjang), 4 instansi, dan beberapa Rekomendasi panjang. Render PDF untuk keduanya.
-- Ukur untuk masing-masing: (1) ukuran dan nama font teks tabel dan teks Bagian C per halaman; (2) lebar tiap kolom tabel (dari garis vertikal pada PDF); (3) lebar total tabel dibanding lebar area cetak. Bandingkan. Hasil harus memperlihatkan perbedaan antara (a) dan (b).
-
-### 2. Kunci lebar kolom dengan cara yang **terbukti** dipakai mPDF
-`<col style="width">` terbukti tidak dipakai (B1). Uji dan pilih cara yang benar-benar menghasilkan lebar sesuai spesifikasi, ukur dari PDF: lebar pada `<th>` baris header (atribut `width` dan/atau CSS), lebar pada sel baris pertama, atribut `width` pada `<col>`, `table-layout`, dan opsi mPDF terkait. Jangan menebak mana yang bekerja; ukur masing-masing. Target: lebar terukur tiap kolom berada dalam ±3 poin persen dari spesifikasi (4 / 12,5 / 8 / 19,5 / 9,5 / 12,5 / 34).
-
-### 3. Matikan penyusutan tabel otomatis
-- Atur opsi mPDF terkait penyusutan tabel pada **semua** pembuatan objek mPDF yang merender Bagian B, di kedua controller (surat tunggal dan PDF gabungan). Periksa nama opsi dan nilai bawaannya pada versi mPDF yang terpasang di `composer.lock`; jangan menebak.
-- Alasan: penyusutan diam-diam membuat huruf dokumen resmi jauh lebih kecil tanpa peringatan. Dengan penyusutan mati, isi yang tidak muat tampak jelas (meluap), sehingga langkah 4 menjadi wajib dan teruji.
-
-### 4. Pastikan tidak ada isi yang lebih lebar daripada kolomnya
-- Terapkan pemecahan teks panjang pada **semua kolom teks** (Kategori, Judul, URL, platform, Instansi, Rekomendasi), hanya untuk tampilan PDF (data di database tidak diubah).
-- Jarak antar titik putus **dihitung dari lebar kolom dan ukuran font** pada kondisi terburuk (huruf terlebar seperti `W` atau `M`, angka, simbol), memakai metrik font yang benar-benar tertanam. Jangan memakai angka tebakan seperti 40 atau 50. Kolom sempit membutuhkan potongan pendek, dan URL (11px) berbeda dari judul (15px).
-- Hanya token yang jauh lebih panjang daripada kata normal yang dipotong. Kata biasa (misalnya "antarpelajar", "Infrastruktur") tidak boleh terputus di tengah tanpa perlu.
-- Uji dulu apakah `word-break: break-all` / `overflow-wrap` bekerja di mPDF yang dipakai. Jika bekerja, gunakan; jika tidak, gunakan zero-width space dan pastikan mPDF benar-benar memutus baris di sana (ukur, jangan asumsi).
-
-### 5. Samakan CSS dan konfigurasi
-- CSS Bagian B di stylesheet surat tunggal dan stylesheet gabungan harus **identik** (atau disatukan menjadi satu sumber). Khusus font tabel: keduanya harus memakai deklarasi yang sama.
-- Font teks tabel harus tertanam **sebagai file font yang sama** dengan Bagian C (dari pengukuran: Bagian A dan C memakai DejaVuSansCondensed 11,25 pt). Verifikasi dengan `pdffonts`/ekstraksi, bukan dari CSS.
-
----
-
-## Cara mengukur (contoh; sesuaikan)
+## 4. Cara mengukur (wajib, lampirkan angkanya)
 
 Ukuran dan nama font per halaman:
 ```python
 import pdfplumber, collections
-with pdfplumber.open("file.pdf") as pdf:
+with pdfplumber.open("hasil.pdf") as pdf:
     for i, page in enumerate(pdf.pages, 1):
         c = collections.Counter((ch["fontname"].split("+")[-1], round(ch["size"], 2)) for ch in page.chars)
         print(i, round(page.width), round(page.height), c.most_common(6))
 ```
-Lebar kolom dari garis vertikal tabel (halaman yang memuat tabel):
+Lebar kolom dan garis tabel:
 ```python
 import pdfplumber
-with pdfplumber.open("file.pdf") as pdf:
-    page = pdf.pages[1]  # sesuaikan halaman tabel
+with pdfplumber.open("hasil.pdf") as pdf:
+    page = pdf.pages[1]  # halaman tabel; sesuaikan
     xs = sorted({round(e["x0"], 1) for e in page.edges
-                 if e["orientation"] == "v" and (e["bottom"] - e["top"]) > 50})
+                 if e["orientation"] == "v" and (e["bottom"] - e["top"]) > 40})
     total = xs[-1] - xs[0]
     for a, b in zip(xs, xs[1:]):
-        print(round(b - a, 1), f"{100*(b-a)/total:.1f}%")
+        if b - a > 2:
+            print(round((b - a) / 72 * 25.4, 1), "mm", f"{100*(b-a)/total:.1f}%")
 ```
+Bandingkan hasilnya dengan PDF pemerintah (halaman 2) dan dengan teks Bagian C pada PDF yang sama.
 
-## Pengujian dan kriteria selesai (semua dengan angka hasil ukur di laporan)
-1. **Data lama dan data baru** menghasilkan ukuran font teks tabel yang **sama** dan **sama dengan Bagian C** (11,25 pt, font tertanam yang sama).
-2. Lebar kolom terukur sesuai spesifikasi (±3 poin persen) pada kedua set data, dan lebar total tabel mengisi area cetak tanpa penyusutan.
-3. Uji kondisi terburuk: string `WWWWWWWW…`, `MMMMMMMM…`, deretan angka panjang, dan URL sangat panjang, masing-masing pada kolom Judul, Kategori, Instansi, Rekomendasi: ukuran font tidak turun, kolom tidak berubah lebar, tidak ada isi meluap keluar tabel atau halaman, tidak ada teks hilang.
-4. Tabel melewati 2 halaman atau lebih: ukuran dan lebar kolom konsisten di semua halaman, header tidak berulang.
-5. Surat tunggal dan PDF gabungan memberi hasil terukur yang sama.
-6. Perubahan yang tidak diminta (tabel di atas) sudah dikembalikan, atau ada pembenaran terukur untuk yang dipertahankan.
-7. Format yang sudah disetujui tidak berubah: struktur `rowspan`, garis, header satu kali, daftar bernomor, tautan sumber opsional dengan gaya yang disetujui.
+## 5. Pengujian dan kriteria selesai (semua dengan angka hasil ukur)
+Render dan ukur dengan **data lama** dan **data baru** (data baru memuat teks panjang tanpa spasi pada Judul Berita, URL panjang, 4 instansi, rekomendasi panjang):
+- [ ] Urutan kolom persis seperti tabel di atas (Judul Berita lalu Jumlah Aduan lalu Sumber).
+- [ ] Ukuran font tabel terukur **15px = 11,25 pt**, sama dengan teks Bagian C, pada **kedua** set data (tidak ada pengecilan).
+- [ ] Lebar kolom terukur sesuai tabel (±3 poin persen) pada kedua set data. Rekomendasi sekitar 34%, bukan lebih.
+- [ ] Garis horizontal antar judul hanya di kolom Judul Berita dan Sumber; Jumlah Aduan menyatu tanpa garis.
+- [ ] Header satu kali, tidak berulang saat tabel lebih dari satu halaman; tidak ada teks hilang atau terpotong.
+- [ ] Kondisi terburuk lolos: string `WWWWWWWW…`, `MMMMMMMM…`, deretan angka panjang, URL sangat panjang, serta angka Jumlah Aduan besar (misalnya `1,000,000,000`) pada setiap kolom: kolom tidak melebar, huruf tidak mengecil, tidak meluap keluar halaman.
+- [ ] Hasil sama pada surat tunggal dan PDF gabungan.
+- [ ] Hanya ada **satu sumber CSS Bagian B** yang dimuat; tidak ada salinan lama tersisa.
+- [ ] Laporan memuat tabel angka hasil ukur: sebelum dan sesudah, kedua set data.
+
+## Catatan untuk dilaporkan (JANGAN diubah sendiri)
+Kalimat pengantar pada PDF pemerintah berbunyi "...saat ini didominasi Tawuran Antarpelajar sebagai berikut:" (tanpa kata "oleh"), sedangkan template sekarang menulis "didominasi oleh {isi}". Laporkan perbedaan ini ke pemilik sistem; jangan diubah tanpa persetujuan.
