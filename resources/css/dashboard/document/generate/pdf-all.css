@@ -427,7 +427,6 @@ body {
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
-    overflow: hidden;
 }
 
 .b-row-data .b-td {
@@ -439,7 +438,6 @@ body {
     word-wrap: break-word;
     overflow-wrap: break-word;
     word-break: break-word;
-    overflow: hidden;
 }
 
 .b-td-no {
@@ -537,3 +535,40 @@ body {
 .b-rekkom-list li:last-child {
     padding-bottom: 0;
 }
+
+/* Izinkan mPDF memotong baris tabel Bagian B di batas halaman */
+.tbl-isu-b,
+.tbl-isu-b tr,
+.tbl-isu-b td {
+    page-break-inside: auto;
+}
+
+
+/* Record panjang: sembunyikan garis horizontal antar baris split */
+.b-row-data.b-split .b-td {
+    border-top: 0;
+    border-bottom: 0;
+    padding-top: 1pt;
+    padding-bottom: 1pt;
+}
+.b-row-data.b-split .b-td-rekkom,
+.b-row-data.b-split .b-rekkom-list,
+.b-row-data.b-split .b-rekkom-list li {
+    text-align: left; /* agar sambungan antar potongan tidak terlihat */
+    padding-bottom: 0;
+}
+/* baris kosong penutup tabel di tiap halaman */
+.tbl-isu-b .b-edge-top,
+.tbl-isu-b .b-edge-bottom {
+    border: 0;
+    padding: 0;
+    height: 0;
+    font-size: 0;
+    line-height: 0;
+}
+.tbl-isu-b .b-edge-top { border-bottom: 0.75pt solid #000; }
+.tbl-isu-b .b-edge-bottom { border-top: 0.75pt solid #000; }
+.b-row-data.b-split .b-td.b-top { border-top: 0.75pt solid #000; }
+.b-row-data.b-split .b-td.b-bottom { border-bottom: 0.75pt solid #000; }
+
+

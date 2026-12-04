@@ -17,6 +17,34 @@
             return implode('', $result);
         }
     }
+    if (!function_exists('bEstimateLines')) {
+        function bEstimateLines(?string $text, int $perLine): int {
+            $total = 0;
+            foreach (preg_split('/\R/u', trim($text ?? '')) as $line) {
+                $total += max(1, (int) ceil(mb_strlen($line) / $perLine));
+            }
+            return $total;
+        }
+    }
+    if (!function_exists('bChunkText')) {
+        // Potong HANYA di akhir baris asli atau akhir kalimat, tidak di tengah kalimat
+        function bChunkText(?string $text, int $max = 180): array {
+            $chunks = [];
+            foreach (preg_split('/\R/u', trim($text ?? '')) as $line) {
+                $buf = '';
+                foreach (preg_split('/(?<=[.!?;])\s+/u', trim($line)) as $sentence) {
+                    if ($buf !== '' && mb_strlen($buf.' '.$sentence) > $max) {
+                        $chunks[] = $buf;
+                        $buf = $sentence;
+                    } else {
+                        $buf = $buf === '' ? $sentence : $buf.' '.$sentence;
+                    }
+                }
+                $chunks[] = $buf; // baris kosong tetap dipertahankan
+            }
+            return $chunks;
+        }
+    }
 @endphp
 
 <div class="b-section-title">
@@ -42,6 +70,12 @@
             <col style="width:12.4%">
             <col style="width:34.2%">
         </colgroup>
+        <thead>
+            <tr><td colspan="7" class="b-edge-top"></td></tr>
+        </thead>
+        <tfoot>
+            <tr><td colspan="7" class="b-edge-bottom"></td></tr>
+        </tfoot>
         <tbody>
             <tr class="b-row-header">
                 <th class="b-th b-th-no"       style="width:4.1%;max-width:4.1%"  >No.</th>
@@ -66,75 +100,170 @@
                     $tittles = $issue->r_tittles
                         ->filter(fn($t) => ($t->long_tittle ?? '') !== '' || ($t->source ?? '') !== '' || $t->r_source)
                         ->values();
-
                     $instansiRows = $issue->r_instations->values();
                     $rekkomRows   = $issue->comunications->values();
-                    $numRows      = max($tittles->count(), 1);
+
+                    // Estimasi tinggi record untuk menentukan mode
+                    $rekLines  = $rekkomRows->sum(fn($k) => bEstimateLines($k->content, 45));
+                    $instLines = $instansiRows->sum(fn($i) => bEstimateLines($i->name, 13));
+                    $judLines  = $tittles->sum(fn($t) => bEstimateLines($t->long_tittle, 22)
+                                     + ($t->source ? bEstimateLines($t->source, 32) + 1 : 0));
+                    $isLong = max($rekLines, $instLines, $judLines) > 20;
                 @endphp
 
-                @for ($rowIdx = 0; $rowIdx < $numRows; $rowIdx++)
+                @if (!$isLong)
+                    {{-- ===== RECORD PENDEK: rowspan, satu baris per judul ===== --}}
+                    @php $numRows = max($tittles->count(), 1); @endphp
+
+                    @for ($rowIdx = 0; $rowIdx < $numRows; $rowIdx++)
+                        @php
+                            $tittle   = $tittles->get($rowIdx);
+                            $judul    = $tittle->long_tittle ?? '';
+                            $url      = trim($tittle->source ?? '');
+                            $platform = $tittle?->r_source?->display_label ?? '-';
+                        @endphp
+
+                        <tr class="b-row-data">
+                            @if ($rowIdx === 0)
+                                <td class="b-td b-td-no" rowspan="{{ $numRows }}">{{ $isuIdx + 1 }}</td>
+                                <td class="b-td b-td-kategori" rowspan="{{ $numRows }}">{{ insertSoftBreaks($issue->category ?? '', 8) }}</td>
+                            @endif
+
+                            <td class="b-td b-td-berita">
+                                @if ($judul !== '')
+                                    <span class="b-judul-text">{{ insertSoftBreaks($judul, 12) }}</span>
+                                @endif
+                                @if ($url !== '')
+                                    @if ($judul !== '')
+                                        <div class="b-sumber-spacer"></div>
+                                    @endif
+                                    <span class="b-sumber-label">Sumber:</span>
+                                    <a href="{{ $url }}" class="b-sumber-link">{{ insertSoftBreaks($url, 8) }}</a>
+                                @endif
+                                @if ($judul === '' && $url === '')
+                                    -
+                                @endif
+                            </td>
+
+                            @if ($rowIdx === 0)
+                                <td class="b-td b-td-aduan" rowspan="{{ $numRows }}">{{ number_format($issue->number_of_complaints ?? 0) }}</td>
+                            @endif
+
+                            <td class="b-td b-td-sumber">{{ $platform }}</td>
+
+                            @if ($rowIdx === 0)
+                                <td class="b-td b-td-instansi" rowspan="{{ $numRows }}">
+                                    @if ($instansiRows->isNotEmpty())
+                                        <ol class="b-inst-list">
+                                            @foreach ($instansiRows as $ins)
+                                                <li>{{ insertSoftBreaks($ins->name ?? '', 8) }}</li>
+                                            @endforeach
+                                        </ol>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+
+                                <td class="b-td b-td-rekkom" rowspan="{{ $numRows }}">
+                                    @if ($rekkomRows->count() > 1)
+                                        <ol class="b-rekkom-list">
+                                            @foreach ($rekkomRows as $kom)
+                                                <li>{!! nl2br(e(insertSoftBreaks($kom->content ?? '', 22))) !!}</li>
+                                            @endforeach
+                                        </ol>
+                                    @elseif ($rekkomRows->count() === 1)
+                                        {!! nl2br(e(insertSoftBreaks($rekkomRows->first()->content ?? '', 22))) !!}
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            @endif
+                        </tr>
+                    @endfor
+
+                @else
+                    {{-- ===== RECORD PANJANG: tanpa rowspan, dipecah per potongan rekomendasi ===== --}}
                     @php
-                        $isFirstRow = ($rowIdx === 0);
-                        $tittle     = $tittles->get($rowIdx);
-                        $judul      = $tittle ? ($tittle->long_tittle ?? '') : '';
-                        $url        = $tittle ? ($tittle->source ?? '') : '';
-                        $platform   = ($tittle && $tittle->r_source) ? $tittle->r_source->display_label : '-';
+                        $parts = [];
+                        foreach ($rekkomRows as $n => $kom) {
+                            foreach (bChunkText($kom->content) as $c => $text) {
+                                $parts[] = ['no' => $n + 1, 'first' => $c === 0, 'text' => $text];
+                            }
+                        }
+                        $numRows = max(count($parts), $tittles->count(), 1);
                     @endphp
 
-                    <tr class="b-row-data">
+                    @for ($r = 0; $r < $numRows; $r++)
+                        @php
+                            $tittle   = $tittles->get($r);
+                            $judul    = $tittle ? ($tittle->long_tittle ?? '') : '';
+                            $url      = $tittle ? trim($tittle->source ?? '') : '';
+                            $platform = ($tittle && $tittle->r_source) ? $tittle->r_source->display_label : ($tittle ? '-' : '');
+                            $part     = $parts[$r] ?? null;
 
-                        @if ($isFirstRow)
-                            <td class="b-td b-td-no" rowspan="{{ $numRows }}">{{ $isuIdx + 1 }}</td>
-                            <td class="b-td b-td-kategori" rowspan="{{ $numRows }}">{{ insertSoftBreaks($issue->category ?? '', 8) }}</td>
-                        @endif
-                        <td class="b-td b-td-berita">
-                            @if ($judul !== '')
-                                <span class="b-judul-text">{{ insertSoftBreaks($judul, 12) }}</span>
-                            @endif
-                            @if (trim($url) !== '')
+                            // Class border: baris pertama selalu b-top; baris dengan judul berita ada b-top di kolom berita/sumber
+                            $topAll  = $r === 0 ? ' b-top' : '';
+                            $topJud  = ($r > 0 && $tittle) ? ' b-top' : $topAll;
+                        @endphp
+
+                        <tr class="b-row-data b-split">
+                            <td class="b-td b-td-no{{ $topAll }}">{{ $r === 0 ? $isuIdx + 1 : '' }}</td>
+                            <td class="b-td b-td-kategori{{ $topAll }}">{{ $r === 0 ? insertSoftBreaks($issue->category ?? '', 8) : '' }}</td>
+
+                            <td class="b-td b-td-berita{{ $topJud }}">
                                 @if ($judul !== '')
-                                    <div class="b-sumber-spacer"></div>
+                                    <span class="b-judul-text">{{ insertSoftBreaks($judul, 12) }}</span>
                                 @endif
-                                <span class="b-sumber-label">Sumber:</span>
-                                <a href="{{ $url }}" class="b-sumber-link">{{ insertSoftBreaks($url, 8) }}</a>
-                            @endif
-                            @if ($judul === '' && trim($url) === '')
-                                -
-                            @endif
-                        </td>
-
-                        @if ($isFirstRow)
-                            <td class="b-td b-td-aduan" rowspan="{{ $numRows }}">{{ number_format($issue->number_of_complaints ?? 0) }}</td>
-                        @endif
-                        <td class="b-td b-td-sumber">{{ $platform }}</td>
-
-                        @if ($isFirstRow)
-                            <td class="b-td b-td-instansi" rowspan="{{ $numRows }}">
-                                @if ($instansiRows->isNotEmpty())
-                                    <ol class="b-inst-list">
-                                        @foreach ($instansiRows as $ins)
-                                            <li>{{ insertSoftBreaks($ins->name ?? '', 8) }}</li>
-                                        @endforeach
-                                    </ol>
-                                @else
+                                @if ($url !== '')
+                                    @if ($judul !== '')
+                                        <div class="b-sumber-spacer"></div>
+                                    @endif
+                                    <span class="b-sumber-label">Sumber:</span>
+                                    <a href="{{ $url }}" class="b-sumber-link">{{ insertSoftBreaks($url, 8) }}</a>
+                                @endif
+                                @if ($r === 0 && $judul === '' && $url === '')
                                     -
                                 @endif
                             </td>
-                            <td class="b-td b-td-rekkom" rowspan="{{ $numRows }}">
-                                @if ($rekkomRows->isNotEmpty())
-                                    <ol class="b-rekkom-list">
-                                        @foreach ($rekkomRows as $kom)
-                                            <li>{!! nl2br(e(insertSoftBreaks($kom->content ?? '', 22))) !!}</li>
-                                        @endforeach
-                                    </ol>
-                                @else
+
+                            <td class="b-td b-td-aduan{{ $topAll }}">{{ $r === 0 ? number_format($issue->number_of_complaints ?? 0) : '' }}</td>
+
+                            <td class="b-td b-td-sumber{{ $topJud }}">{{ $platform }}</td>
+
+                            <td class="b-td b-td-instansi{{ $topAll }}">
+                                @if ($r === 0)
+                                    @if ($instansiRows->isNotEmpty())
+                                        <ol class="b-inst-list">
+                                            @foreach ($instansiRows as $ins)
+                                                <li>{{ insertSoftBreaks($ins->name ?? '', 8) }}</li>
+                                            @endforeach
+                                        </ol>
+                                    @else
+                                        -
+                                    @endif
+                                @endif
+                            </td>
+
+                            <td class="b-td b-td-rekkom{{ $topAll }}">
+                                @if ($part)
+                                    @if ($rekkomRows->count() > 1)
+                                        <ol class="b-rekkom-list" start="{{ $part['no'] }}">
+                                            @if ($part['first'])
+                                                <li>{!! nl2br(e(insertSoftBreaks($part['text'], 22))) !!}</li>
+                                            @else
+                                                <li style="list-style-type:none">{!! nl2br(e(insertSoftBreaks($part['text'], 22))) !!}</li>
+                                            @endif
+                                        </ol>
+                                    @else
+                                        {!! nl2br(e(insertSoftBreaks($part['text'], 22))) !!}
+                                    @endif
+                                @elseif ($r === 0)
                                     -
                                 @endif
                             </td>
-                        @endif
-
-                    </tr>
-                @endfor
+                        </tr>
+                    @endfor
+                @endif
             @endforeach
         </tbody>
     </table>
