@@ -15,21 +15,22 @@
 </div>
 
 <div id="paperMeasure" class="measure-portrait">
-    <table class="kop">
-        <tr>
-            <td style="width:60px; vertical-align:middle; text-align:left;">
-                <img src="{{ asset('assets/logo-karawangkab.svg') }}" alt="Logo" style="width:52px; height:auto;">
-            </td>
-            <td style="text-align:center; vertical-align:middle;">
-                <div style="font-size:13px; font-weight:normal;">PEMERINTAH KABUPATEN KARAWANG</div>
-                <div style="font-size:14px; font-weight:bold; text-transform:uppercase;">DINAS KOMUNIKASI DAN
-                    INFORMATIKA</div>
-                <div style="font-size:10px;">Jl. Jenderal Ahmad Yani Nomor 1 Karawang, Kode Pos 41312</div>
-                <div style="font-size:8px;">Laman: https://diskominfo.karawangkab.go.id &nbsp; Pos-El:
-                    diskominfo@karawangkab.go.id</div>
-            </td>
-        </tr>
-    </table>
+   <table class="kop">
+    <tr>
+        <td class="kop-logo-cell">
+            <img src="{{ asset('assets/logo-karawangkab.svg') }}" alt="Logo" class="kop-logo">
+        </td>
+        <td class="kop-text-cell">
+            <div class="k-pemerintah">PEMERINTAH KABUPATEN KARAWANG</div>
+            <div class="k-dinas">DINAS KOMUNIKASI DAN INFORMATIKA</div>
+            <div class="k-alamat1">Jl. Jenderal Ahmad Yani Nomor 1 Karawang, Kode Pos 41312</div>
+            <div class="k-alamat2">Laman: https://diskominfo.karawangkab.go.id &nbsp;&nbsp; Pos-El: diskominfo@karawangkab.go.id</div>
+        </td>
+        <td class="kop-spacer-cell"></td>
+    </tr>
+</table>
+<div class="line-thick"></div>
+<div class="line-thin"></div>
     <div class="meta-wrap">
         <div class="meta-left">
             <table>
@@ -71,7 +72,7 @@
                 id="prevPeriode">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span> per pukul 12.00 WIB.
         </p>
         <div class="surat-title"><span class="st-point">A.</span><span class="st-text">PENDAHULUAN</span></div>
-        <div class="surat-section-body">
+        <div class="surat-section-body b-section-body">
             <p>Berdasarkan Peraturan Menteri Komunikasi dan Informatika Republik Indonesia Nomor 4 Tahun 2024 tentang
                 Penyelenggaraan Urusan Pemerintahan Konkuren Bidang Komunikasi dan Informatika, Pasal 8 menjelaskan
                 bahwa Sub Kegiatan Monitoring Informasi Kebijakan, Opini, dan Aspirasi Publik, salah satu aktivitasnya
@@ -99,29 +100,20 @@
         <div class="surat-section-body">
             <p>Isu yang berkembang di Kabupaten Karawang saat ini didominasi oleh <span id="prevDominasi"
                     class="ph">...</span> dengan rekapitulasi sebagai berikut:</p>
-            <table class="tbl-isu">
-                <thead>
-                    <tr>
-                        <th class="th-no">No.</th>
-                        <th class="th-kategori">Kategori Isu</th>
-                        <th class="th-tanggal">Tanggal</th>
-                        <th class="th-berita">Judul Berita &amp; Sumber</th>
-                        <th class="th-aduan">Jml. Aduan</th>
-                        <th class="th-sumber">Sumber Platform</th>
-                        <th class="th-instansi">Instansi Terkait</th>
-                        <th class="th-rekkom">Rekomendasi Komunikasi</th>
-                    </tr>
-                </thead>
+           <table class="tbl-isu tbl-isu-b">
+                <colgroup>
+                    <col style="width:4.1%"><col style="width:12.5%"><col style="width:19.7%">
+                    <col style="width:7.6%"><col style="width:9.5%"><col style="width:12.4%"><col style="width:34.2%">
+                </colgroup>
                 <tbody id="prevIsuTable">
-                    <tr>
-                        <td class="td-center">1</td>
-                        <td class="ph">-</td>
-                        <td class="td-center ph">-</td>
-                        <td class="col-topik ph">-</td>
-                        <td class="td-center ph">-</td>
-                        <td class="td-center ph">-</td>
-                        <td class="col-instansi ph">-</td>
-                        <td class="col-rekkom ph">-</td>
+                    <tr class="b-row-header">
+                        <th class="b-th">No.</th>
+                        <th class="b-th">Kategori Isu</th>
+                        <th class="b-th">Judul Berita &amp; Sumber</th>
+                        <th class="b-th">Jml. Aduan</th>
+                        <th class="b-th">Sumber Platform</th>
+                        <th class="b-th">Instansi Terkait</th>
+                        <th class="b-th">Rekomendasi Komunikasi</th>
                     </tr>
                 </tbody>
             </table>
@@ -130,8 +122,8 @@
     </div>
 </div>
 
-<div id="paperMeasureC" class="measure-portrait">
-    <div class="surat-body">
+<div id="paperMeasureC" class="measure-portrait measure-c">
+    <div class="surat-body surat-body-c">
         <div class="surat-title"><span class="st-point">C.</span><span class="st-text">KESIMPULAN DAN PENUTUP</span>
         </div>
         <div class="surat-section-body">

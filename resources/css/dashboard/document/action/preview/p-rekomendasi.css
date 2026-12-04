@@ -1,37 +1,115 @@
 .measure-portrait {
     background: #fff;
     width: 473px;
-    padding: 13px 40px 56px 47px;
+    padding: 11px 34px 47px 39px;
     position: absolute;
     top: -99999px;
     left: 0;
     pointer-events: none;
     z-index: -1;
     box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.9px;
+    line-height: 1.5;
+    color: #000;
+}
+
+.measure-portrait.measure-c {
+    padding-top: 45px;
 }
 
 .measure-landscape {
     background: #fff;
     width: 669px;
-    padding: 13px 45px 40px 45px;
+    padding: 56px 34px 34px 34px;
     position: absolute;
     top: -99999px;
     left: 0;
     pointer-events: none;
     z-index: -1;
     box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8.9px;
+    line-height: 1.5;
+    color: #000;
 }
 
 .preview-sheet-viewport.landscape {
-    top: 13px;
-    left: 45px;
-    right: 45px;
+    top: 56px;
+    left: 34px;
+    right: 34px;
 }
 
 .preview-sheet-content {
     position: absolute;
     left: 0;
     width: 100%;
+}
+
+.b-th {
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    background: #fff;
+}
+.b-td {
+    vertical-align: top;
+}
+.b-td-no {
+    text-align: left;
+}
+.b-td-kategori {
+    text-align: left;
+}
+.b-td-berita,
+.b-td-rekkom {
+    text-align: justify;
+}
+.b-td-aduan,
+.b-td-sumber {
+    text-align: center;
+}
+.b-td-instansi {
+    text-align: left;
+}
+
+.b-judul-text {
+    display: block;
+    font-weight: normal;
+}
+.b-sumber-spacer {
+    display: block;
+    height: 1.8px;
+}
+.b-sumber-label {
+    display: block;
+    font-size: 6.55px;
+    color: #333;
+}
+.b-sumber-link {
+    display: block;
+    font-size: 6.55px;
+    color: #0066cc;
+    text-decoration: underline;
+    word-break: break-all;
+}
+.b-inst-list,
+.b-rekkom-list {
+    margin: 0;
+    padding: 0 0 0 9.5px;
+    list-style-position: outside;
+    font-size: 8.9px;
+}
+.b-inst-list li {
+    padding: 0 0 1.2px;
+}
+.b-rekkom-list li {
+    padding: 0 0 1.8px;
+    text-align: justify;
+}
+.b-inst-list li:last-child,
+.b-rekkom-list li:last-child {
+    padding-bottom: 0;
 }
 
 .ttd {
