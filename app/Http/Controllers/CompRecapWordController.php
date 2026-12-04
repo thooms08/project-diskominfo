@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DropExcel;
 use App\Models\InstansiAlias;
 use App\Models\Report;
 use App\Services\CompRecap\ComplaintAggregator;
@@ -9,6 +10,7 @@ use App\Services\CompRecap\DocxReportBuilder;
 use App\Services\CompRecap\ReportAssembler;
 use App\Services\CompRecap\TextHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class CompRecapWordController extends Controller
@@ -107,38 +109,83 @@ class CompRecapWordController extends Controller
      |   POST /comp-recap/download-word  bangun .docx dari hasil agregasi + template resmi
      ══════════════════════════════════════════════════════════════*/
 
-    private const STORE_DIR = 'app/comp-recap';
+    public const STORE_DIR = 'app/comp-recap';
+
+    private const FILE_SLOTS = [
+        'fileTangkar'      => ['max' => 262144, 'col' => 'file_tangkar',       'msg' => 'Unggah file pengaduan Tangkar.'],
+        'fileRekapTangkar' => ['max' => 30720,  'col' => 'file_rekap_tangkar', 'msg' => 'Unggah file rekapitulasi Tangkar.'],
+        'fileLapor'        => ['max' => 262144, 'col' => 'file_lapor',         'msg' => 'Unggah file pengaduan LAPOR!.'],
+        'fileRekapLapor'   => ['max' => 30720,  'col' => 'file_rekap_lapor',   'msg' => 'Unggah file rekapitulasi LAPOR!.'],
+    ];
 
     public function analyze(Request $request)
     {
         $request->validate([
-            'fileTangkar'      => 'required|file|mimes:xlsx|max:262144',
-            'fileRekapTangkar' => 'required|file|mimes:xlsx|max:30720',
-            'fileLapor'        => 'required|file|mimes:xlsx|max:262144',
-            'fileRekapLapor'   => 'required|file|mimes:xlsx|max:30720',
-            'bulan'            => 'required|integer|min:1|max:12',
+            'bulan'       => 'required|integer|min:1|max:12',
+            'prev_token'  => ['nullable', 'regex:/^[A-Za-z0-9]{40}$/'],
+            'report_uuid' => 'nullable|uuid|exists:reports,uuid',
         ], [
-            'fileTangkar.required'      => 'Unggah file pengaduan Tangkar.',
-            'fileRekapTangkar.required' => 'Unggah file rekapitulasi Tangkar.',
-            'fileLapor.required'        => 'Unggah file pengaduan LAPOR!.',
-            'fileRekapLapor.required'   => 'Unggah file rekapitulasi LAPOR!.',
-            'bulan.required'            => 'Pilih bulan laporan.',
-            '*.mimes'                   => 'Semua file harus berformat .xlsx.',
+            'bulan.required' => 'Pilih bulan laporan.',
         ]);
+
+        [$existingPaths, $existingMeta] = $this->resolveExistingFiles(
+            $request->input('prev_token'),
+            $request->input('report_uuid')
+        );
+
+        $fileRules = [];
+        $fileMsgs  = ['*.mimes' => 'Semua file harus berformat .xlsx.'];
+        foreach (self::FILE_SLOTS as $slot => $cfg) {
+            $hasExisting = isset($existingPaths[$slot]) && is_file($existingPaths[$slot]);
+            $fileRules[$slot] = ($hasExisting ? 'nullable' : 'required') . '|file|mimes:xlsx|max:' . $cfg['max'];
+            $fileMsgs[$slot . '.required'] = $cfg['msg'];
+        }
+        $request->validate($fileRules, $fileMsgs);
 
         @set_time_limit(0);
         @ini_set('memory_limit', '512M');
 
+        $this->cleanup();
+        $token  = Str::random(40);
+        $dir    = storage_path(self::STORE_DIR);
+        $tmpDir = $dir . '/tmp/' . $token;
+        if (!is_dir($tmpDir)) {
+            mkdir($tmpDir, 0755, true);
+        }
+
+        $paths     = [];
+        $filesMeta = [];
+        foreach (array_keys(self::FILE_SLOTS) as $slot) {
+            $dest = $tmpDir . '/' . $slot . '.xlsx';
+            if ($request->hasFile($slot)) {
+                $uploaded = $request->file($slot);
+                $filesMeta[$slot] = [
+                    'name' => $uploaded->getClientOriginalName(),
+                    'size' => (int) $uploaded->getSize(),
+                ];
+                $uploaded->move($tmpDir, $slot . '.xlsx');
+            } else {
+                copy($existingPaths[$slot], $dest);
+                $filesMeta[$slot] = $existingMeta[$slot] ?? [
+                    'name' => $slot . '.xlsx',
+                    'size' => (int) filesize($dest),
+                ];
+            }
+            $paths[$slot] = $dest;
+        }
+
         $agg = new ComplaintAggregator();
         try {
-            $t  = $agg->aggregate($request->file('fileTangkar')->getRealPath(), 'tangkar');
-            $l  = $agg->aggregate($request->file('fileLapor')->getRealPath(), 'lapor');
-            $rt = $agg->readRekapTangkar($request->file('fileRekapTangkar')->getRealPath());
-            $rl = $agg->readRekapLapor($request->file('fileRekapLapor')->getRealPath());
+            $t  = $agg->aggregate($paths['fileTangkar'], 'tangkar');
+            $l  = $agg->aggregate($paths['fileLapor'], 'lapor');
+            $rt = $agg->readRekapTangkar($paths['fileRekapTangkar']);
+            $rl = $agg->readRekapLapor($paths['fileRekapLapor']);
         } catch (\Throwable $e) {
+            File::deleteDirectory($tmpDir);
             return response()->json(['message' => $e->getMessage()], 422);
         }
         if (!$t['instansi'] || !$rt['rows']) {
+            File::deleteDirectory($tmpDir);
             return response()->json(['message' => 'Data Tangkar atau rekap Tangkar kosong.'], 422);
         }
 
@@ -154,16 +201,20 @@ class CompRecapWordController extends Controller
         $lapor   = ComplaintAggregator::applyRekap($laporRaw, $rl['rows']);
 
         $warnings = $this->consistencyWarnings($period, $t, $l, $rt, $tangkarRaw, $laporRaw, $tangkar, $lapor);
+        $meta = [
+            'rowsTangkar'     => $t['rows'],
+            'rowsLapor'       => $l['rows'],
+            'sheetTangkar'    => $t['sheet'],
+            'sheetLapor'      => $l['sheet'],
+            'instansiTangkar' => count($tangkar),
+            'instansiLapor'   => count($lapor),
+            'rekapFrom'       => $rt['from'],
+            'rekapTo'         => $rt['to'],
+        ];
 
-        $this->cleanup();
-        $token = Str::random(40);
-        $dir   = storage_path(self::STORE_DIR);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
         file_put_contents($dir . '/' . $token . '.json', json_encode([
             'tangkar' => $tangkar, 'lapor' => $lapor, 'laporHasPct' => $rl['hasPct'], 'tahun' => $tahun,
-            'meta' => ['rowsTangkar' => $t['rows'], 'rowsLapor' => $l['rows'], 'sheetTangkar' => $t['sheet'], 'sheetLapor' => $l['sheet']],
+            'warnings' => $warnings, 'files' => $filesMeta, 'meta' => $meta,
         ], JSON_UNESCAPED_UNICODE));
 
         return response()->json([
@@ -171,8 +222,8 @@ class CompRecapWordController extends Controller
             'periode'  => $period['rentang'],
             'tahun'    => $tahun,
             'warnings' => $warnings,
-            'meta'     => ['rowsTangkar' => $t['rows'], 'rowsLapor' => $l['rows'], 'instansiTangkar' => count($tangkar),
-                'instansiLapor' => count($lapor), 'rekapFrom' => $rt['from'], 'rekapTo' => $rt['to']],
+            'files'    => $filesMeta,
+            'meta'     => $meta,
         ]);
     }
 
@@ -256,18 +307,72 @@ class CompRecapWordController extends Controller
     {
         $v = $this->validateGenerate($request);
         [$d, $stored] = $this->assemble($v);
-        $asm = new ReportAssembler();
 
-        $unmatched = array_map(function ($u) use ($asm, $stored) {
-            return ['key' => $u['key'], 'name' => $u['name'], 'total' => $u['total'], 'decided' => (bool) ($u['decided'] ?? false),
-                'suggestion' => $asm->suggest($u, $stored['tangkar'])];
-        }, $d['unmatched']);
+        return response()->json($this->formatPreviewResponse($d, $stored, new ReportAssembler()));
+    }
 
-        return response()->json([
-            'preview'   => $asm->preview($d),
-            'unmatched' => $unmatched,
-            'options'   => array_map(fn($t) => ['key' => $t['key'], 'name' => mb_strtoupper($t['name'], 'UTF-8')], $stored['tangkar']),
-            'totals'    => $d['totals'],
+    /**
+     * Siapkan data awal halaman Edit untuk laporan yang dipilih.
+     */
+    public function buildEditData(Report $report): array
+    {
+        $report->load('dropExcel');
+
+        $base = [
+            'reportUuid'  => $report->uuid,
+            'namaLaporan' => $report->name,
+            'bulan'       => $report->bulan,
+            'namaTtd'     => $report->nama_ttd,
+            'nipTtd'      => $report->nip_ttd,
+            'pangkat'     => $report->pangkat,
+            'bulanTtd'    => $report->bulan_ttd,
+            'mapping'     => $report->mapping ?? [],
+            'files'       => [],
+            'hasSavedData'=> false,
+        ];
+
+        [$existingPaths, $filesMeta] = $this->resolveExistingFiles(null, $report->uuid);
+        $hasAllFiles = count($existingPaths) === count(self::FILE_SLOTS);
+        if (!$hasAllFiles || !$report->bulan) {
+            return $base;
+        }
+
+        $analysisFile = storage_path(self::STORE_DIR . '/reports/' . $report->uuid . '/analysis.json');
+        $stored = is_file($analysisFile) ? json_decode(file_get_contents($analysisFile), true) : null;
+        if (!is_array($stored) || empty($stored['tangkar'])) {
+            return $base;
+        }
+
+        $this->cleanup();
+        $token = Str::random(40);
+        $dir   = storage_path(self::STORE_DIR);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $stored['files'] = $filesMeta;
+        file_put_contents($dir . '/' . $token . '.json', json_encode($stored, JSON_UNESCAPED_UNICODE));
+
+        $asm    = new ReportAssembler();
+        $alias  = $this->mergedAliases($report->mapping ?? []);
+        $period = TextHelper::buildPeriod('bulanan', (int) $report->bulan, (string) ($stored['tahun'] ?? $report->tahun ?? date('Y')));
+        $d      = $asm->assemble($stored, $alias, $period);
+        $pv     = $this->formatPreviewResponse($d, $stored, $asm);
+
+        return array_merge($base, $pv, [
+            'hasSavedData' => true,
+            'token'        => $token,
+            'files'        => $filesMeta,
+            'analysis'     => [
+                'periode'  => $period['rentang'],
+                'tahun'    => $stored['tahun'] ?? $report->tahun,
+                'warnings' => $stored['warnings'] ?? [],
+                'meta'     => [
+                    'rowsTangkar'     => $stored['meta']['rowsTangkar'] ?? 0,
+                    'rowsLapor'       => $stored['meta']['rowsLapor'] ?? 0,
+                    'instansiTangkar' => count($stored['tangkar'] ?? []),
+                    'instansiLapor'   => count($stored['lapor'] ?? []),
+                ],
+            ],
         ]);
     }
 
@@ -319,14 +424,34 @@ class CompRecapWordController extends Controller
             return response()->json(['message' => 'Gagal membuat laporan: ' . $e->getMessage()], 500);
         }
 
-        Report::create([
-            'name'    => $v['namaLaporan'] ?? ('Laporan Pengaduan ' . $d['periode']['narasi']),
-            'user_id' => auth()->id(),
-        ]);
+        $reportData = [
+            'name'      => $v['namaLaporan'] ?? ('Laporan Pengaduan ' . $d['periode']['narasi']),
+            'bulan'     => (int) $v['bulan'],
+            'tahun'     => (string) ($stored['tahun'] ?? date('Y')),
+            'nama_ttd'  => $cfg['nama_ttd'],
+            'nip_ttd'   => $cfg['nip'],
+            'pangkat'   => $cfg['pangkat'],
+            'bulan_ttd' => $cfg['bulan_ttd'],
+            'mapping'   => $v['mapping'],
+        ];
+
+        if (!empty($v['reportUuid'])) {
+            $report = Report::where('uuid', $v['reportUuid'])->firstOrFail();
+            if ($report->user_id === null) {
+                $reportData['user_id'] = auth()->id();
+            }
+            $report->update($reportData);
+        } else {
+            $reportData['user_id'] = auth()->id();
+            $report = Report::create($reportData);
+        }
+
+        $this->persistReportFiles($report, $v['token'], $stored);
 
         $filename = 'Laporan-Pengaduan-' . preg_replace('/[^a-zA-Z0-9\-]/', '-', $d['periode']['header']) . '.docx';
         return response()->download($tmp, $filename, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Type'  => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'X-Report-Uuid' => $report->uuid,
         ])->deleteFileAfterSend(true);
     }
 
@@ -335,6 +460,7 @@ class CompRecapWordController extends Controller
         $v = $request->validate([
             'token'       => ['required', 'regex:/^[A-Za-z0-9]{40}$/'],
             'bulan'       => 'required|integer|min:1|max:12',
+            'reportUuid'  => 'nullable|uuid|exists:reports,uuid',
             'namaLaporan' => 'nullable|string|max:120',
             'namaTtd'     => 'nullable|string|max:120',
             'nipTtd'      => 'nullable|string|max:30',
@@ -361,12 +487,119 @@ class CompRecapWordController extends Controller
         }
         $stored = json_decode(file_get_contents($file), true);
 
-        $alias = InstansiAlias::query()->pluck('tangkar_key', 'lapor_key')->all();
-        foreach ($v['mapping'] as $laporKey => $tangkarKey) {
-            $alias[$laporKey] = $tangkarKey === '' ? null : $tangkarKey;
-        }
+        $alias  = $this->mergedAliases($v['mapping']);
         $period = TextHelper::buildPeriod('bulanan', (int) $v['bulan'], (string) ($stored['tahun'] ?? date('Y')));
         return [(new ReportAssembler())->assemble($stored, $alias, $period), $stored];
+    }
+
+    private function mergedAliases(array $overrides): array
+    {
+        $alias = InstansiAlias::query()->pluck('tangkar_key', 'lapor_key')->all();
+        foreach ($overrides as $laporKey => $tangkarKey) {
+            $alias[$laporKey] = $tangkarKey === '' ? null : $tangkarKey;
+        }
+        return $alias;
+    }
+
+    private function formatPreviewResponse(array $d, array $stored, ReportAssembler $asm): array
+    {
+        $unmatched = array_map(function ($u) use ($asm, $stored) {
+            return [
+                'key'        => $u['key'],
+                'name'       => $u['name'],
+                'total'      => $u['total'],
+                'decided'    => (bool) ($u['decided'] ?? false),
+                'suggestion' => $asm->suggest($u, $stored['tangkar']),
+            ];
+        }, $d['unmatched']);
+
+        return [
+            'preview'   => $asm->preview($d),
+            'unmatched' => $unmatched,
+            'options'   => array_map(fn($t) => ['key' => $t['key'], 'name' => mb_strtoupper($t['name'], 'UTF-8')], $stored['tangkar']),
+            'totals'    => $d['totals'],
+        ];
+    }
+
+    /**
+     * Cari file Excel tersimpan dari sesi sebelumnya (prev_token) atau dari riwayat laporan (report_uuid).
+     * @return array{0:array<string,string>,1:array<string,array{name:string,size:int}>}
+     */
+    private function resolveExistingFiles(?string $prevToken, ?string $reportUuid): array
+    {
+        $paths = [];
+        $meta  = [];
+
+        if ($prevToken) {
+            $jsonFile = storage_path(self::STORE_DIR . '/' . $prevToken . '.json');
+            $stored   = is_file($jsonFile) ? json_decode(file_get_contents($jsonFile), true) : null;
+            $tmpDir   = storage_path(self::STORE_DIR . '/tmp/' . $prevToken);
+            foreach (array_keys(self::FILE_SLOTS) as $slot) {
+                $p = $tmpDir . '/' . $slot . '.xlsx';
+                if (is_file($p)) {
+                    $paths[$slot] = $p;
+                    $meta[$slot]  = $stored['files'][$slot] ?? ['name' => $slot . '.xlsx', 'size' => (int) filesize($p)];
+                }
+            }
+        }
+
+        if ($reportUuid) {
+            $report = Report::with('dropExcel')->where('uuid', $reportUuid)->first();
+            $drop   = $report?->dropExcel;
+            if ($drop) {
+                foreach (self::FILE_SLOTS as $slot => $cfg) {
+                    if (isset($paths[$slot])) {
+                        continue;
+                    }
+                    $rel = $drop->{$cfg['col']} ?? null;
+                    $abs = $rel ? storage_path('app/' . $rel) : null;
+                    if ($abs && is_file($abs)) {
+                        $paths[$slot] = $abs;
+                        $meta[$slot]  = $drop->files_meta[$slot] ?? ['name' => basename($abs), 'size' => (int) filesize($abs)];
+                    }
+                }
+            }
+        }
+
+        return [$paths, $meta];
+    }
+
+    private function persistReportFiles(Report $report, string $token, array $stored): void
+    {
+        $relDir = 'comp-recap/reports/' . $report->uuid;
+        $absDir = storage_path('app/' . $relDir);
+        if (!is_dir($absDir)) {
+            mkdir($absDir, 0755, true);
+        }
+
+        $tmpDir    = storage_path(self::STORE_DIR . '/tmp/' . $token);
+        $dropData  = [];
+        $filesMeta = $stored['files'] ?? [];
+        $existing  = $report->dropExcel;
+
+        foreach (self::FILE_SLOTS as $slot => $cfg) {
+            $destRel = $relDir . '/' . $slot . '.xlsx';
+            $destAbs = $absDir . '/' . $slot . '.xlsx';
+            $srcTmp  = $tmpDir . '/' . $slot . '.xlsx';
+            if (is_file($srcTmp)) {
+                copy($srcTmp, $destAbs);
+            }
+            if (is_file($destAbs)) {
+                $dropData[$cfg['col']] = $destRel;
+                if (!isset($filesMeta[$slot])) {
+                    $filesMeta[$slot] = $existing?->files_meta[$slot] ?? [
+                        'name' => $slot . '.xlsx',
+                        'size' => (int) filesize($destAbs),
+                    ];
+                }
+            }
+        }
+
+        $stored['files'] = $filesMeta;
+        file_put_contents($absDir . '/analysis.json', json_encode($stored, JSON_UNESCAPED_UNICODE));
+
+        $dropData['files_meta'] = $filesMeta;
+        DropExcel::updateOrCreate(['report_id' => $report->id], $dropData);
     }
 
     /** Tahun laporan: dari rekap Tangkar (akhir lalu awal rentang), lalu tanggal pengaduan, terakhir tahun berjalan. */
@@ -383,9 +616,15 @@ class CompRecapWordController extends Controller
     /** Hapus hasil sementara > 1 hari. */
     private function cleanup(): void
     {
+        $cutoff = time() - 86400;
         foreach (glob(storage_path(self::STORE_DIR . '/*.json')) ?: [] as $f) {
-            if (filemtime($f) < time() - 86400) {
+            if (filemtime($f) < $cutoff) {
                 @unlink($f);
+            }
+        }
+        foreach (glob(storage_path(self::STORE_DIR . '/tmp/*'), GLOB_ONLYDIR) ?: [] as $d) {
+            if (filemtime($d) < $cutoff) {
+                File::deleteDirectory($d);
             }
         }
     }

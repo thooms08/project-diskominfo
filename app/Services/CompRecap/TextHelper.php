@@ -199,15 +199,15 @@ final class TextHelper
         return implode('', $out);
     }
 
-    /** Persentase 2 desimal, koma, nol di belakang dibuang: 99,84 | 100 | 92,5 */
+    /** Persentase 2 desimal, koma, nol di belakang dibuang, diikuti '%': 99,84% | 100% | 92,5% */
     public static function fmtPct(int $selesai, int $total): string
     {
         if ($total <= 0) {
-            return '0';
+            return '0%';
         }
         $v = round($selesai * 100.0 / $total + 1e-9, 2);
         $s = rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.');
-        return str_replace('.', ',', $s);
+        return str_replace('.', ',', $s) . '%';
     }
 
     public static function pctInt(int $selesai, int $total): int

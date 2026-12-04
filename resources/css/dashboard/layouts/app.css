@@ -288,6 +288,7 @@ body {
     flex-direction: column-reverse;
     align-items: flex-start;
     gap: 12px;
+    pointer-events: none;
 }
 
 .fab-main {
@@ -298,6 +299,7 @@ body {
     color: var(--md-on-primary);
     border: none;
     cursor: pointer;
+    pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -349,6 +351,7 @@ body {
     flex-direction: column-reverse;
     gap: 10px;
     align-items: flex-start;
+    pointer-events: none;
 }
 
 .fab-item {

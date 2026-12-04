@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/create-pdf',    [CompRecapController::class,     'createPdf'])->name('create-pdf');
         Route::post('/analyze',      [CompRecapWordController::class, 'analyze'])->name('analyze');
         Route::post('/preview',      [CompRecapWordController::class, 'preview'])->name('preview');
+        Route::get('/{report}/edit', [CompRecapController::class,     'edit'])->name('edit');
         Route::get('/{report}',      [CompRecapController::class,     'show'])->name('show');
         Route::delete('/{report}',   [CompRecapController::class,     'destroy'])->name('destroy');
         Route::post('/download-word',[CompRecapWordController::class, 'downloadWord'])->name('download-word');

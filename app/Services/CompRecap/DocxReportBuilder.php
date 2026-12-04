@@ -125,9 +125,6 @@ class DocxReportBuilder
         $this->setRuns($p, sprintf('Total pengaduan sejumlah %d (%s) pengaduan melalui SP4N Lapor!', $L['total'], TextHelper::terbilang($L['total'])));
         $newStat[] = $p;
 
-        $rowsOf = fn(array $list, string $f) => array_values(array_map(
-            fn($x) => [mb_strtoupper($x['name'], 'UTF-8'), $x[$f]],
-            array_filter($list, fn($x) => $x[$f] > 0)));
         $statBlock = function (int $n, string $platform, string $kind, string $none, array $rows) use (&$newStat, $proto, $statTable): void {
             if ($n > 0) {
                 if ($kind === 'menunggu') {
@@ -151,10 +148,10 @@ class DocxReportBuilder
             $this->setRuns($it, $none);
             $newStat[] = $it;
         };
-        $rowsTm = $rowsOf($tangkar, 'menunggu');
-        $rowsLm = $rowsOf($lapor, 'menunggu');
-        $rowsTp = $rowsOf($tangkar, 'proses');
-        $rowsLp = $rowsOf($lapor, 'proses');
+        $rowsTm = ReportAssembler::statusRows($tangkar, 'menunggu');
+        $rowsLm = ReportAssembler::statusRows($lapor, 'menunggu');
+        $rowsTp = ReportAssembler::statusRows($tangkar, 'proses');
+        $rowsLp = ReportAssembler::statusRows($lapor, 'proses');
         $statBlock($T['menunggu'], 'di Aplikasi Tangkar', 'menunggu', 'Tidak ada pengaduan yang menunggu pada Aplikasi Tangkar', $rowsTm);
         $statBlock($L['menunggu'], 'di SP4N Lapor!', 'menunggu', 'Tidak ada pengaduan yang menunggu pada SP4N Lapor!', $rowsLm);
         $statBlock($T['proses'], 'di Aplikasi Tangkar', 'proses', 'Tidak ada pengaduan yang masih dalam proses di Aplikasi Tangkar', $rowsTp);
@@ -414,7 +411,7 @@ class DocxReportBuilder
 
         // ── token teks (kata pengantar, dll.) ────────────────────
         $tok = [
-            '${NARASI}' => $narasi, '${TAHUN}' => $per['tahun'], '${BULAN_TTD}' => $cfg['bulan_ttd'],
+            '${NARASI}' => $narasi, '${TAHUN}' => '2025', '${BULAN_TTD}' => $cfg['bulan_ttd'],
             '${NAMA_TTD}' => $cfg['nama_ttd'], '${PANGKAT}' => $cfg['pangkat'], '${NIP}' => $cfg['nip'],
         ];
         $left = [];

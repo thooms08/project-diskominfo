@@ -27,9 +27,9 @@
                 </td>
                 <td>
                     <div class="d-flex gap-1">
-                        <a href="{{ route('comp-recap.show', $report->uuid) }}"
-                           class="btn-aksi btn-aksi-edit" title="Lihat Detail">
-                            <i class="fa-solid fa-eye"></i>
+                        <a href="{{ route('comp-recap.edit', $report->uuid) }}"
+                           class="btn-aksi btn-aksi-edit" title="Edit Laporan">
+                            <i class="fa-solid fa-pen"></i>
                         </a>
                         <button type="button"
                                 class="btn-aksi btn-aksi-hapus btn-konfirmasi-hapus"

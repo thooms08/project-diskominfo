@@ -1,5 +1,5 @@
 @extends('dashboard.layouts.app')
-@section('title', 'Buat Laporan Word')
+@section('title', isset($report) ? 'Edit Laporan Word' : 'Buat Laporan Word')
 @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 @endpush
@@ -7,7 +7,7 @@
 
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-        <h4 class="page-title mb-1">Buat Laporan Word</h4>
+        <h4 class="page-title mb-1">{{ isset($report) ? 'Edit Laporan Word' : 'Buat Laporan Word' }}</h4>
         <p class="text-secondary mb-0" style="font-size:0.95rem;">
             Unggah data pengaduan dan rekapitulasi Tangkar &amp; SP4N LAPOR! (.xlsx, periode yang sama). Sistem menghitung jumlah instansi, urutan, dan jumlah pengaduan secara otomatis, lalu pratinjau sebelum mengunduh.
         </p>
@@ -29,6 +29,13 @@
 
         <div class="word-panel-body">
 
+            @if(isset($report) && empty($editData['hasSavedData']))
+                <div class="alert alert-info py-2 px-3 mb-3" style="font-size:0.8rem;border-radius:10px;">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Riwayat laporan ini belum memiliki periode dan empat file Excel tersimpan. Pilih periode dan unggah keempat file Excel sekali untuk melengkapi laporan ini.
+                </div>
+            @endif
+
             {{-- SEKSI 1: INFO LAPORAN --}}
             <div class="word-section-label">
                 <i class="fa-solid fa-circle-info"></i> Informasi Laporan
@@ -39,16 +46,20 @@
                 <input type="text" id="inputNamaLaporan"
                        class="form-control form-control-sm"
                        placeholder="cth. Laporan Pengaduan Agustus 2025"
-                       maxlength="120">
+                       maxlength="120"
+                       value="{{ $editData['namaLaporan'] ?? '' }}">
             </div>
 
             <div class="mb-4">
                 <label class="word-field-label" for="selectBulan">Periode Laporan <span class="text-danger">*</span></label>
                 <select id="selectBulan" class="form-select form-select-sm">
                     <option value="">-- Pilih Bulan --</option>
-                    @php $bulanList = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; @endphp
+                    @php
+                        $bulanList = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                        $selectedBulan = $editData['bulan'] ?? null;
+                    @endphp
                     @foreach($bulanList as $i => $bln)
-                        <option value="{{ $i+1 }}">{{ $bln }}</option>
+                        <option value="{{ $i+1 }}" @selected((int) $selectedBulan === ($i + 1))>{{ $bln }}</option>
                     @endforeach
                 </select>
                 <div class="word-hint-format mt-1">
@@ -140,25 +151,25 @@
                 <label class="word-field-label" for="inputNamaTtd">Nama Kepala Dinas</label>
                 <input type="text" id="inputNamaTtd" class="form-control form-control-sm"
                        placeholder="cth. POLTAK S.M.L. TORUAN S.STP., MM"
-                       value="POLTAK S.M.L. TORUAN S.STP., MM">
+                       value="{{ $editData['namaTtd'] ?? 'POLTAK S.M.L. TORUAN S.STP., MM' }}">
             </div>
             <div class="mb-3">
                 <label class="word-field-label" for="inputNipTtd">NIP</label>
                 <input type="text" id="inputNipTtd" class="form-control form-control-sm"
                        placeholder="cth. 19760726 199603 1 003"
-                       value="19760726 199603 1 003">
+                       value="{{ $editData['nipTtd'] ?? '19760726 199603 1 003' }}">
             </div>
             <div class="mb-4">
                 <label class="word-field-label" for="inputPangkat">Pangkat / Golongan</label>
                 <input type="text" id="inputPangkat" class="form-control form-control-sm"
                        placeholder="cth. Pembina Tingkat I"
-                       value="Pembina Tingkat I">
+                       value="{{ $editData['pangkat'] ?? 'Pembina Tingkat I' }}">
             </div>
             <div class="mb-4">
                 <label class="word-field-label" for="inputBulanTtd">Bulan &amp; Tahun Penandatanganan</label>
                 <input type="text" id="inputBulanTtd" class="form-control form-control-sm"
                        placeholder="cth. {{ \App\Services\CompRecap\TextHelper::BULAN[(int) date('n')] }} {{ date('Y') }}"
-                       value="{{ \App\Services\CompRecap\TextHelper::BULAN[(int) date('n')] }} {{ date('Y') }}">
+                       value="{{ $editData['bulanTtd'] ?? (\App\Services\CompRecap\TextHelper::BULAN[(int) date('n')] . ' ' . date('Y')) }}">
             </div>
 
             {{-- ERROR --}}
@@ -176,7 +187,8 @@
                 </button>
                 <button type="button" id="btnDownloadWord"
                         class="word-btn-download w-100 d-flex align-items-center justify-content-center gap-2 d-none">
-                    <i class="fa-solid fa-file-word"></i> Unduh Laporan Word (.docx)
+                    <i class="fa-solid fa-file-word"></i>
+                    <span id="btnDownloadWordLabel">{{ isset($report) ? 'Simpan Perubahan & Unduh Word' : 'Unduh Laporan Word (.docx)' }}</span>
                 </button>
             </div>
 
@@ -227,6 +239,7 @@ window.__COMP_CSRF__             = "{{ csrf_token() }}";
 window.__COMP_DOWNLOAD_WORD_URL__= "{{ route('comp-recap.download-word') }}";
 window.__COMP_ANALYZE_URL__      = "{{ route('comp-recap.analyze') }}";
 window.__COMP_PREVIEW_URL__      = "{{ route('comp-recap.preview') }}";
+window.__COMP_EDIT_DATA__        = @json($editData ?? null);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endpush

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Report extends Model
@@ -12,6 +13,18 @@ class Report extends Model
         'uuid',
         'name',
         'user_id',
+        'bulan',
+        'tahun',
+        'nama_ttd',
+        'nip_ttd',
+        'pangkat',
+        'bulan_ttd',
+        'mapping',
+    ];
+
+    protected $casts = [
+        'bulan'   => 'integer',
+        'mapping' => 'array',
     ];
 
     protected static function booted(): void
@@ -26,6 +39,11 @@ class Report extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function dropExcel(): HasOne
+    {
+        return $this->hasOne(DropExcel::class);
     }
 
     public function getRouteKeyName(): string

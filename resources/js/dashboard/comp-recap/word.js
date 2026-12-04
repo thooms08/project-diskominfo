@@ -18,7 +18,17 @@
     var BULAN_LABEL = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-    var state = { token: null, analyzedKey: null, mapping: {}, unmatched: [], options: [] };
+    var editData = window.__COMP_EDIT_DATA__ || null;
+    var state = {
+        reportUuid: editData ? editData.reportUuid : null,
+        token: null,
+        lastToken: null,
+        analyzedKey: null,
+        mapping: (editData && editData.mapping && !Array.isArray(editData.mapping)) ? Object.assign({}, editData.mapping) : {},
+        unmatched: [],
+        options: [],
+        savedFiles: (editData && editData.files && !Array.isArray(editData.files)) ? Object.assign({}, editData.files) : {}
+    };
 
     var selBulan = $("selectBulan");
     var btnPreview = $("btnPreview"), btnDownload = $("btnDownloadWord");
@@ -42,7 +52,11 @@
         if (msg) $("loadingMsg").textContent = msg;
         $("loadingOverlay").classList.toggle("d-none", !on);
     }
-    function fmtMB(b) { return (b / 1048576).toFixed(1) + " MB"; }
+    function fmtSize(b) {
+        if (!b && b !== 0) return "";
+        if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + " KB";
+        return (b / 1048576).toFixed(1) + " MB";
+    }
 
     /* ─── periode: cukup nama bulan (data selalu dihitung dari Januari; tahun mengikuti data Excel) ─── */
     function periodParams() {
@@ -54,8 +68,26 @@
     selBulan.addEventListener("change", invalidateAnalysis);
 
     /* ─── upload zone ─── */
-    function wireZone(zoneId, inputId, nameId) {
+    function renderFileSlot(zoneId, inputId, nameId) {
         var zone = $(zoneId), input = $(inputId), name = $(nameId);
+        var f = input.files[0];
+        var sf = state.savedFiles && state.savedFiles[inputId];
+        if (f) {
+            name.classList.remove("d-none");
+            name.textContent = f.name + " (" + fmtSize(f.size) + ")";
+            zone.classList.add("has-file");
+        } else if (sf) {
+            name.classList.remove("d-none");
+            name.textContent = sf.name + " (" + fmtSize(sf.size) + ") · tersimpan";
+            zone.classList.add("has-file");
+        } else {
+            name.classList.add("d-none");
+            name.textContent = "";
+            zone.classList.remove("has-file");
+        }
+    }
+    function wireZone(zoneId, inputId, nameId) {
+        var zone = $(zoneId), input = $(inputId);
         zone.addEventListener("click", function () { input.click(); });
         ["dragenter", "dragover"].forEach(function (ev) {
             zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("is-drag"); });
@@ -68,20 +100,23 @@
         });
         input.addEventListener("click", function (e) { e.stopPropagation(); });
         input.addEventListener("change", function () {
-            var f = input.files[0];
-            name.classList.toggle("d-none", !f);
-            name.textContent = f ? f.name + " (" + fmtMB(f.size) + ")" : "";
-            zone.classList.toggle("has-file", !!f);
+            renderFileSlot(zoneId, inputId, nameId);
             invalidateAnalysis();
         });
     }
-    wireZone("dropZoneTangkar", "fileTangkar", "nameTangkar");
-    wireZone("dropZoneRekapTangkar", "fileRekapTangkar", "nameRekapTangkar");
-    wireZone("dropZoneLapor", "fileLapor", "nameLapor");
-    wireZone("dropZoneRekap", "fileRekapLapor", "nameRekap");
+    var ZONES = [
+        ["dropZoneTangkar", "fileTangkar", "nameTangkar"],
+        ["dropZoneRekapTangkar", "fileRekapTangkar", "nameRekapTangkar"],
+        ["dropZoneLapor", "fileLapor", "nameLapor"],
+        ["dropZoneRekap", "fileRekapLapor", "nameRekap"]
+    ];
+    ZONES.forEach(function (z) { wireZone(z[0], z[1], z[2]); });
     var FILE_IDS = ["fileTangkar", "fileRekapTangkar", "fileLapor", "fileRekapLapor"];
+    function hasFileForSlot(id) {
+        return $(id).files.length > 0 || Boolean(state.savedFiles && state.savedFiles[id]);
+    }
     function allFilesChosen() {
-        return FILE_IDS.every(function (id) { return $(id).files.length > 0; });
+        return FILE_IDS.every(hasFileForSlot);
     }
 
     function invalidateAnalysis() {
@@ -89,7 +124,6 @@
         btnDownload.classList.add("d-none");
         btnPreview.disabled = !allFilesChosen();
     }
-    btnPreview.disabled = true;
 
     /* ─── HTTP ─── */
     function parseJsonError(res, data) {
@@ -106,7 +140,9 @@
     function baseBody() {
         var p = periodParams();
         return {
-            token: state.token, bulan: p.bulan ? parseInt(p.bulan, 10) : null,
+            token: state.token,
+            reportUuid: state.reportUuid || null,
+            bulan: p.bulan ? parseInt(p.bulan, 10) : null,
             mapping: state.mapping,
             namaLaporan: $("inputNamaLaporan").value.trim() || null,
             namaTtd: $("inputNamaTtd").value.trim() || null,
@@ -127,15 +163,22 @@
                 loading(true, "Membaca & menghitung data Excel… (file besar dapat memakan waktu)");
                 var fd = new FormData();
                 var p = periodParams();
-                FILE_IDS.forEach(function (id) { fd.append(id, $(id).files[0]); });
+                FILE_IDS.forEach(function (id) {
+                    if ($(id).files[0]) fd.append(id, $(id).files[0]);
+                });
                 fd.append("bulan", p.bulan);
+                if (state.lastToken) fd.append("prev_token", state.lastToken);
+                if (state.reportUuid) fd.append("report_uuid", state.reportUuid);
                 var res = await fetch(window.__COMP_ANALYZE_URL__, {
                     method: "POST", headers: { "Accept": "application/json", "X-CSRF-TOKEN": CSRF }, body: fd
                 });
                 var data = await res.json().catch(function () { return null; });
                 if (!res.ok) throw new Error(parseJsonError(res, data));
+                var hadPrevious = Boolean(state.lastToken || state.reportUuid);
                 state.token = data.token;
-                state.mapping = {};
+                state.lastToken = data.token;
+                if (data.files) state.savedFiles = data.files;
+                if (!hadPrevious) state.mapping = {};
                 renderNotes(data);
             }
             loading(true, "Menyusun pratinjau…");
@@ -147,18 +190,22 @@
         }
     });
 
-    async function refreshPreview(firstTime) {
-        var res = await postJson(window.__COMP_PREVIEW_URL__, baseBody());
-        var data = await res.json().catch(function () { return null; });
-        if (!res.ok) throw new Error(parseJsonError(res, data));
-        state.options = data.options;
-        state.unmatched = data.unmatched;
+    function applyPreviewPayload(data) {
+        state.options = data.options || [];
+        state.unmatched = data.unmatched || [];
         renderMapping();
         renderPreview(data.preview);
         $("previewPlaceholder").classList.add("d-none");
         $("wordPaperWrap").classList.remove("d-none");
         $("previewStatus").textContent = data.totals.tangkar.total + " pengaduan Tangkar · " + data.totals.lapor.total + " LAPOR!";
         btnDownload.classList.remove("d-none");
+    }
+
+    async function refreshPreview(firstTime) {
+        var res = await postJson(window.__COMP_PREVIEW_URL__, baseBody());
+        var data = await res.json().catch(function () { return null; });
+        if (!res.ok) throw new Error(parseJsonError(res, data));
+        applyPreviewPayload(data);
     }
 
     /* ─── ringkasan & peringatan ─── */
@@ -266,12 +313,19 @@
         showError("");
         if (!state.token) return showError("Lakukan analisis & pratinjau terlebih dahulu.");
         if (!$("inputNamaLaporan").value.trim()) return showError("Isi Nama Laporan.");
+        var wasEdit = Boolean(state.reportUuid);
         try {
             loading(true, "Membuat file Word…");
             var res = await postJson(window.__COMP_DOWNLOAD_WORD_URL__, baseBody());
             if (!res.ok) {
                 var data = await res.json().catch(function () { return null; });
                 throw new Error(parseJsonError(res, data));
+            }
+            var newUuid = res.headers.get("X-Report-Uuid");
+            if (newUuid) {
+                state.reportUuid = newUuid;
+                var lbl = $("btnDownloadWordLabel");
+                if (lbl) lbl.textContent = "Simpan Perubahan & Unduh Word";
             }
             var cd = res.headers.get("Content-Disposition") || "";
             var m = /filename="?([^";]+)"?/i.exec(cd);
@@ -282,7 +336,12 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
             if (window.Swal) {
-                Swal.fire({ icon: "success", title: "Laporan dibuat", text: "File Word berhasil diunduh.", confirmButtonText: "OK" });
+                Swal.fire({
+                    icon: "success",
+                    title: wasEdit ? "Perubahan disimpan" : "Laporan dibuat",
+                    text: wasEdit ? "Riwayat laporan diperbarui dan file Word berhasil diunduh." : "File Word berhasil diunduh.",
+                    confirmButtonText: "OK"
+                });
             }
         } catch (e) {
             showError(e.message || "Gagal membuat laporan.");
@@ -290,5 +349,15 @@
             loading(false);
         }
     });
+
+    /* ─── inisialisasi mode edit / tambah ─── */
+    ZONES.forEach(function (z) { renderFileSlot(z[0], z[1], z[2]); });
+    btnPreview.disabled = !allFilesChosen();
+    if (editData && editData.hasSavedData) {
+        state.token = editData.token;
+        state.lastToken = editData.token;
+        if (editData.analysis) renderNotes(editData.analysis);
+        applyPreviewPayload(editData);
+    }
 
 })();

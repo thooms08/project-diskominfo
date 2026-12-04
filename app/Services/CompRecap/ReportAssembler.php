@@ -133,6 +133,23 @@ class ReportAssembler
         return trim(preg_replace('/\s+/u', ' ', $k));
     }
 
+    /**
+     * Baris tabel status BAB I (Menunggu / Proses), diurutkan dari jumlah terbanyak ke terkecil.
+     * @return array<int,array{0:string,1:int}>
+     */
+    public static function statusRows(array $list, string $field): array
+    {
+        $rows = [];
+        foreach ($list as $x) {
+            $val = (int) ($x[$field] ?? 0);
+            if ($val > 0) {
+                $rows[] = [mb_strtoupper($x['name'], 'UTF-8'), $val];
+            }
+        }
+        usort($rows, fn($a, $b) => $b[1] <=> $a[1]);
+        return $rows;
+    }
+
     /** Model pratinjau (teks identik dengan isi .docx). */
     public function preview(array $d): array
     {
@@ -162,13 +179,10 @@ class ReportAssembler
                 'total' => $n,
             ];
         };
-        $rowsOf = fn(array $list, string $f, bool $upper) => array_map(
-            fn($x) => [$upper ? mb_strtoupper($x['name'], 'UTF-8') : $x['name'], $x[$f]],
-            array_values(array_filter($list, fn($x) => $x[$f] > 0)));
-        $stat($T['menunggu'], 'di Aplikasi Tangkar', 'menunggu', $rowsOf($d['tangkar'], 'menunggu', true), 'Tidak ada pengaduan yang menunggu pada Aplikasi Tangkar');
-        $stat($L['menunggu'], 'di SP4N Lapor!', 'menunggu', $rowsOf($d['lapor'], 'menunggu', true), 'Tidak ada pengaduan yang menunggu pada SP4N Lapor!');
-        $stat($T['proses'], 'di Aplikasi Tangkar', 'proses', $rowsOf($d['tangkar'], 'proses', true), 'Tidak ada pengaduan yang masih dalam proses di Aplikasi Tangkar');
-        $stat($L['proses'], 'di SP4N Lapor!', 'proses', $rowsOf($d['lapor'], 'proses', true), 'Tidak ada pengaduan yang masih dalam proses di SP4N Lapor!');
+        $stat($T['menunggu'], 'di Aplikasi Tangkar', 'menunggu', self::statusRows($d['tangkar'], 'menunggu'), 'Tidak ada pengaduan yang menunggu pada Aplikasi Tangkar');
+        $stat($L['menunggu'], 'di SP4N Lapor!', 'menunggu', self::statusRows($d['lapor'], 'menunggu'), 'Tidak ada pengaduan yang menunggu pada SP4N Lapor!');
+        $stat($T['proses'], 'di Aplikasi Tangkar', 'proses', self::statusRows($d['tangkar'], 'proses'), 'Tidak ada pengaduan yang masih dalam proses di Aplikasi Tangkar');
+        $stat($L['proses'], 'di SP4N Lapor!', 'proses', self::statusRows($d['lapor'], 'proses'), 'Tidak ada pengaduan yang masih dalam proses di SP4N Lapor!');
 
         $top = function (array $list): array {
             usort($list, fn($x, $y) => $y['total'] <=> $x['total']); // urut total menurun (stabil)

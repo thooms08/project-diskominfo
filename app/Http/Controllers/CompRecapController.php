@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 
 class CompRecapController extends Controller
 {
@@ -60,12 +60,23 @@ class CompRecapController extends Controller
 
     public function show(Report $report)
     {
-        return view('dashboard.com-recap.show', compact('report'));
+        return redirect()->route('comp-recap.edit', $report);
+    }
+
+    public function edit(Report $report)
+    {
+        $editData = app(CompRecapWordController::class)->buildEditData($report);
+
+        return view('dashboard.com-recap.action.word', compact('report', 'editData'));
     }
 
     public function destroy(Report $report)
     {
         $name = $report->name;
+        $dir = storage_path(CompRecapWordController::STORE_DIR . '/reports/' . $report->uuid);
+        if (is_dir($dir)) {
+            File::deleteDirectory($dir);
+        }
         $report->delete();
 
         return redirect()->route('comp-recap.index')
