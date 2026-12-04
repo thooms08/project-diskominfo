@@ -136,22 +136,21 @@
         <div style="margin-top:18px;">
             <table class="ttd">
                 <tr>
-                    <td style="font-weight:bold; font-size:11px; text-align:left; padding-bottom:8px; line-height:1.3;">
+                    <td style="font-weight:bold; font-size:7.75px; text-align:left; padding-bottom:5px; line-height:1.3;">
                         KEPALA DINAS KOMUNIKASI DAN INFORMATIKA<br>KABUPATEN KARAWANG
                     </td>
                 </tr>
                 <tr>
                     <td>
-                        <table style="width:100%; border:1px solid #000; border-collapse:collapse;">
+                        <table style="width:100%; border:0.6px solid #000; border-collapse:collapse;">
                             <tr>
-                                <td style="width:52px; vertical-align:top; padding:8px 4px 8px 8px;">
+                                <td style="width:31px; vertical-align:top; padding:5px 2.5px 5px 5px;">
                                     <img src="{{ asset('assets/logo-karawangkab.svg') }}" alt="Logo"
-                                        style="width:46px; height:auto;">
+                                        style="width:27px; height:auto;">
                                 </td>
-                                <td
-                                    style="vertical-align:top; font-size:9px; line-height:1.4; text-align:left; padding:8px 8px 8px 0;">
+                                <td style="vertical-align:top; font-size:6.55px; line-height:1.4; text-align:left; padding:5px 5px 5px 0;">
                                     <div>Ditandatangani secara elektronik oleh:</div>
-                                    <div style="height:36px;"></div>
+                                    <div style="height:21px;"></div>
                                     <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
                                     <div>Pembina Utama Muda</div>
                                 </td>
@@ -161,9 +160,9 @@
                 </tr>
             </table>
         </div>
-        <div style="margin-top:18px; font-size:11px;">
+        <div style="margin-top:11px; font-size:7.75px;">
             <div>Tembusan:</div>
-            <ol class="surat-list" style="margin-top:2px;">
+            <ol class="surat-list" style="margin-top:1px;">
                 <li>Bupati Karawang;</li>
                 <li>Wakil Bupati Karawang;</li>
                 <li>Sekretaris Daerah Kabupaten Karawang.</li>

@@ -2,9 +2,9 @@
     "use strict";
     if (!document.getElementById("formRekomendasi")) return;
 
-    var SHEET_H = 791;
-    var PAD_TOP = 13;
-    var PAD_BOT = 56;
+    var SHEET_H = 669;
+    var PAD_TOP = 11;
+    var PAD_BOT = 47;
     var CONTENT_H = SHEET_H - PAD_TOP - PAD_BOT;
 
     function esc(s) {
@@ -82,86 +82,99 @@
 
         var tbody = document.getElementById("prevIsuTable");
         if (tbody) {
-            tbody.innerHTML = "";
+            // Hapus hanya baris data; baris header (.b-row-header) tetap
+            Array.from(tbody.querySelectorAll(".b-row-data")).forEach(function (r) { r.remove(); });
             document.querySelectorAll(".isu-item").forEach(function (card, i) {
-                var cat = (card.querySelector(".isu-category") || { value: "" }).value.trim();
-                var compl = (card.querySelector(".isu-complaints") || { value: "" }).value.trim();
+                var cat    = (card.querySelector(".isu-category")   || { value: "" }).value.trim();
+                var compl  = (card.querySelector(".isu-complaints") || { value: "" }).value.trim();
 
-                var agencies = Array.from(card.querySelectorAll(".instansi-input"))
+                var instansiItems = Array.from(card.querySelectorAll(".instansi-input"))
                     .map(function (e) { return e.value.trim(); }).filter(Boolean);
-                var agencyHtml = agencies.length
-                    ? agencies.map(function (a, ai) {
-                        return '<div class="agency-list-item">' + (ai + 1) + ". " + esc(a) + "</div>";
-                    }).join("")
+                var instHtml = instansiItems.length
+                    ? '<ol class="b-inst-list">' +
+                      instansiItems.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") +
+                      "</ol>"
+                    : '<span class="ph">-</span>';
+
+                var rekkomInputs = Array.from(card.querySelectorAll(".rekkom-input"))
+                    .map(function (ri) { return ri.value.trim(); }).filter(Boolean);
+                var rekHtml = rekkomInputs.length
+                    ? '<ol class="b-rekkom-list">' +
+                      rekkomInputs.map(function (rv) { return "<li>" + esc(rv) + "</li>"; }).join("") +
+                      "</ol>"
                     : '<span class="ph">-</span>';
 
                 var tittleItems = card.querySelectorAll(".tittle-item");
+                var numRows = tittleItems.length || 1;
 
-                var rekkomInputs = card.querySelectorAll(".rekkom-input");
-                var rekkomHtml = "";
-                Array.from(rekkomInputs).forEach(function (ri, rIdx) {
-                    var rv = ri.value.trim();
-                    if (!rv) return;
-                    rekkomHtml += '<div style="margin-bottom:3px;">' + (rIdx + 1) + '. ' + esc(rv) + '</div>';
-                });
-                if (!rekkomHtml) rekkomHtml = '<span class="ph">-</span>';
+                function buildJudulCell(ti) {
+                    if (!ti) return '<span class="ph">-</span>';
+                    var judul    = (ti.querySelector(".tittle-judul")  || { value: "" }).value.trim();
+                    var src      = (ti.querySelector(".tittle-source") || { value: "" }).value.trim();
+                    if (!judul && !src) return '<span class="ph">-</span>';
+                    var html = "";
+                    if (judul) html += '<span class="b-judul-text">' + esc(judul) + "</span>";
+                    if (src) {
+                        if (judul) html += '<div class="b-sumber-spacer"></div>';
+                        html += '<span class="b-sumber-label">Sumber:</span>';
+                        html += '<a href="' + esc(src) + '" class="b-sumber-link">' + esc(src) + "</a>";
+                    }
+                    return html;
+                }
+
+                function buildPlatformCell(ti) {
+                    if (!ti) return '<span class="ph">-</span>';
+                    var platform  = (ti.querySelector(".tittle-platform")   || { value: "" }).value.trim();
+                    var otherName = (ti.querySelector(".tittle-other-name") || { value: "" }).value.trim();
+                    var label = "";
+                    if (platform === "other") {
+                        label = otherName || "Lainnya";
+                    } else {
+                        var pIdx = sources.indexOf(platform);
+                        label = pIdx >= 0 ? slabels[pIdx] : (platform || "-");
+                    }
+                    return label ? esc(label) : '<span class="ph">-</span>';
+                }
 
                 if (tittleItems.length > 0) {
                     tittleItems.forEach(function (ti, tIdx) {
-                        var tgl = (ti.querySelector(".tittle-tanggal") || { value: "" }).value.trim();
-                        var judul = (ti.querySelector(".tittle-judul") || { value: "" }).value.trim();
-                        var src = (ti.querySelector(".tittle-source") || { value: "" }).value.trim();
-                        var platform = (ti.querySelector(".tittle-platform") || { value: "" }).value.trim();
-                        var otherName = (ti.querySelector(".tittle-other-name") || { value: "" }).value.trim();
-
-                        var cellTgl = tgl ? formatTanggalBerita(tgl) : '<span class="ph">-</span>';
-
-                        var cellJudul = "";
-                        if (judul) cellJudul += '<div class="berita-judul" style="margin-bottom: 4px;">' + esc(judul) + '</div>';
-                        if (src) cellJudul += '<div class="berita-source-wrap"><div class="berita-sumber-label" style="font-size: 7.5px; font-weight: bold; color: #444; margin-bottom: 1px;">Sumber:</div><a href="' + esc(src) + '" class="berita-source">' + esc(src) + '</a></div>';
-                        if (!cellJudul) cellJudul = '<span class="ph">-</span>';
-
-                        var platformLabel = "";
-                        if (platform === "other") {
-                            platformLabel = otherName || "Lainnya";
-                        } else {
-                            var pIdx = sources.indexOf(platform);
-                            platformLabel = pIdx >= 0 ? slabels[pIdx] : (platform || "-");
-                        }
-                        var cellPlatform = platformLabel ? esc(platformLabel) : '<span class="ph">-</span>';
-
                         var tr = document.createElement("tr");
-
+                        tr.className = "b-row-data";
+                        var inner = "";
                         if (tIdx === 0) {
-                            var rowSpanCount = tittleItems.length;
-                            tr.innerHTML =
-                                '<td rowspan="' + rowSpanCount + '" class="td-center">' + (i + 1) + '</td>' +
-                                '<td rowspan="' + rowSpanCount + '">' + (cat ? esc(cat) : '<span class="ph">-</span>') + '</td>' +
-                                '<td class="td-center">' + cellTgl + '</td>' +
-                                '<td class="col-topik">' + cellJudul + '</td>' +
-                                '<td rowspan="' + rowSpanCount + '" class="td-center">' + (compl ? esc(compl) : '<span class="ph">-</span>') + '</td>' +
-                                '<td class="td-center">' + cellPlatform + '</td>' +
-                                '<td rowspan="' + rowSpanCount + '" class="col-instansi">' + agencyHtml + '</td>' +
-                                '<td rowspan="' + rowSpanCount + '" class="col-rekkom">' + rekkomHtml + '</td>';
-                        } else {
-                            tr.innerHTML =
-                                '<td class="td-center">' + cellTgl + '</td>' +
-                                '<td class="col-topik">' + cellJudul + '</td>' +
-                                '<td class="td-center">' + cellPlatform + '</td>';
+                            inner +=
+                                '<td class="b-td b-td-no" rowspan="' + numRows + '">' + (i + 1) + "</td>" +
+                                '<td class="b-td b-td-kategori" rowspan="' + numRows + '">' +
+                                    (cat ? esc(cat) : '<span class="ph">-</span>') + "</td>";
                         }
+                        inner +=
+                            '<td class="b-td b-td-berita">'  + buildJudulCell(ti)   + "</td>";
+                        if (tIdx === 0) {
+                            inner +=
+                                '<td class="b-td b-td-aduan" rowspan="' + numRows + '">' +
+                                    (compl ? esc(compl) : '<span class="ph">-</span>') + "</td>";
+                        }
+                        inner +=
+                            '<td class="b-td b-td-sumber">' + buildPlatformCell(ti) + "</td>";
+                        if (tIdx === 0) {
+                            inner +=
+                                '<td class="b-td b-td-instansi" rowspan="' + numRows + '">' + instHtml + "</td>" +
+                                '<td class="b-td b-td-rekkom"   rowspan="' + numRows + '">' + rekHtml  + "</td>";
+                        }
+                        tr.innerHTML = inner;
                         tbody.appendChild(tr);
                     });
                 } else {
                     var tr = document.createElement("tr");
+                    tr.className = "b-row-data";
                     tr.innerHTML =
-                        '<td class="td-center">' + (i + 1) + '</td>' +
-                        '<td>' + (cat ? esc(cat) : '<span class="ph">-</span>') + '</td>' +
-                        '<td class="td-center ph">-</td>' +
-                        '<td class="col-topik ph">-</td>' +
-                        '<td class="td-center">' + (compl ? esc(compl) : '<span class="ph">-</span>') + '</td>' +
-                        '<td class="td-center ph">-</td>' +
-                        '<td class="col-instansi">' + agencyHtml + '</td>' +
-                        '<td class="col-rekkom">' + rekkomHtml + '</td>';
+                        '<td class="b-td b-td-no">'       + (i + 1) + "</td>" +
+                        '<td class="b-td b-td-kategori">' + (cat ? esc(cat) : '<span class="ph">-</span>') + "</td>" +
+                        '<td class="b-td b-td-berita ph">-</td>'  +
+                        '<td class="b-td b-td-aduan">'    + (compl ? esc(compl) : '<span class="ph">-</span>') + "</td>" +
+                        '<td class="b-td b-td-sumber ph">-</td>' +
+                        '<td class="b-td b-td-instansi">' + instHtml + "</td>" +
+                        '<td class="b-td b-td-rekkom">'   + rekHtml  + "</td>";
                     tbody.appendChild(tr);
                 }
             });
@@ -176,10 +189,11 @@
         }
     }
 
-    var SHEET_H_P = 791;
-    var SHEET_H_L = 562;
-    var CONTENT_H_P = SHEET_H_P - PAD_TOP - PAD_BOT;
-    var CONTENT_H_L = SHEET_H_L - PAD_TOP - 40;
+    var SHEET_H_P = 669;
+    var SHEET_H_L = 473;
+    var CONTENT_H_P = SHEET_H_P - PAD_TOP - PAD_BOT;      // 669 - 11 - 47 = 611  (halaman A)
+    var CONTENT_H_L = SHEET_H_L - 56 - 34;                // 473 - 56 - 34 = 383  (halaman B landscape)
+    var CONTENT_H_C = SHEET_H_P - 45 - PAD_BOT;           // 669 - 45 - 47 = 577  (halaman C, margin atas 20mm)
     var SHEET_W_P = 473;
     var SHEET_W_L = 669;
 
@@ -284,7 +298,7 @@
 
         renderBlock(measureA, SHEET_H_P, SHEET_W_P, CONTENT_H_P, false);
         renderBlock(measureB, SHEET_H_L, SHEET_W_L, CONTENT_H_L, true);
-        renderBlock(measureC, SHEET_H_P, SHEET_W_P, CONTENT_H_P, false);
+        renderBlock(measureC, SHEET_H_P, SHEET_W_P, CONTENT_H_C, false);
 
         htmlEl.style.overflow = prevOverflow;
         htmlEl.style.scrollBehavior = prevScrollBehavior;
