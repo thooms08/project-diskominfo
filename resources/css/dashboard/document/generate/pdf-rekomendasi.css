@@ -210,27 +210,31 @@ body {
     white-space: nowrap;
 }
 .tte-box-table {
-    width: 100%;
-    border: 0.75pt solid #000;
+    width: 7cm;
+    border: 1pt solid #000;
     border-collapse: collapse;
 }
-.tte-logo-cell {
-    width: 48px;
+.tte-box-table td {
+    padding: 3pt 6pt;
     vertical-align: middle;
+    height: 2.52cm;
+}
+.tte-logo-cell {
+    width: 36pt;
     text-align: center;
-    padding: 6px 4px;
 }
 .tte-logo {
-    width: 42px;
+    width: 32pt;
     height: auto;
-    display: block;
-    margin: 0 auto;
 }
 .tte-text-cell {
-    vertical-align: top;
-    font-size: 14px;
-    line-height: 1.3;
+    font-size: 11px;
+    line-height: 1.25;
     text-align: left;
-    padding: 6px 6px 6px 0;
+}
+.tte-gap {
+    height: 8pt;
+    line-height: 8pt;
+    font-size: 6pt;
 }
 .tembusan-wrap { margin-top: 16pt; }

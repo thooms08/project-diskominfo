@@ -240,7 +240,7 @@
                                 </td>
                                 <td class="tte-text-cell">
                                     <div>Ditandatangani secara elektronik oleh:</div>
-                                    <br><br>
+                                    <div class="tte-gap">&nbsp;</div>
                                     <div style="font-weight:bold;">POLTAK S.M.L TORUAN, S.S.T.P., M.M.</div>
                                     <div>Pembina Utama Muda</div>
                                 </td>

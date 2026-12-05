@@ -12,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Models\DocumentBundle;
 use App\Models\User;
 use App\Models\ActivityLog;
+use Illuminate\Support\Facades\Auth;
 
 // Halaman utama
 Route::get('/', function () {
@@ -28,7 +29,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         $summaryData = [];
-        if (auth()->user()->role === 'admin') {
+        $user = Auth::user();
+        if ($user->role === 'admin') {
             $summaryData = [
                 'totalDokumen'   => DocumentBundle::count(),
                 'totalStaff'     => User::where('role', 'staff')->count(),
